@@ -16,8 +16,10 @@ class AppBottomNavigation extends StatelessWidget {
       currentIndex: currentIndex,
       onTap: onTap,
       type: BottomNavigationBarType.fixed,
+
       selectedItemColor: const Color(0xFF00C3B6),
       unselectedItemColor: Colors.grey,
+
       items: const [
         BottomNavigationBarItem(
           icon: Icon(Icons.home_outlined),

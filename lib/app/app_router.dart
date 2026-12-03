@@ -1,7 +1,83 @@
+import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
-import 'package:hand_proj/features/home/presentation/pages/home_page.dart';
+import 'package:hand_proj/features/projects/presentation/pages/project_details_page.dart';
+
+import '../features/donations/presentation/pages/donations_page.dart';
+import '../features/home/presentation/pages/home_page.dart';
+import '../features/my_channel/presentation/pages/my_channel_page.dart';
+import '../features/projects/presentation/pages/projects_page.dart';
+import 'main_shell.dart';
+
+// Navigator مستقل لكل تبويب
+final _homeNavigatorKey = GlobalKey<NavigatorState>();
+final _projectsNavigatorKey = GlobalKey<NavigatorState>();
+final _donationsNavigatorKey = GlobalKey<NavigatorState>();
+final _channelNavigatorKey = GlobalKey<NavigatorState>();
 
 final GoRouter appRouter = GoRouter(
-  initialLocation: '/',
-  routes: [GoRoute(path: '/', builder: (context, state) => const HomePage())],
+  initialLocation: '/home',
+
+  routes: [
+    StatefulShellRoute.indexedStack(
+      builder: (context, state, navigationShell) {
+        return MainShell(navigationShell: navigationShell);
+      },
+
+      branches: [
+        // 1. الرئيسية
+        StatefulShellBranch(
+          navigatorKey: _homeNavigatorKey,
+          routes: [
+            GoRoute(
+              path: '/home',
+              builder: (context, state) => const HomePage(),
+            ),
+          ],
+        ),
+
+        // 2. المشاريع
+        StatefulShellBranch(
+          navigatorKey: _projectsNavigatorKey,
+          routes: [
+            GoRoute(
+              path: '/projects',
+              builder: (context, state) => const ProjectsPage(),
+              routes: [
+                GoRoute(
+                  path: 'details/:id',
+                  builder: (context, state) {
+                    final projectId = state.pathParameters['id']!;
+
+                    return ProjectDetailsPage(projectId: projectId);
+                  },
+                ),
+              ],
+            ),
+          ],
+        ),
+
+        // 3. التبرع
+        StatefulShellBranch(
+          navigatorKey: _donationsNavigatorKey,
+          routes: [
+            GoRoute(
+              path: '/donations',
+              builder: (context, state) => const DonationsPage(),
+            ),
+          ],
+        ),
+
+        // 4. قناتي
+        StatefulShellBranch(
+          navigatorKey: _channelNavigatorKey,
+          routes: [
+            GoRoute(
+              path: '/my-channel',
+              builder: (context, state) => const MyChannelPage(),
+            ),
+          ],
+        ),
+      ],
+    ),
+  ],
 );
