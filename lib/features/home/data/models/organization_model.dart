@@ -1,0 +1,19 @@
+import 'package:hand_proj/features/home/domain/entities/organization_entity.dart';
+
+class OrganizationModel {
+  final String? about;
+  final String? heroImageUrl;
+
+  const OrganizationModel({this.about, this.heroImageUrl});
+
+  factory OrganizationModel.fromJson(Map<String, dynamic> json) {
+    return OrganizationModel(
+      about: json['about'] as String?,
+      heroImageUrl: json['heroImageUrl'] as String?,
+    );
+  }
+
+  OrganizationEntity toEntity() {
+    return OrganizationEntity(about: about, heroImageUrl: heroImageUrl);
+  }
+}
