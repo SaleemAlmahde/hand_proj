@@ -15,11 +15,13 @@ class HomeMockDataSource {
       heroImageUrl: 'https://example.com/hero.jpg',
     );
 
-    final latestProjectLocations = MapMarkerModel(
-      id: 1,
-      latitude: 34.7324,
-      longitude: 36.7137,
-    );
+    final latestProjectLocations = [
+      const MapMarkerModel(
+        id: 1,
+        latitude: 34.7324,
+        longitude: 36.7137,
+      ),
+    ];
 
     final indicators = [
       IndicatorModel(id: 1, label: 'عدد المستفيدين', value: 15000),

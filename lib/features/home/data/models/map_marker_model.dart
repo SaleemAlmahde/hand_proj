@@ -14,8 +14,8 @@ class MapMarkerModel {
   factory MapMarkerModel.fromJson(Map<String, dynamic> json) {
     return MapMarkerModel(
       id: json['id'] as int,
-      latitude: (json['latitude'] as num).toDouble(),
-      longitude: (json['longitude'] as num).toDouble(),
+      latitude: ((json['lat'] ?? json['latitude']) as num).toDouble(),
+      longitude: ((json['lng'] ?? json['longitude']) as num).toDouble(),
     );
   }
 
