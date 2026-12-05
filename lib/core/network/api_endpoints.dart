@@ -1,0 +1,24 @@
+import 'package:flutter/foundation.dart';
+
+class ApiEndpoints {
+  ApiEndpoints._();
+
+  static String get baseUrl {
+    const envUrl = String.fromEnvironment('API_BASE_URL');
+    if (envUrl.isNotEmpty) return envUrl;
+
+    if (!kIsWeb && defaultTargetPlatform == TargetPlatform.android) {
+      return 'http://10.0.2.2:8000/api/v1';
+    }
+    return 'http://127.0.0.1:8000/api/v1';
+  }
+
+  static const String home = '/home';
+  static const String projects = '/projects';
+  static String projectDetails(int id) => '/projects/$id';
+  static String projectSummary(int id) => '/projects/$id/summary';
+  static const String locations = '/locations';
+  static const String successStories = '/success-stories';
+  static String successStoryDetails(int id) => '/success-stories/$id';
+  static const String annualReports = '/annual-reports';
+}
