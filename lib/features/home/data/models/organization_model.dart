@@ -9,7 +9,7 @@ class OrganizationModel {
   factory OrganizationModel.fromJson(Map<String, dynamic> json) {
     return OrganizationModel(
       about: json['about'] as String?,
-      heroImageUrl: json['heroImageUrl'] as String?,
+      heroImageUrl: (json['hero_image_url'] ?? json['heroImageUrl']) as String?,
     );
   }
 
