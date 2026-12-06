@@ -1,26 +1,45 @@
-import 'package:flutter/material.dart';
+import 'package:hand_proj/features/home/presentation/widgets/home_projects_section.dart';
+import 'package:hand_proj/features/home/presentation/widgets/home_statistics_card.dart';
+import 'package:hand_proj/features/home/presentation/widgets/home_stories_reports_buttons.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:hand_proj/features/home/presentation/providers/home_providers.dart';
 import 'package:hand_proj/features/home/presentation/widgets/home_app_bar.dart';
+import 'package:hand_proj/features/home/presentation/widgets/home_intro_section.dart';
+import 'package:hand_proj/features/home/presentation/widgets/home_map_card.dart';
 
-class HomePage extends StatelessWidget {
+class HomePage extends ConsumerWidget {
   const HomePage({super.key});
 
   @override
-  Widget build(BuildContext context) {
-    return SafeArea(
+  Widget build(BuildContext context, WidgetRef ref) {
+    final homeAsync = ref.watch(homeDataProvider);
+    return SafeArea( 
       child: Scaffold(
-        body: SingleChildScrollView(
+        body: homeAsync.when(
+          loading: () => const Center(child: CircularProgressIndicator()),
+          error: (error, stackTrace) => Center(child: Text('Error: $error')),
+          data: (homeData) {
+            return SingleChildScrollView(
           child: Column(
             children: [
-              HomeAppBar(),
-              // HomeIntroSection(),
-              // HomeMapCard(),
-              // HomeStatisticsCard(),
-              // HomeProjectsSection(),
-              // HomeStoriesReportsButtons(),
+              HomeAppBar(subtitle:'معا نصنع فرقا في حياة المحتاجين', organizationName: homeData.organization?.about ?? ''),
+              const SizedBox(height: 8),
+              HomeIntroSection(),
+              const SizedBox(height: 14),
+              HomeMapCard(),
+              const SizedBox(height: 14),
+              HomeStatisticsCard(),
+              const SizedBox(height: 16),
+              HomeProjectsSection(),
+              const SizedBox(height: 8),
+              HomeStoriesReportsButtons(),
+              const SizedBox(height: 8),
               // HomeSocialPostsSection(),
             ],
           ),
-        ),
+        );
+          }
+        )
       ),
     );
   }

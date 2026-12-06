@@ -1,7 +1,14 @@
 import 'package:flutter/material.dart';
 
 class HomeAppBar extends StatelessWidget {
-  const HomeAppBar({super.key});
+  final String organizationName;
+  final String subtitle;
+
+  const HomeAppBar({
+    super.key,
+    required this.organizationName,
+    required this.subtitle,
+  });
 
   static const Color primary = Color(0xFF0E7C86);
   static const Color titleColor = Color(0xFF1F2D3D);
@@ -15,11 +22,15 @@ class HomeAppBar extends StatelessWidget {
         padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
-          children: const [
-            // أول عنصر = اليمين في RTL
-            Expanded(child: _RightColumn()),
-            SizedBox(width: 12),
-            _LogoBlock(),
+          children: [
+            Expanded(
+              child: _RightColumn(
+                organizationName: organizationName,
+                subtitle: subtitle,
+              ),
+            ),
+            const SizedBox(width: 12),
+            const _LogoBlock(),
           ],
         ),
       ),
@@ -28,14 +39,27 @@ class HomeAppBar extends StatelessWidget {
 }
 
 class _RightColumn extends StatelessWidget {
-  const _RightColumn();
+  final String organizationName;
+  final String subtitle;
+
+  const _RightColumn({
+    required this.organizationName,
+    required this.subtitle,
+  });
 
   @override
   Widget build(BuildContext context) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       mainAxisSize: MainAxisSize.min,
-      children: const [_TopActionsRow(), SizedBox(height: 16), _TitleBlock()],
+      children: [
+        const _TopActionsRow(),
+        const SizedBox(height: 16),
+        _TitleBlock(
+          organizationName: organizationName,
+          subtitle: subtitle,
+        ),
+      ],
     );
   }
 }
@@ -71,7 +95,6 @@ class _LanguageChip extends StatelessWidget {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          // أول عنصر في RTL = اليمين: EN
           const Padding(
             padding: EdgeInsets.symmetric(horizontal: 8),
             child: Text(
@@ -83,7 +106,6 @@ class _LanguageChip extends StatelessWidget {
               ),
             ),
           ),
-          // ثاني عنصر = اليسار: ع (مميّز)
           Container(
             width: 28,
             height: double.infinity,
@@ -106,27 +128,33 @@ class _LanguageChip extends StatelessWidget {
 }
 
 class _TitleBlock extends StatelessWidget {
-  const _TitleBlock();
+  final String organizationName;
+  final String subtitle;
+
+  const _TitleBlock({
+    required this.organizationName,
+    required this.subtitle,
+  });
 
   @override
   Widget build(BuildContext context) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       mainAxisSize: MainAxisSize.min,
-      children: const [
+      children: [
         Text(
-          'يدا بيد للاغاثة والتنمية',
-          style: TextStyle(
+          organizationName,
+          style: const TextStyle(
             color: HomeAppBar.titleColor,
             fontSize: 22,
             fontWeight: FontWeight.w800,
             height: 1.25,
           ),
         ),
-        SizedBox(height: 2),
+        const SizedBox(height: 2),
         Text(
-          'معاً نصنع فرقاً في حياة المحتاجين',
-          style: TextStyle(
+          subtitle,
+          style: const TextStyle(
             color: HomeAppBar.subtitleColor,
             fontSize: 14,
             fontWeight: FontWeight.w500,
