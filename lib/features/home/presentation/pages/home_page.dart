@@ -6,6 +6,8 @@ import 'package:hand_proj/features/home/presentation/providers/home_providers.da
 import 'package:hand_proj/features/home/presentation/widgets/home_app_bar.dart';
 import 'package:hand_proj/features/home/presentation/widgets/home_intro_section.dart';
 import 'package:hand_proj/features/home/presentation/widgets/home_map_card.dart';
+import 'package:material_ui/material_ui.dart';
+
 
 class HomePage extends ConsumerWidget {
   const HomePage({super.key});
