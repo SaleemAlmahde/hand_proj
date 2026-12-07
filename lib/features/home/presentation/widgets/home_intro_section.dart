@@ -26,7 +26,7 @@ class HomeIntroSection extends StatelessWidget {
                 Image.asset(
                   imagePath,
                   fit: BoxFit.cover,
-                  errorBuilder: (_, __, ___) => Container(
+                  errorBuilder: (_, _, _) => Container(
                     color: const Color(0xFFD9E3E5),
                     alignment: Alignment.center,
                     child: const Icon(

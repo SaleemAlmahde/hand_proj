@@ -28,6 +28,16 @@ class HomeMockDataSource {
         latitude: 34.7324,
         longitude: 36.7137,
       ),
+      const MapMarkerModel(
+        id: 1,
+        latitude: 34.7310,
+        longitude: 36.7120,
+      ),
+      const MapMarkerModel(
+        id: 1,
+        latitude: 34.7321,
+        longitude: 36.7145,
+      ),
     ];
 
     // Indicators

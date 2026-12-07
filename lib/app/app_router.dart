@@ -1,8 +1,9 @@
-import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:hand_proj/features/map/presentation/pages/map_page.dart';
 import 'package:hand_proj/features/projects/presentation/pages/project_details_page.dart';
 import 'package:hand_proj/features/reports/presentation/pages/reports_page.dart';
 import 'package:hand_proj/features/stories/presentation/pages/stories_page.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../features/donations/presentation/pages/donations_page.dart';
 import '../features/home/presentation/pages/home_page.dart';
@@ -33,15 +34,21 @@ final GoRouter appRouter = GoRouter(
             GoRoute(
               path: '/home',
               builder: (context, state) => const HomePage(),
+              routes: [
+                GoRoute(
+                  path: 'reports',
+                  builder: (context, state) => const ReportsPage(),
+                ),
+                GoRoute(
+                  path: 'stories',
+                  builder: (context, state) => const StoriesPage(),
+                ),
+                GoRoute(
+                  path: 'map',
+                  builder: (context, state) => const MapPage(),
+                ),
+              ],
             ),
-            GoRoute(
-          path: 'reports',
-          builder: (context, state) => const ReportsPage(),
-        ),
-        GoRoute(
-          path: 'stories',
-          builder: (context, state) => const StoriesPage(),
-        ),
           ],
         ),
 

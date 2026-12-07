@@ -1,18 +1,19 @@
-import '../../domain/entities/project_locations_group_entity.dart';
+
+import '../../domain/entities/project_location_entity.dart';
 import '../../domain/entities/project_summary_entity.dart';
 import '../../domain/repositories/map_repository.dart';
-import '../datasources/map_remote_data_source.dart';
+import '../datasources/map_mock_data_source.dart';
 
 class MapRepositoryImpl implements MapRepository {
-  final MapRemoteDataSource remoteDataSource;
+  final MapMockDataSource dataSource;
 
-  MapRepositoryImpl({required this.remoteDataSource});
+  MapRepositoryImpl({required this.dataSource});
 
   @override
-  Future<List<ProjectLocationsGroupEntity>> getLocations({
+  Future<List<ProjectLocationEntity>> getLocations({
     required String language,
   }) async {
-    final models = await remoteDataSource.getLocations(language: language);
+    final models = await dataSource.getLocations(language: language);
     return models.map((m) => m.toEntity()).toList();
   }
 
@@ -21,10 +22,53 @@ class MapRepositoryImpl implements MapRepository {
     required int projectId,
     required String language,
   }) async {
-    final model = await remoteDataSource.getProjectSummary(
+    final model = await dataSource.getProjectSummary(
       projectId: projectId,
       language: language,
     );
+
     return model.toEntity();
   }
 }
+
+
+
+
+
+
+
+
+
+
+
+
+// import '../../domain/entities/project_location_entity.dart';
+// import '../../domain/entities/project_summary_entity.dart';
+// import '../../domain/repositories/map_repository.dart';
+// import '../datasources/map_remote_data_source.dart';
+
+// class MapRepositoryImpl implements MapRepository {
+//   final MapRemoteDataSource remoteDataSource;
+
+//   MapRepositoryImpl({required this.remoteDataSource});
+
+//   @override
+//   Future<List<ProjectLocationEntity>> getLocations({
+//     required String language,
+//   }) async {
+//     final models = await remoteDataSource.getLocations(language: language);
+//     return models.map((m) => m.toEntity()).toList();
+//   }
+
+//   @override
+//   Future<ProjectSummaryEntity> getProjectSummary({
+//     required int projectId,
+//     required String language,
+//   }) async {
+//     final model = await remoteDataSource.getProjectSummary(
+//       projectId: projectId,
+//       language: language,
+//     );
+//     return model.toEntity();
+//   }
+// }

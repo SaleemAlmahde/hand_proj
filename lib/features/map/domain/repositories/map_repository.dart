@@ -1,8 +1,8 @@
-import '../entities/project_locations_group_entity.dart';
+import '../entities/project_location_entity.dart';
 import '../entities/project_summary_entity.dart';
 
 abstract class MapRepository {
-  Future<List<ProjectLocationsGroupEntity>> getLocations({
+  Future<List<ProjectLocationEntity>> getLocations({
     required String language,
   });
 

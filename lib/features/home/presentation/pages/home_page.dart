@@ -28,7 +28,7 @@ class HomePage extends ConsumerWidget {
               const SizedBox(height: 8),
               HomeIntroSection(imagePath: homeData.organization?.heroImageUrl ?? '', caption: homeData.organization?.about ?? ''),
               const SizedBox(height: 14),
-              HomeMapCard(),
+              HomeMapCard(locations: homeData.latestProjectLocations,),
               const SizedBox(height: 14),
               HomeStatisticsCard(indicators: homeData.indicators),
               const SizedBox(height: 16),
