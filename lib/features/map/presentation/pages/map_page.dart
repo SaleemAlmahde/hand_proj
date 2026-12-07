@@ -1,5 +1,7 @@
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:hand_proj/core/widgets/page_app_bar.dart';
 import 'package:hand_proj/features/map/domain/entities/project_location_entity.dart';
 import 'package:hand_proj/features/map/presentation/widgets/map_location_sheet.dart';
 import 'package:maplibre_gl/maplibre_gl.dart';
@@ -15,12 +17,24 @@ class MapPage extends ConsumerWidget {
     final locationsAsync = ref.watch(mapLocationsProvider);
 
     return Scaffold(
-      body: locationsAsync.when(
-        loading: () => const Center(child: CircularProgressIndicator()),
-        error: (error, stackTrace) => Center(child: Text('Error: $error')),
-        data: (locations) {
-          return _LocationsMap(locations: locations);
-        },
+      body: Column(
+        children: [
+          const PageAppBar(title: 'الخريطة',),
+
+          Expanded(
+            child: locationsAsync.when(
+              loading: () => const Center(
+                child: CircularProgressIndicator(),
+              ),
+              error: (error, stackTrace) => Center(
+                child: Text('Error: $error'),
+              ),
+              data: (locations) {
+                return _LocationsMap(locations: locations);
+              },
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -38,7 +52,6 @@ class _LocationsMap extends StatefulWidget {
 class _LocationsMapState extends State<_LocationsMap> {
   MapLibreMapController? _mapController;
 
-  // الموقع الذي ضغط عليه المستخدم. null يعني لا يوجد كارد ظاهر.
   ProjectLocationEntity? _selectedLocation;
 
   static const String _mapStyle =
@@ -94,7 +107,10 @@ class _LocationsMapState extends State<_LocationsMap> {
     if (locations.length == 1) {
       await controller.animateCamera(
         CameraUpdate.newLatLngZoom(
-          LatLng(locations.first.latitude, locations.first.longitude),
+          LatLng(
+            locations.first.latitude,
+            locations.first.longitude,
+          ),
           12,
         ),
       );
@@ -162,6 +178,7 @@ class _LocationsMapState extends State<_LocationsMap> {
           onStyleLoadedCallback: _onStyleLoaded,
           onMapClick: (point, latLng) => _clearSelection(),
         ),
+
         if (selected != null)
           Positioned(
             left: 16,

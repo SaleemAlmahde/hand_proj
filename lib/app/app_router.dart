@@ -63,7 +63,15 @@ final GoRouter appRouter = GoRouter(
                 GoRoute(
                   path: 'details/:id',
                   builder: (context, state) {
-                    final projectId = state.pathParameters['id']!;
+                    final projectId = int.tryParse(
+                      state.pathParameters['id'] ?? '',
+                    );
+
+                    if (projectId == null) {
+                      return const Scaffold(
+                        body: Center(child: Text('معرّف المشروع غير صالح')),
+                      );
+                    }
 
                     return ProjectDetailsPage(projectId: projectId);
                   },
