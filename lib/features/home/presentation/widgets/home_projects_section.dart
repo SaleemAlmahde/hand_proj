@@ -1,7 +1,10 @@
-import 'package:flutter/material.dart';
+import 'package:hand_proj/features/home/domain/entities/project_card_entity.dart';
+import 'package:material_ui/material_ui.dart';
 
 class HomeProjectsSection extends StatelessWidget {
-  const HomeProjectsSection({super.key});
+  final List<ProjectCardEntity> projects;
+
+  const HomeProjectsSection({super.key, required this.projects});
 
   static const Color primary = Color(0xFF0E7C86);
   static const Color titleColor = Color(0xFF1F2D3D);
@@ -14,8 +17,8 @@ class HomeProjectsSection extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: 16),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
-          children: const [
-            Text(
+          children: [
+            const Text(
               'أحدث المشاريع',
               style: TextStyle(
                 color: titleColor,
@@ -23,31 +26,29 @@ class HomeProjectsSection extends StatelessWidget {
                 fontWeight: FontWeight.w800,
               ),
             ),
-            SizedBox(height: 10),
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                // أول عنصر = اليمين في RTL
-                Expanded(
-                  child: _ProjectCard(
-                    imagePath: 'assets/images/project_water.jpg',
-                    title: 'مشروع المياه النظيفة',
-                    tag: 'جار',
-                    tagBackground: primary,
-                    tagForeground: Colors.white,
-                  ),
-                ),
-                SizedBox(width: 12),
-                Expanded(
-                  child: _ProjectCard(
-                    imagePath: 'assets/images/project_winter_camp.jpg',
-                    title: 'مخيم الإيواء الشتوي',
-                    tag: 'موسمي',
-                    tagBackground: Color(0xFFD7E58B),
-                    tagForeground: Color(0xFF3F4A12),
-                  ),
-                ),
-              ],
+            const SizedBox(height: 10),
+
+            GridView.builder(
+              shrinkWrap: true,
+              physics: const NeverScrollableScrollPhysics(),
+              itemCount: projects.length,
+              gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                crossAxisCount: 2,
+                crossAxisSpacing: 12,
+                mainAxisSpacing: 12,
+                childAspectRatio: 0.85,
+              ),
+              itemBuilder: (context, index) {
+                final project = projects[index];
+
+                return _ProjectCard(
+                  imagePath: project.coverImageUrl ?? '',
+                  title: project.title ?? '',
+                  tag: project.status.name,
+                  tagBackground: primary,
+                  tagForeground: Colors.white,
+                );
+              },
             ),
           ],
         ),
@@ -89,7 +90,7 @@ class _ProjectCard extends StatelessWidget {
               imagePath,
               width: double.infinity,
               fit: BoxFit.cover,
-              errorBuilder: (_, __, ___) => Container(
+              errorBuilder: (_, _, _) => Container(
                 color: const Color(0xFFD9E3E5),
                 alignment: Alignment.center,
                 child: const Icon(

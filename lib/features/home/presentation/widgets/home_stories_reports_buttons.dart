@@ -1,4 +1,6 @@
-import 'package:flutter/material.dart';
+
+import 'package:material_ui/material_ui.dart';
+import 'package:go_router/go_router.dart';
 
 class HomeStoriesReportsButtons extends StatelessWidget {
   const HomeStoriesReportsButtons({super.key});
@@ -11,10 +13,19 @@ class HomeStoriesReportsButtons extends StatelessWidget {
         padding: EdgeInsets.symmetric(horizontal: 16),
         child: Row(
           children: [
-            // أول عنصر = اليمين في RTL
-            Expanded(child: _ActionButton(label: 'قصص النجاح')),
+            Expanded(
+              child: _ActionButton(
+                label: 'قصص النجاح',
+                route: '/home/stories',
+              ),
+            ),
             SizedBox(width: 12),
-            Expanded(child: _ActionButton(label: 'التقارير السنوية')),
+            Expanded(
+              child: _ActionButton(
+                label: 'التقارير السنوية',
+                route: '/home/reports',
+              ),
+            ),
           ],
         ),
       ),
@@ -24,25 +35,36 @@ class HomeStoriesReportsButtons extends StatelessWidget {
 
 class _ActionButton extends StatelessWidget {
   final String label;
+  final String route;
 
-  const _ActionButton({required this.label});
+  const _ActionButton({
+    required this.label,
+    required this.route,
+  });
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      height: 40,
-      alignment: Alignment.center,
-      decoration: BoxDecoration(
-        color: Colors.white,
+    return Material(
+      color: Colors.white,
+      borderRadius: BorderRadius.circular(10),
+      child: InkWell(
         borderRadius: BorderRadius.circular(10),
-        border: Border.all(color: const Color(0xFFE3E8EA)),
-      ),
-      child: Text(
-        label,
-        style: const TextStyle(
-          color: Color(0xFF1F2D3D),
-          fontSize: 13,
-          fontWeight: FontWeight.w600,
+        onTap: () => context.push(route),
+        child: Container(
+          height: 40,
+          alignment: Alignment.center,
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(10),
+            border: Border.all(color: const Color(0xFFE3E8EA)),
+          ),
+          child: Text(
+            label,
+            style: const TextStyle(
+              color: Color(0xFF1F2D3D),
+              fontSize: 13,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
         ),
       ),
     );

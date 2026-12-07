@@ -15,7 +15,7 @@ class HomePage extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final homeAsync = ref.watch(homeDataProvider);
-    return SafeArea( 
+    return SafeArea(
       child: Scaffold(
         body: homeAsync.when(
           loading: () => const Center(child: CircularProgressIndicator()),
@@ -24,15 +24,15 @@ class HomePage extends ConsumerWidget {
             return SingleChildScrollView(
           child: Column(
             children: [
-              HomeAppBar(subtitle:'معا نصنع فرقا في حياة المحتاجين', organizationName: homeData.organization?.about ?? ''),
+              HomeAppBar(),
               const SizedBox(height: 8),
-              HomeIntroSection(),
+              HomeIntroSection(imagePath: homeData.organization?.heroImageUrl ?? '', caption: homeData.organization?.about ?? ''),
               const SizedBox(height: 14),
               HomeMapCard(),
               const SizedBox(height: 14),
-              HomeStatisticsCard(),
+              HomeStatisticsCard(indicators: homeData.indicators),
               const SizedBox(height: 16),
-              HomeProjectsSection(),
+              HomeProjectsSection(projects: homeData.latestProjects),
               const SizedBox(height: 8),
               HomeStoriesReportsButtons(),
               const SizedBox(height: 8),

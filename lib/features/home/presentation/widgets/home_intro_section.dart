@@ -1,10 +1,14 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class HomeIntroSection extends StatelessWidget {
-  const HomeIntroSection({super.key});
+  final String imagePath;
+  final String caption;
 
-  static const String _imagePath = 'assets/images/intro_aid.jpg';
-  static const String _caption = 'مساعدات إنسانية';
+  const HomeIntroSection({
+    super.key,
+    required this.imagePath,
+    required this.caption,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -20,7 +24,7 @@ class HomeIntroSection extends StatelessWidget {
               fit: StackFit.expand,
               children: [
                 Image.asset(
-                  _imagePath,
+                  imagePath,
                   fit: BoxFit.cover,
                   errorBuilder: (_, __, ___) => Container(
                     color: const Color(0xFFD9E3E5),
@@ -33,7 +37,7 @@ class HomeIntroSection extends StatelessWidget {
                   ),
                 ),
                 const _BottomGradient(),
-                const _CaptionLabel(text: _caption),
+                _CaptionLabel(text: caption),
               ],
             ),
           ),

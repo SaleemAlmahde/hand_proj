@@ -1,14 +1,7 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class HomeAppBar extends StatelessWidget {
-  final String organizationName;
-  final String subtitle;
-
-  const HomeAppBar({
-    super.key,
-    required this.organizationName,
-    required this.subtitle,
-  });
+  const HomeAppBar({super.key});
 
   static const Color primary = Color(0xFF0E7C86);
   static const Color titleColor = Color(0xFF1F2D3D);
@@ -25,8 +18,8 @@ class HomeAppBar extends StatelessWidget {
           children: [
             Expanded(
               child: _RightColumn(
-                organizationName: organizationName,
-                subtitle: subtitle,
+                organizationName: "يدا بيد للاغاثة والتنمية",
+                subtitle: 'معا نصنع فرقا في حياة المحتاجين',
               ),
             ),
             const SizedBox(width: 12),
