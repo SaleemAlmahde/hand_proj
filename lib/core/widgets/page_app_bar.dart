@@ -1,4 +1,7 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:hand_proj/core/localization/locale_provider.dart';
+import 'package:hand_proj/l10n/generated/app_localizations.dart';
 import 'package:material_ui/material_ui.dart';
 
 // ═══════════════════════════════════════════════
@@ -14,23 +17,21 @@ class HomeAppBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Directionality(
-      textDirection: TextDirection.rtl,
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Expanded(
-              child: _RightColumn(
-                organizationName: "يدا بيد للاغاثة والتنمية",
-                subtitle: 'معا نصنع فرقا في حياة المحتاجين',
-              ),
+    final l10n = AppLocalizations.of(context);
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Expanded(
+            child: _RightColumn(
+              organizationName: l10n.organizationName,
+              subtitle: l10n.organizationSubtitle,
             ),
-            const SizedBox(width: 12),
-            const _LogoBlock(),
-          ],
-        ),
+          ),
+          const SizedBox(width: 12),
+          const _LogoBlock(),
+        ],
       ),
     );
   }
@@ -49,9 +50,9 @@ class PageAppBar extends StatelessWidget implements PreferredSizeWidget {
     this.showBack = true,
     this.onBack,
   }) : assert(
-          title == null || titleWidget == null,
-          'مرّر title أو titleWidget وليس الاثنين.',
-        );
+         title == null || titleWidget == null,
+         'مرّر title أو titleWidget وليس الاثنين.',
+       );
 
   /// عنوان نصي موحّد الشكل. null = بلا عنوان (يوضع العنوان في الجسم).
   final String? title;
@@ -67,8 +68,12 @@ class PageAppBar extends StatelessWidget implements PreferredSizeWidget {
 
   // الجهة اليمنى (start) = 16 - 6، لأن 6 منها صارت منطقة لمس للأزرار.
   // الأيقونات تبقى على بعد 16 من الحافة كما في الرئيسية.
-  static const EdgeInsetsDirectional _padding =
-      EdgeInsetsDirectional.fromSTEB(10, 8, 16, 12);
+  static const EdgeInsetsDirectional _padding = EdgeInsetsDirectional.fromSTEB(
+    10,
+    8,
+    16,
+    12,
+  );
   static const double _contentHeight = 72;
 
   @override
@@ -76,7 +81,8 @@ class PageAppBar extends StatelessWidget implements PreferredSizeWidget {
 
   @override
   Widget build(BuildContext context) {
-    final Widget? middle = titleWidget ??
+    final Widget? middle =
+        titleWidget ??
         (title == null
             ? null
             : Text(
@@ -92,29 +98,25 @@ class PageAppBar extends StatelessWidget implements PreferredSizeWidget {
                 ),
               ));
 
-    return Directionality(
-      textDirection: TextDirection.rtl,
-      // SafeArea المتداخلة آمنة: إن كانت الصفحة تحتويها فلا تتضاعف المسافة.
-      child: SafeArea(
-        bottom: false,
-        child: MediaQuery.withClampedTextScaling(
-          maxScaleFactor: 1.3,
-          child: Padding(
-            padding: _padding,
-            child: SizedBox(
-              height: _contentHeight,
-              // NavigationToolbar تضع العنوان في منتصف الشريط فعليًا،
-              // والشعار ومجموعة الأزرار في منتصفه عموديًا.
-              child: NavigationToolbar(
-                centerMiddle: true,
-                middleSpacing: 12,
-                leading: _PageActions(
-                  showBack: showBack,
-                  onBack: onBack ?? () => _defaultBack(context),
-                ),
-                middle: middle,
-                trailing: const _LogoBlock(compact: true),
+    return SafeArea(
+      bottom: false,
+      child: MediaQuery.withClampedTextScaling(
+        maxScaleFactor: 1.3,
+        child: Padding(
+          padding: _padding,
+          child: SizedBox(
+            height: _contentHeight,
+            // NavigationToolbar تضع العنوان في منتصف الشريط فعليًا،
+            // والشعار ومجموعة الأزرار في منتصفه عموديًا.
+            child: NavigationToolbar(
+              centerMiddle: true,
+              middleSpacing: 12,
+              leading: _PageActions(
+                showBack: showBack,
+                onBack: onBack ?? () => _defaultBack(context),
               ),
+              middle: middle,
+              trailing: const _LogoBlock(compact: true),
             ),
           ),
         ),
@@ -143,20 +145,21 @@ class _PageActions extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     const account = Icon(Icons.person, size: 28, color: HomeAppBar.primary);
+    final l10n = AppLocalizations.of(context);
 
     // بدون رجوع: صف واحد، المسافات المرئية كما في الرئيسية (10 بين الحساب واللغة).
     if (!showBack) {
       return Row(
         mainAxisSize: MainAxisSize.min,
-        children: const [
+        children: [
           _HitBox(
-            label: 'حسابي', // TODO: ترجمة
+            label: l10n.myAccount, // TODO: ترجمة
             padding: EdgeInsetsDirectional.fromSTEB(6, 4, 6, 4),
             onTap: null, // TODO: فتح شاشة الحساب
             child: account,
           ),
           _HitBox(
-            label: 'تغيير اللغة', // TODO: ترجمة
+            label: l10n.changeLanguage, // TODO: ترجمة
             padding: EdgeInsetsDirectional.fromSTEB(4, 4, 4, 4),
             onTap: null, // TODO: منطق اللغة لاحقًا
             child: _LanguageChip(),
@@ -177,7 +180,7 @@ class _PageActions extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             _HitBox(
-              label: 'رجوع', // TODO: ترجمة
+              label: l10n.back, // TODO: ترجمة
               padding: const EdgeInsetsDirectional.fromSTEB(6, 4, 6, 4),
               onTap: onBack,
               // arrow_back تنعكس تلقائيًا مع الاتجاه (RTL: السهم لليمين)
@@ -187,16 +190,16 @@ class _PageActions extends StatelessWidget {
                 color: HomeAppBar.primary,
               ),
             ),
-            const _HitBox(
-              label: 'حسابي', // TODO: ترجمة
+            _HitBox(
+              label: l10n.myAccount, // TODO: ترجمة
               padding: EdgeInsetsDirectional.fromSTEB(4, 4, 6, 4),
               onTap: null, // TODO: فتح شاشة الحساب
               child: account,
             ),
           ],
         ),
-        const _HitBox(
-          label: 'تغيير اللغة', // TODO: ترجمة
+        _HitBox(
+          label: l10n.changeLanguage, // TODO: ترجمة
           padding: EdgeInsetsDirectional.fromSTEB(6, 4, 6, 4),
           onTap: null, // TODO: منطق اللغة لاحقًا
           child: _LanguageChip(),
@@ -242,10 +245,7 @@ class _RightColumn extends StatelessWidget {
   final String organizationName;
   final String subtitle;
 
-  const _RightColumn({
-    required this.organizationName,
-    required this.subtitle,
-  });
+  const _RightColumn({required this.organizationName, required this.subtitle});
 
   @override
   Widget build(BuildContext context) {
@@ -255,10 +255,7 @@ class _RightColumn extends StatelessWidget {
       children: [
         const _TopActionsRow(),
         const SizedBox(height: 16),
-        _TitleBlock(
-          organizationName: organizationName,
-          subtitle: subtitle,
-        ),
+        _TitleBlock(organizationName: organizationName, subtitle: subtitle),
       ],
     );
   }
@@ -280,48 +277,69 @@ class _TopActionsRow extends StatelessWidget {
   }
 }
 
-class _LanguageChip extends StatelessWidget {
+class _LanguageChip extends ConsumerWidget {
   const _LanguageChip();
 
   @override
-  Widget build(BuildContext context) {
-    return Container(
-      height: 28,
-      decoration: BoxDecoration(
-        border: Border.all(color: HomeAppBar.primary, width: 1.3),
-        borderRadius: BorderRadius.circular(8),
-      ),
-      clipBehavior: Clip.antiAlias,
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          const Padding(
-            padding: EdgeInsets.symmetric(horizontal: 8),
-            child: Text(
-              'EN',
-              style: TextStyle(
-                color: HomeAppBar.primary,
-                fontSize: 13,
-                fontWeight: FontWeight.w700,
-              ),
+  Widget build(BuildContext context, WidgetRef ref) {
+    final locale = ref.watch(localeProvider);
+    final isArabic = locale.languageCode == 'ar';
+    final l10n = AppLocalizations.of(context);
+
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTap: () {
+        ref.read(localeProvider.notifier).toggleLocale();
+      },
+      child: Semantics(
+        button: true,
+        label: isArabic
+            ? l10n.changeLanguageToEnglish
+            : l10n.changeLanguageToArabic,
+        child: Container(
+          height: 28,
+          decoration: BoxDecoration(
+            border: Border.all(color: HomeAppBar.primary, width: 1.3),
+            borderRadius: BorderRadius.circular(8),
+          ),
+          child: ClipRRect(
+             borderRadius: BorderRadius.circular(8 - 1.3), // = 6.7
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Container(
+                  height: double.infinity,
+                  alignment: Alignment.center,
+                  padding: const EdgeInsets.symmetric(horizontal: 8),
+                  color: isArabic ? Colors.white : HomeAppBar.primary,
+                  child: Text(
+                    'EN',
+                    style: TextStyle(
+                      color: isArabic ? HomeAppBar.primary : Colors.white,
+                      fontSize: 13,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                ),
+                Container(
+                  width: 28,
+                  height: double.infinity,
+                  alignment: Alignment.center,
+                  color: isArabic ? HomeAppBar.primary : Colors.white,
+                  child: Text(
+                    'ع',
+                    style: TextStyle(
+                      color: isArabic ? Colors.white : HomeAppBar.primary,
+                      fontSize: 16,
+                      fontWeight: FontWeight.bold,
+                      height: 1.1,
+                    ),
+                  ),
+                ),
+              ],
             ),
           ),
-          Container(
-            width: 28,
-            height: double.infinity,
-            alignment: Alignment.center,
-            color: HomeAppBar.primary,
-            child: const Text(
-              'ع',
-              style: TextStyle(
-                color: Colors.white,
-                fontSize: 16,
-                fontWeight: FontWeight.bold,
-                height: 1.1,
-              ),
-            ),
-          ),
-        ],
+        ),
       ),
     );
   }
@@ -331,10 +349,7 @@ class _TitleBlock extends StatelessWidget {
   final String organizationName;
   final String subtitle;
 
-  const _TitleBlock({
-    required this.organizationName,
-    required this.subtitle,
-  });
+  const _TitleBlock({required this.organizationName, required this.subtitle});
 
   @override
   Widget build(BuildContext context) {

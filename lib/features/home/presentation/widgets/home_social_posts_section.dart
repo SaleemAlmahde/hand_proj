@@ -1,5 +1,6 @@
 
 import 'package:hand_proj/features/home/domain/entities/social_post_entity.dart';
+import 'package:hand_proj/l10n/generated/app_localizations.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:intl/intl.dart';
 
@@ -21,14 +22,16 @@ class HomeSocialPostsSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisSize: MainAxisSize.min,
         children: [
-          const Text(
-            'منشوراتنا على مواقع التواصل',
+          Text(
+            l10n.socialPosts,
             style: TextStyle(
               fontSize: 17,
               fontWeight: FontWeight.w800,

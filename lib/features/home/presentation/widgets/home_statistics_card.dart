@@ -11,29 +11,26 @@ class HomeStatisticsCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Directionality(
-      textDirection: TextDirection.rtl,
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 16),
-        child: Container(
-          padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 8),
-          decoration: BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.circular(14),
-            border: Border.all(color: borderColor, width: 1),
-          ),
-          child: Row(
-            children: List.generate(indicators.length, (index) {
-              final indicator = indicators[index];
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 16),
+      child: Container(
+        padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 8),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(14),
+          border: Border.all(color: borderColor, width: 1),
+        ),
+        child: Row(
+          children: List.generate(indicators.length, (index) {
+            final indicator = indicators[index];
 
-              return Expanded(
-                child: _StatItem(
-                  value: indicator.value.toString(),
-                  label: indicator.label ?? '',
-                ),
-              );
-            }),
-          ),
+            return Expanded(
+              child: _StatItem(
+                value: indicator.value.toString(),
+                label: indicator.label ?? '',
+              ),
+            );
+          }),
         ),
       ),
     );

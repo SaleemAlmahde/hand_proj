@@ -1,4 +1,5 @@
 import 'package:hand_proj/features/home/domain/entities/project_status.dart';
+import 'package:hand_proj/l10n/generated/app_localizations.dart';
 import 'package:material_ui/material_ui.dart';
 
 class ProjectsFilter extends StatelessWidget {
@@ -15,11 +16,13 @@ class ProjectsFilter extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+
     final filters = <({String label, ProjectStatus? status})>[
-      (label: 'الكل', status: null),
-      (label: 'جارٍ', status: ProjectStatus.ongoing),
-      (label: 'مكتمل', status: ProjectStatus.completed),
-      (label: 'موسمي', status: ProjectStatus.seasonal),
+      (label: l10n.all, status: null),
+      (label: l10n.statusOngoing, status: ProjectStatus.ongoing),
+      (label: l10n.statusCompleted, status: ProjectStatus.completed),
+      (label: l10n.statusSeasonal, status: ProjectStatus.seasonal),
     ];
 
     return Padding(

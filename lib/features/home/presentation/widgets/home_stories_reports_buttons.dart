@@ -1,4 +1,5 @@
 
+import 'package:hand_proj/l10n/generated/app_localizations.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
 
@@ -7,27 +8,26 @@ class HomeStoriesReportsButtons extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const Directionality(
-      textDirection: TextDirection.rtl,
-      child: Padding(
-        padding: EdgeInsets.symmetric(horizontal: 16),
-        child: Row(
-          children: [
-            Expanded(
-              child: _ActionButton(
-                label: 'قصص النجاح',
-                route: '/home/stories',
-              ),
+    final l10n = AppLocalizations.of(context);
+
+    return Padding(
+      padding: EdgeInsets.symmetric(horizontal: 16),
+      child: Row(
+        children: [
+          Expanded(
+            child: _ActionButton(
+              label: l10n.successStories,
+              route: '/home/stories',
             ),
-            SizedBox(width: 12),
-            Expanded(
-              child: _ActionButton(
-                label: 'التقارير السنوية',
-                route: '/home/reports',
-              ),
+          ),
+          SizedBox(width: 12),
+          Expanded(
+            child: _ActionButton(
+              label: l10n.yearlyReports,
+              route: '/home/reports',
             ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }

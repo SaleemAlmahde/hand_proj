@@ -1,7 +1,8 @@
-
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:hand_proj/core/widgets/page_app_bar.dart';
+import 'package:hand_proj/features/home/domain/entities/project_status.dart';
 import 'package:hand_proj/features/projects/presentation/providers/projects_providers.dart';
+import 'package:hand_proj/l10n/generated/app_localizations.dart';
 import 'package:material_ui/material_ui.dart';
 
 // TODO: انقل الألوان إلى AppColors.
@@ -13,46 +14,36 @@ const _dividerColor = Color(0xFFE6EAEE);
 const _placeholderColor = Color(0xFFDDE4E8);
 
 class ProjectDetailsPage extends ConsumerWidget {
-  const ProjectDetailsPage({
-    super.key,
-    required this.projectId,
-  });
+  const ProjectDetailsPage({super.key, required this.projectId});
 
   final int projectId;
 
-  String _statusLabel(String status) {
+  String _statusLabel(ProjectStatus status, AppLocalizations l10n) {
     switch (status) {
-      case 'ongoing':
-        return 'جارٍ';
-      case 'completed':
-        return 'مكتمل';
-      case 'seasonal':
-        return 'موسمي';
-      default:
-        return status;
+      case ProjectStatus.ongoing:
+        return l10n.statusOngoing;
+      case ProjectStatus.completed:
+        return l10n.statusCompleted;
+      case ProjectStatus.seasonal:
+        return l10n.statusSeasonal;
     }
   }
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final projectAsync = ref.watch(
-      projectDetailsProvider(projectId),
-    );
+    final projectAsync = ref.watch(projectDetailsProvider(projectId));
+    final l10n = AppLocalizations.of(context);
 
     return Scaffold(
       body: SafeArea(
         child: Column(
           children: [
-            const PageAppBar(
-              title: 'تفاصيل المشروع',
-            ),
+            PageAppBar(title: l10n.projectDetails),
 
             Expanded(
               child: projectAsync.when(
                 loading: () => const Center(
-                  child: CircularProgressIndicator(
-                    color: _primary,
-                  ),
+                  child: CircularProgressIndicator(color: _primary),
                 ),
 
                 error: (error, stackTrace) => Center(
@@ -67,22 +58,17 @@ class ProjectDetailsPage extends ConsumerWidget {
                           color: Colors.red,
                         ),
                         const SizedBox(height: 12),
-                        const Text(
-                          'حدث خطأ أثناء تحميل تفاصيل المشروع',
+                        Text(
+                          l10n.projectLoadError,
                           textAlign: TextAlign.center,
-                          style: TextStyle(
-                            color: _bodyColor,
-                            fontSize: 15,
-                          ),
+                          style: TextStyle(color: _bodyColor, fontSize: 15),
                         ),
                         const SizedBox(height: 12),
                         ElevatedButton(
                           onPressed: () {
-                            ref.invalidate(
-                              projectDetailsProvider(projectId),
-                            );
+                            ref.invalidate(projectDetailsProvider(projectId));
                           },
-                          child: const Text('إعادة المحاولة'),
+                          child: Text(l10n.tryAgain),
                         ),
                       ],
                     ),
@@ -101,8 +87,7 @@ class ProjectDetailsPage extends ConsumerWidget {
                   final images = project.images
                       .where(
                         (image) =>
-                            image.url != null &&
-                            image.url!.trim().isNotEmpty,
+                            image.url != null && image.url!.trim().isNotEmpty,
                       )
                       .toList();
 
@@ -154,7 +139,7 @@ class ProjectDetailsPage extends ConsumerWidget {
                               borderRadius: BorderRadius.circular(999),
                             ),
                             child: Text(
-                              _statusLabel(project.status.name),
+                              _statusLabel(project.status, l10n),
                               style: const TextStyle(
                                 fontSize: 13,
                                 fontWeight: FontWeight.w700,
@@ -183,8 +168,8 @@ class ProjectDetailsPage extends ConsumerWidget {
                       if (locations.isNotEmpty) ...[
                         const SizedBox(height: 28),
 
-                        const Text(
-                          'مواقع المشروع',
+                        Text(
+                          l10n.projectLocations,
                           style: TextStyle(
                             fontSize: 17,
                             fontWeight: FontWeight.w800,
@@ -196,15 +181,10 @@ class ProjectDetailsPage extends ConsumerWidget {
 
                         for (var i = 0; i < locations.length; i++) ...[
                           if (i > 0)
-                            const Divider(
-                              height: 1,
-                              color: _dividerColor,
-                            ),
+                            const Divider(height: 1, color: _dividerColor),
 
                           Padding(
-                            padding: const EdgeInsets.symmetric(
-                              vertical: 14,
-                            ),
+                            padding: const EdgeInsets.symmetric(vertical: 14),
                             child: Row(
                               children: [
                                 const Icon(
@@ -233,8 +213,8 @@ class ProjectDetailsPage extends ConsumerWidget {
                       if (images.isNotEmpty) ...[
                         const SizedBox(height: 28),
 
-                        const Text(
-                          'صور المشروع',
+                        Text(
+                          l10n.projectImages,
                           style: TextStyle(
                             fontSize: 17,
                             fontWeight: FontWeight.w800,
@@ -276,9 +256,7 @@ class ProjectDetailsPage extends ConsumerWidget {
             DecoratedBox(
               decoration: const BoxDecoration(
                 color: Colors.white,
-                border: Border(
-                  top: BorderSide(color: _dividerColor),
-                ),
+                border: Border(top: BorderSide(color: _dividerColor)),
               ),
               child: Padding(
                 padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
@@ -300,7 +278,7 @@ class ProjectDetailsPage extends ConsumerWidget {
                         fontWeight: FontWeight.w800,
                       ),
                     ),
-                    child: const Text('تبرع لهذا المشروع'),
+                    child: Text(l10n.donateToProject),
                   ),
                 ),
               ),
@@ -311,19 +289,12 @@ class ProjectDetailsPage extends ConsumerWidget {
     );
   }
 
-  Widget _buildNetworkImage(
-    String? url, {
-    required BoxFit fit,
-  }) {
+  Widget _buildNetworkImage(String? url, {required BoxFit fit}) {
     if (url == null || url.trim().isEmpty) {
       return const ColoredBox(
         color: _placeholderColor,
         child: Center(
-          child: Icon(
-            Icons.image_outlined,
-            size: 36,
-            color: _mutedColor,
-          ),
+          child: Icon(Icons.image_outlined, size: 36, color: _mutedColor),
         ),
       );
     }
@@ -339,10 +310,7 @@ class ProjectDetailsPage extends ConsumerWidget {
         return const ColoredBox(
           color: _placeholderColor,
           child: Center(
-            child: CircularProgressIndicator(
-              strokeWidth: 2.5,
-              color: _primary,
-            ),
+            child: CircularProgressIndicator(strokeWidth: 2.5, color: _primary),
           ),
         );
       },

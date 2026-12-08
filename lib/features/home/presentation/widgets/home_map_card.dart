@@ -1,5 +1,6 @@
 import 'package:go_router/go_router.dart';
 import 'package:hand_proj/features/home/domain/entities/map_marker_entity.dart';
+import 'package:hand_proj/l10n/generated/app_localizations.dart';
 import 'package:maplibre_gl/maplibre_gl.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -8,32 +9,29 @@ class HomeMapCard extends StatelessWidget {
   const HomeMapCard({super.key, required this.locations});
 
   static const Color primary = Color(0xFF0E7C86);
-  static const String _label = 'مواقع العمل';
 
   @override
   Widget build(BuildContext context) {
-    return Directionality(
-      textDirection: TextDirection.rtl,
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 16),
-        child: ClipRRect(
-          borderRadius: BorderRadius.circular(16),
-          child: SizedBox(
-            height: 130,
-            width: double.infinity,
-            child: Stack(
-              fit: StackFit.expand,
-              children: [
-                _MapSlot(locations: locations),
-                const _LocationsLabel(text: _label),
-                Positioned.fill(
-                  child: Material(
-                    color: Colors.transparent,
-                    child: InkWell(onTap: () => context.push('/home/map')),
-                  ),
+    final l10n = AppLocalizations.of(context);
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 16),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(16),
+        child: SizedBox(
+          height: 130,
+          width: double.infinity,
+          child: Stack(
+            fit: StackFit.expand,
+            children: [
+              _MapSlot(locations: locations),
+               _LocationsLabel(text: l10n.workLocations),
+              Positioned.fill(
+                child: Material(
+                  color: Colors.transparent,
+                  child: InkWell(onTap: () => context.push('/home/map')),
                 ),
-              ],
-            ),
+              ),
+            ],
           ),
         ),
       ),
@@ -133,8 +131,8 @@ class _LocationsLabel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Positioned(
-      left: 10,
+    return PositionedDirectional(
+      start: 10,
       bottom: 10,
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 7),

@@ -19,6 +19,7 @@ class HomePage extends ConsumerWidget {
     return SafeArea(
       child: Scaffold(
         body: homeAsync.when(
+          skipLoadingOnReload: true,
           loading: () => const Center(child: CircularProgressIndicator()),
           error: (error, stackTrace) => Center(child: Text('Error: $error')),
           data: (homeData) {
@@ -53,6 +54,7 @@ class HomePage extends ConsumerWidget {
                       }
                     },
                   ),
+                  const SizedBox(height: 8),
                 ],
               ),
             );

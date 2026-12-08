@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:hand_proj/core/widgets/page_app_bar.dart';
 import 'package:hand_proj/features/map/domain/entities/project_location_entity.dart';
 import 'package:hand_proj/features/map/presentation/widgets/map_location_sheet.dart';
+import 'package:hand_proj/l10n/generated/app_localizations.dart';
 import 'package:maplibre_gl/maplibre_gl.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -15,11 +16,12 @@ class MapPage extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final locationsAsync = ref.watch(mapLocationsProvider);
+    final l10n = AppLocalizations.of(context);
 
     return Scaffold(
       body: Column(
         children: [
-          const PageAppBar(title: 'الخريطة',),
+          PageAppBar(title: l10n.map),
 
           Expanded(
             child: locationsAsync.when(
