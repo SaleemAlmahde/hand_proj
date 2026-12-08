@@ -2,7 +2,7 @@ import 'package:dio/dio.dart';
 
 import '../../../../core/network/api_endpoints.dart';
 import '../../../../core/network/api_exception.dart';
-import '../models/project_locations_group_model.dart';
+import '../models/project_location_model.dart';
 import '../models/project_summary_model.dart';
 
 class MapRemoteDataSource {
@@ -10,7 +10,7 @@ class MapRemoteDataSource {
 
   MapRemoteDataSource(this.dio);
 
-  Future<List<ProjectLocationsGroupModel>> getLocations({
+  Future<List<ProjectLocationModel>> getLocations({
     required String language,
   }) async {
     try {
@@ -22,7 +22,7 @@ class MapRemoteDataSource {
       final items = response.data?['data'] as List? ?? [];
       return items
           .map((e) =>
-              ProjectLocationsGroupModel.fromJson(e as Map<String, dynamic>))
+              ProjectLocationModel.fromJson(e as Map<String, dynamic>))
           .toList();
     } on DioException catch (e) {
       throw ApiException.fromDioException(e);

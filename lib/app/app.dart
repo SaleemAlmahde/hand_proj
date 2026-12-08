@@ -1,8 +1,9 @@
-import 'package:flutter/material.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:hand_proj/l10n/generated/app_localizations.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../core/localization/locale_provider.dart';
+import '../core/theme/app_theme.dart';
 import 'app_router.dart';
 
 class MyApp extends ConsumerWidget {
@@ -15,13 +16,14 @@ class MyApp extends ConsumerWidget {
     return MaterialApp.router(
       title: 'Hand',
       debugShowCheckedModeBanner: false,
+
       locale: locale,
-      supportedLocales: const [
-        Locale('ar'),
-        Locale('en'),
-      ],
-      localizationsDelegates: GlobalMaterialLocalizations.delegates,
-      theme: ThemeData.light(),
+
+      supportedLocales: AppLocalizations.supportedLocales,
+
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+
+      theme: AppTheme.light,
       routerConfig: appRouter,
     );
   }

@@ -16,7 +16,7 @@ class HomeMockDataSource {
     // Organization
     final organization = OrganizationModel(
       about: isArabic
-          ? 'يدا بيد للاغائة والتنمية'
+          ? 'مساعدات انسانية'
           : 'Hand in Hand for Relief and Development is a humanitarian organization working to support people in need and promote sustainable development.',
       heroImageUrl: 'https://placehold.co/1200x600/png?text=HIHFAD',
     );
@@ -27,6 +27,16 @@ class HomeMockDataSource {
         id: 1,
         latitude: 34.7324,
         longitude: 36.7137,
+      ),
+      const MapMarkerModel(
+        id: 1,
+        latitude: 34.7310,
+        longitude: 36.7120,
+      ),
+      const MapMarkerModel(
+        id: 1,
+        latitude: 34.7321,
+        longitude: 36.7145,
       ),
     ];
 

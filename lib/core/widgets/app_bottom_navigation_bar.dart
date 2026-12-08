@@ -1,4 +1,5 @@
-import 'package:flutter/material.dart';
+import 'package:hand_proj/l10n/generated/app_localizations.dart';
+import 'package:material_ui/material_ui.dart';
 
 class AppBottomNavigation extends StatelessWidget {
   final int currentIndex;
@@ -12,6 +13,8 @@ class AppBottomNavigation extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+
     return BottomNavigationBar(
       currentIndex: currentIndex,
       onTap: onTap,
@@ -20,26 +23,26 @@ class AppBottomNavigation extends StatelessWidget {
       selectedItemColor: const Color(0xFF00C3B6),
       unselectedItemColor: Colors.grey,
 
-      items: const [
+      items: [
         BottomNavigationBarItem(
           icon: Icon(Icons.home_outlined),
           activeIcon: Icon(Icons.home),
-          label: 'الرئيسية',
+          label: l10n.home,
         ),
         BottomNavigationBarItem(
           icon: Icon(Icons.folder_outlined),
           activeIcon: Icon(Icons.folder),
-          label: 'المشاريع',
+          label: l10n.projects,
         ),
         BottomNavigationBarItem(
           icon: Icon(Icons.volunteer_activism_outlined),
           activeIcon: Icon(Icons.volunteer_activism),
-          label: 'تبرع',
+          label: l10n.donate,
         ),
         BottomNavigationBarItem(
           icon: Icon(Icons.chat_bubble_outline),
           activeIcon: Icon(Icons.chat_bubble),
-          label: 'قناتي',
+          label: l10n.myChannel,
         ),
       ],
     );
