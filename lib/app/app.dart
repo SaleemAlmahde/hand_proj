@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../core/localization/locale_provider.dart';
 import 'app_router.dart';
+import '../core/theme/app_theme.dart';
 
 class MyApp extends ConsumerWidget {
   const MyApp({super.key});
@@ -21,7 +22,7 @@ class MyApp extends ConsumerWidget {
         Locale('en'),
       ],
       localizationsDelegates: GlobalMaterialLocalizations.delegates,
-      theme: ThemeData.light(),
+      theme: AppTheme.light,
       routerConfig: appRouter,
     );
   }

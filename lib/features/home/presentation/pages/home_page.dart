@@ -4,9 +4,11 @@ import 'package:hand_proj/features/home/presentation/providers/home_providers.da
 import 'package:hand_proj/features/home/presentation/widgets/home_intro_section.dart';
 import 'package:hand_proj/features/home/presentation/widgets/home_map_card.dart';
 import 'package:hand_proj/features/home/presentation/widgets/home_projects_section.dart';
+import 'package:hand_proj/features/home/presentation/widgets/home_social_posts_section.dart';
 import 'package:hand_proj/features/home/presentation/widgets/home_statistics_card.dart';
 import 'package:hand_proj/features/home/presentation/widgets/home_stories_reports_buttons.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 class HomePage extends ConsumerWidget {
   const HomePage({super.key});
@@ -38,7 +40,19 @@ class HomePage extends ConsumerWidget {
                   const SizedBox(height: 8),
                   HomeStoriesReportsButtons(),
                   const SizedBox(height: 8),
-                  // HomeSocialPostsSection(),
+                  HomeSocialPostsSection(
+                    posts: homeData.socialPosts,
+                    onPostTap: (post) async {
+                      final uri = Uri.tryParse(post.url);
+
+                      if (uri != null && await canLaunchUrl(uri)) {
+                        await launchUrl(
+                          uri,
+                          mode: LaunchMode.externalApplication,
+                        );
+                      }
+                    },
+                  ),
                 ],
               ),
             );
