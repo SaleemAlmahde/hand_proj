@@ -1,19 +1,20 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/localization/locale_provider.dart';
-import '../../data/datasources/stories_mock_data_source.dart';
+import '../../../../core/network/dio_client.dart';
+import '../../data/datasources/stories_remote_data_source.dart';
 import '../../data/repositories/stories_repository_impl.dart';
 import '../../domain/entities/story_card_entity.dart';
 import '../../domain/entities/story_detail_entity.dart';
 import '../../domain/repositories/stories_repository.dart';
 
-final storiesMockDataSourceProvider = Provider<StoriesMockDataSource>((ref) {
-  return StoriesMockDataSource();
+final storiesRemoteDataSourceProvider = Provider<StoriesRemoteDataSource>((ref) {
+  return StoriesRemoteDataSource(ref.watch(dioProvider));
 });
 
 final storiesRepositoryProvider = Provider<StoriesRepository>((ref) {
   return StoriesRepositoryImpl(
-    mockDataSource: ref.watch(storiesMockDataSourceProvider),
+    remoteDataSource: ref.watch(storiesRemoteDataSourceProvider),
   );
 });
 

@@ -1,3 +1,4 @@
+import '../../../../core/network/api_endpoints.dart';
 import 'package:hand_proj/features/home/domain/entities/organization_entity.dart';
 
 class OrganizationModel {
@@ -9,7 +10,9 @@ class OrganizationModel {
   factory OrganizationModel.fromJson(Map<String, dynamic> json) {
     return OrganizationModel(
       about: json['about'] as String?,
-      heroImageUrl: (json['hero_image_url'] ?? json['heroImageUrl']) as String?,
+      heroImageUrl: ApiEndpoints.resolveUrl(
+        (json['hero_image_url'] ?? json['heroImageUrl']) as String?,
+      ),
     );
   }
 
