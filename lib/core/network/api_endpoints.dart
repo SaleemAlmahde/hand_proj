@@ -13,6 +13,16 @@ class ApiEndpoints {
     return 'http://127.0.0.1:8000/api/v1';
   }
 
+  static String? resolveUrl(String? url) {
+    if (url == null || url.isEmpty) return null;
+    if (url.startsWith('http://') || url.startsWith('https://')) {
+      return url;
+    }
+    final origin = Uri.parse(baseUrl).origin;
+    final path = url.startsWith('/') ? url : '/$url';
+    return '$origin$path';
+  }
+
   static const String home = '/home';
   static const String projects = '/projects';
   static String projectDetails(int id) => '/projects/$id';

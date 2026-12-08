@@ -9,6 +9,9 @@ import '../features/donations/presentation/pages/donations_page.dart';
 import '../features/home/presentation/pages/home_page.dart';
 import '../features/my_channel/presentation/pages/my_channel_page.dart';
 import '../features/projects/presentation/pages/projects_page.dart';
+import '../features/reports/presentation/pages/reports_page.dart';
+import '../features/stories/presentation/pages/stories_page.dart';
+import '../features/stories/presentation/pages/story_details_page.dart';
 import 'main_shell.dart';
 
 // Navigator مستقل لكل تبويب
@@ -42,6 +45,15 @@ final GoRouter appRouter = GoRouter(
                 GoRoute(
                   path: 'stories',
                   builder: (context, state) => const StoriesPage(),
+                  routes: [
+                    GoRoute(
+                      path: ':id',
+                      builder: (context, state) {
+                        final id = int.parse(state.pathParameters['id']!);
+                        return StoryDetailsPage(storyId: id);
+                      },
+                    ),
+                  ],
                 ),
                 GoRoute(
                   path: 'map',

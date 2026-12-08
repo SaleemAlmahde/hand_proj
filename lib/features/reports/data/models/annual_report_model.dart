@@ -1,3 +1,4 @@
+import '../../../../core/network/api_endpoints.dart';
 import '../../domain/entities/annual_report_entity.dart';
 
 class AnnualReportModel {
@@ -14,11 +15,12 @@ class AnnualReportModel {
   });
 
   factory AnnualReportModel.fromJson(Map<String, dynamic> json) {
+    final rawUrl = json['file_url'] as String;
     return AnnualReportModel(
       id: json['id'] as int,
       title: json['title'] as String?,
       year: (json['year'] as num).toInt(),
-      fileUrl: json['file_url'] as String,
+      fileUrl: ApiEndpoints.resolveUrl(rawUrl) ?? rawUrl,
     );
   }
 

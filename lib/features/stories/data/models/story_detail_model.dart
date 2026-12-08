@@ -1,3 +1,4 @@
+import '../../../../core/network/api_endpoints.dart';
 import '../../domain/entities/story_detail_entity.dart';
 
 class StoryDetailModel {
@@ -17,7 +18,7 @@ class StoryDetailModel {
     return StoryDetailModel(
       id: json['id'] as int,
       title: json['title'] as String?,
-      imageUrl: json['image_url'] as String?,
+      imageUrl: ApiEndpoints.resolveUrl(json['image_url'] as String?),
       body: json['body'] as String?,
     );
   }

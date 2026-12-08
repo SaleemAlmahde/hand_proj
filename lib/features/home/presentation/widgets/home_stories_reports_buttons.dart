@@ -1,7 +1,7 @@
 
+import 'package:go_router/go_router.dart';
 import 'package:hand_proj/l10n/generated/app_localizations.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:go_router/go_router.dart';
 
 class HomeStoriesReportsButtons extends StatelessWidget {
   const HomeStoriesReportsButtons({super.key});
@@ -11,7 +11,7 @@ class HomeStoriesReportsButtons extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
 
     return Padding(
-      padding: EdgeInsets.symmetric(horizontal: 16),
+      padding: const EdgeInsets.symmetric(horizontal: 16),
       child: Row(
         children: [
           Expanded(
@@ -20,7 +20,7 @@ class HomeStoriesReportsButtons extends StatelessWidget {
               route: '/home/stories',
             ),
           ),
-          SizedBox(width: 12),
+          const SizedBox(width: 12),
           Expanded(
             child: _ActionButton(
               label: l10n.yearlyReports,
@@ -55,7 +55,9 @@ class _ActionButton extends StatelessWidget {
           alignment: Alignment.center,
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(10),
-            border: Border.all(color: const Color(0xFFE3E8EA)),
+            border: Border.all(
+              color: const Color(0xFFE3E8EA),
+            ),
           ),
           child: Text(
             label,

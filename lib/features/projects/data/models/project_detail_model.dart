@@ -1,3 +1,4 @@
+import '../../../../core/network/api_endpoints.dart';
 import 'package:hand_proj/features/home/domain/entities/project_status.dart';
 
 import '../../domain/entities/project_detail_entity.dart';
@@ -29,7 +30,7 @@ class ProjectDetailModel {
       title: json['title'] as String?,
       description: json['description'] as String?,
       status: ProjectStatus.fromValue(json['status'] as String),
-      coverImageUrl: json['cover_image_url'] as String?,
+      coverImageUrl: ApiEndpoints.resolveUrl(json['cover_image_url'] as String?),
       locations: (json['locations'] as List? ?? [])
           .map((e) => ProjectLocationModel.fromJson(e as Map<String, dynamic>))
           .toList(),

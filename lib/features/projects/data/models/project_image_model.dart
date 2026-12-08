@@ -1,3 +1,4 @@
+import '../../../../core/network/api_endpoints.dart';
 import '../../domain/entities/project_image_entity.dart';
 
 class ProjectImageModel {
@@ -12,7 +13,7 @@ class ProjectImageModel {
   factory ProjectImageModel.fromJson(Map<String, dynamic> json) {
     return ProjectImageModel(
       id: json['id'] as int,
-      url: json['url'] as String?,
+      url: ApiEndpoints.resolveUrl(json['url'] as String?),
     );
   }
 
