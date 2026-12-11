@@ -2,18 +2,18 @@
 import '../../domain/entities/project_location_entity.dart';
 import '../../domain/entities/project_summary_entity.dart';
 import '../../domain/repositories/map_repository.dart';
-import '../datasources/map_mock_data_source.dart';
+import '../datasources/map_remote_data_source.dart';
 
 class MapRepositoryImpl implements MapRepository {
-  final MapMockDataSource dataSource;
+  final MapRemoteDataSource remoteDataSource;
 
-  MapRepositoryImpl({required this.dataSource});
+  MapRepositoryImpl({required this.remoteDataSource});
 
   @override
   Future<List<ProjectLocationEntity>> getLocations({
     required String language,
   }) async {
-    final models = await dataSource.getLocations(language: language);
+    final models = await remoteDataSource.getLocations(language: language);
     return models.map((m) => m.toEntity()).toList();
   }
 
@@ -22,7 +22,7 @@ class MapRepositoryImpl implements MapRepository {
     required int projectId,
     required String language,
   }) async {
-    final model = await dataSource.getProjectSummary(
+    final model = await remoteDataSource.getProjectSummary(
       projectId: projectId,
       language: language,
     );

@@ -21,19 +21,33 @@ class HomeIntroSection extends StatelessWidget {
           child: Stack(
             fit: StackFit.expand,
             children: [
-              Image.asset(
-                imagePath,
-                fit: BoxFit.cover,
-                errorBuilder: (_, _, _) => Container(
-                  color: const Color(0xFFD9E3E5),
-                  alignment: Alignment.center,
-                  child: const Icon(
-                    Icons.image_outlined,
-                    size: 48,
-                    color: Color(0xFF8A94A0),
-                  ),
-                ),
-              ),
+              imagePath.startsWith('http')
+                  ? Image.network(
+                      imagePath,
+                      fit: BoxFit.cover,
+                      errorBuilder: (_, _, _) => Container(
+                        color: const Color(0xFFD9E3E5),
+                        alignment: Alignment.center,
+                        child: const Icon(
+                          Icons.image_outlined,
+                          size: 48,
+                          color: Color(0xFF8A94A0),
+                        ),
+                      ),
+                    )
+                  : Image.asset(
+                      imagePath,
+                      fit: BoxFit.cover,
+                      errorBuilder: (_, _, _) => Container(
+                        color: const Color(0xFFD9E3E5),
+                        alignment: Alignment.center,
+                        child: const Icon(
+                          Icons.image_outlined,
+                          size: 48,
+                          color: Color(0xFF8A94A0),
+                        ),
+                      ),
+                    ),
               const _BottomGradient(),
               _CaptionLabel(text: caption),
             ],
