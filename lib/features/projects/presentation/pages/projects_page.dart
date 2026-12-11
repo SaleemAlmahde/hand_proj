@@ -1,7 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hand_proj/core/widgets/page_app_bar.dart';
-import 'package:hand_proj/features/home/presentation/providers/home_providers.dart';
 import 'package:hand_proj/features/projects/presentation/providers/projects_providers.dart';
 import 'package:hand_proj/features/projects/presentation/widgets/project_card.dart';
 import 'package:hand_proj/features/projects/presentation/widgets/project_filters.dart';
@@ -15,9 +14,8 @@ class ProjectsPage extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    // final projectsAsync = ref.watch(projectsListProvider);
+    final projectsAsync = ref.watch(projectsListProvider);
     final selectedStatus = ref.watch(projectStatusFilterProvider);
-    final homeAsync = ref.watch(homeDataProvider);
     final l10n = AppLocalizations.of(context);
 
     return Scaffold(
@@ -33,7 +31,7 @@ class ProjectsPage extends ConsumerWidget {
           ),
 
           Expanded(
-            child: homeAsync.when(
+            child: projectsAsync.when(
               loading: () => const Center(child: CircularProgressIndicator()),
               error: (error, stackTrace) => Center(
                 child: Padding(
@@ -54,8 +52,7 @@ class ProjectsPage extends ConsumerWidget {
                       const SizedBox(height: 12),
                       ElevatedButton(
                         onPressed: () {
-                          // ref.invalidate(projectsListProvider);
-                          ref.invalidate(homeDataProvider);
+                          ref.invalidate(projectsListProvider);
                         },
                         child: Text(l10n.tryAgain),
                       ),
@@ -64,16 +61,7 @@ class ProjectsPage extends ConsumerWidget {
                 ),
               ),
               data: (page) {
-                // final projects = page.items;
-                final allProjects = page.latestProjects;
-
-                final projects = selectedStatus == null
-                    ? allProjects
-                    : allProjects
-                          .where(
-                            (project) => project.status == selectedStatus,
-                          )
-                          .toList();
+                final projects = page.items;
 
                 if (projects.isEmpty) {
                   return Center(child: Text(l10n.noProjectsFound));
