@@ -9,7 +9,9 @@ import 'package:material_ui/material_ui.dart';
 // ═══════════════════════════════════════════════
 
 class HomeAppBar extends StatelessWidget {
-  const HomeAppBar({super.key});
+  final String? subtitle;
+
+  const HomeAppBar({super.key, this.subtitle});
 
   static const Color primary = Color(0xFF0E7C86);
   static const Color titleColor = Color(0xFF1F2D3D);
@@ -18,6 +20,10 @@ class HomeAppBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    final effectiveSubtitle = (subtitle != null && subtitle!.trim().isNotEmpty)
+        ? subtitle!
+        : l10n.organizationSubtitle;
+
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
       child: Row(
@@ -26,7 +32,7 @@ class HomeAppBar extends StatelessWidget {
           Expanded(
             child: _RightColumn(
               organizationName: l10n.organizationName,
-              subtitle: l10n.organizationSubtitle,
+              subtitle: effectiveSubtitle,
             ),
           ),
           const SizedBox(width: 12),

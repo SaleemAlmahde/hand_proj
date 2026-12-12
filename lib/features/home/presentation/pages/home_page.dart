@@ -31,7 +31,7 @@ class HomePage extends ConsumerWidget {
                 physics: const AlwaysScrollableScrollPhysics(),
                 child: Column(
                   children: [
-                    const HomeAppBar(),
+                    HomeAppBar(subtitle: homeData.organization?.about),
                     const SizedBox(height: 8),
                     HomeIntroSection(
                       imagePath: homeData.organization?.heroImageUrl ?? '',

@@ -49,7 +49,6 @@ class HomeIntroSection extends StatelessWidget {
                       ),
                     ),
               const _BottomGradient(),
-              _CaptionLabel(text: caption),
             ],
           ),
         ),
@@ -70,28 +69,6 @@ class _BottomGradient extends StatelessWidget {
           end: Alignment.bottomCenter,
           colors: [Colors.transparent, Color(0x99000000)],
           stops: [0.55, 1.0],
-        ),
-      ),
-    );
-  }
-}
-
-class _CaptionLabel extends StatelessWidget {
-  final String text;
-
-  const _CaptionLabel({required this.text});
-
-  @override
-  Widget build(BuildContext context) {
-    return PositionedDirectional(
-      start: 14,
-      bottom: 12,
-      child: Text(
-        text,
-        style: const TextStyle(
-          color: Colors.white,
-          fontSize: 13,
-          fontWeight: FontWeight.w600,
         ),
       ),
     );
