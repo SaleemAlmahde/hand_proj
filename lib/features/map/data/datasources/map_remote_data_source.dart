@@ -26,10 +26,13 @@ class MapRemoteDataSource {
           .toList();
 
       final summariesList = await Future.wait(
-        projectIds.map((id) => getProjectSummary(projectId: id, language: language)),
+        projectIds.map(
+          (id) => getProjectSummary(projectId: id, language: language),
+        ),
       );
       final summaries = <int, ProjectSummaryModel>{
-        for (var i = 0; i < projectIds.length; i++) projectIds[i]: summariesList[i],
+        for (var i = 0; i < projectIds.length; i++)
+          projectIds[i]: summariesList[i],
       };
 
       final result = <ProjectLocationModel>[];

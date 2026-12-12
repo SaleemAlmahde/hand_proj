@@ -10,6 +10,7 @@ class HomeRemoteDataSource {
   HomeRemoteDataSource(this.dio);
 
   Future<HomeModel> getHomeData({required String language}) async {
+    print('[HOME URL] ${ApiEndpoints.baseUrl}');
     try {
       final response = await dio.get<Map<String, dynamic>>(
         ApiEndpoints.home,
@@ -17,6 +18,7 @@ class HomeRemoteDataSource {
       );
 
       final data = response.data?['data'] as Map<String, dynamic>;
+      print('[HOME DEBUG] indicators: ${data['indicators']}');
       return HomeModel.fromJson(data);
     } on DioException catch (e) {
       throw ApiException.fromDioException(e);

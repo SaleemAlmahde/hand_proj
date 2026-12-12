@@ -8,8 +8,11 @@ import '../../data/repositories/projects_repository_impl.dart';
 import '../../domain/entities/project_detail_entity.dart';
 import '../../domain/entities/projects_page_entity.dart';
 import '../../domain/repositories/projects_repository.dart';
+import '../../../../core/refresh/app_refresh.dart';
 
-final projectsRemoteDataSourceProvider = Provider<ProjectsRemoteDataSource>((ref) {
+final projectsRemoteDataSourceProvider = Provider<ProjectsRemoteDataSource>((
+  ref,
+) {
   return ProjectsRemoteDataSource(ref.watch(dioProvider));
 });
 
@@ -30,25 +33,37 @@ class ProjectStatusFilterNotifier extends Notifier<ProjectStatus?> {
 
 final projectStatusFilterProvider =
     NotifierProvider<ProjectStatusFilterNotifier, ProjectStatus?>(
-  ProjectStatusFilterNotifier.new,
-);
+      ProjectStatusFilterNotifier.new,
+    );
 
 final projectsListProvider = FutureProvider<ProjectsPageEntity>((ref) {
+  ref.watch(appRefreshProvider);
+
   final language = ref.watch(localeProvider).languageCode;
   final status = ref.watch(projectStatusFilterProvider);
 
-  return ref.watch(projectsRepositoryProvider).getProjects(
-        language: language,
-        status: status,
+  return ref
+      .read(appRefreshProvider.notifier)
+      .track(
+        ref
+            .watch(projectsRepositoryProvider)
+            .getProjects(language: language, status: status),
       );
 });
 
-final projectDetailsProvider =
-    FutureProvider.family<ProjectDetailEntity, int>((ref, projectId) {
+final projectDetailsProvider = FutureProvider.family<ProjectDetailEntity, int>((
+  ref,
+  projectId,
+) {
+  ref.watch(appRefreshProvider);
+
   final language = ref.watch(localeProvider).languageCode;
 
-  return ref.watch(projectsRepositoryProvider).getProjectDetails(
-        id: projectId,
-        language: language,
+  return ref
+      .read(appRefreshProvider.notifier)
+      .track(
+        ref
+            .watch(projectsRepositoryProvider)
+            .getProjectDetails(id: projectId, language: language),
       );
 });

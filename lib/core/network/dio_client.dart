@@ -1,3 +1,4 @@
+
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -10,9 +11,7 @@ final dioProvider = Provider<Dio>((ref) {
       baseUrl: ApiEndpoints.baseUrl,
       connectTimeout: const Duration(seconds: 15),
       receiveTimeout: const Duration(seconds: 15),
-      headers: const {
-        'Accept': 'application/json',
-      },
+      headers: const {'Accept': 'application/json'},
     ),
   );
 
@@ -23,6 +22,19 @@ final dioProvider = Provider<Dio>((ref) {
         options.queryParameters.putIfAbsent('lang', () => lang);
         handler.next(options);
       },
+    ),
+  );
+
+  // Temporary API logging for refresh testing.
+  dio.interceptors.add(
+    LogInterceptor(
+      request: true,
+      requestHeader: false,
+      requestBody: false,
+      responseHeader: false,
+      responseBody: false,
+      error: true,
+      logPrint: (object) => print('[DIO] $object'),
     ),
   );
 

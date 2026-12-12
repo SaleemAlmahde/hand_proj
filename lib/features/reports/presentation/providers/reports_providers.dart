@@ -6,8 +6,11 @@ import '../../data/datasources/reports_remote_data_source.dart';
 import '../../data/repositories/reports_repository_impl.dart';
 import '../../domain/entities/annual_report_entity.dart';
 import '../../domain/repositories/reports_repository.dart';
+import '../../../../core/refresh/app_refresh.dart';
 
-final reportsRemoteDataSourceProvider = Provider<ReportsRemoteDataSource>((ref) {
+final reportsRemoteDataSourceProvider = Provider<ReportsRemoteDataSource>((
+  ref,
+) {
   return ReportsRemoteDataSource(ref.watch(dioProvider));
 });
 
@@ -18,8 +21,15 @@ final reportsRepositoryProvider = Provider<ReportsRepository>((ref) {
 });
 
 final reportsListProvider = FutureProvider<List<AnnualReportEntity>>((ref) {
+  ref.watch(appRefreshProvider);
+
   final language = ref.watch(localeProvider).languageCode;
+
   return ref
-      .watch(reportsRepositoryProvider)
-      .getAnnualReports(language: language);
+      .read(appRefreshProvider.notifier)
+      .track(
+        ref
+            .watch(reportsRepositoryProvider)
+            .getAnnualReports(language: language),
+      );
 });

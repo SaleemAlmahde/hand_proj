@@ -5,6 +5,8 @@ import 'package:hand_proj/features/projects/presentation/providers/projects_prov
 import 'package:hand_proj/l10n/generated/app_localizations.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../core/refresh/app_refresh_indicator.dart';
+
 // TODO: انقل الألوان إلى AppColors.
 const _primary = Color(0xFF0E7C86);
 const _titleColor = Color(0xFF1F2D3D);
@@ -42,6 +44,8 @@ class ProjectDetailsPage extends ConsumerWidget {
 
             Expanded(
               child: projectAsync.when(
+                skipLoadingOnReload: true,
+                skipLoadingOnRefresh: true,
                 loading: () => const Center(
                   child: CircularProgressIndicator(color: _primary),
                 ),
@@ -91,162 +95,165 @@ class ProjectDetailsPage extends ConsumerWidget {
                       )
                       .toList();
 
-                  return ListView(
-                    padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
-                    children: [
-                      // صورة الغلاف
-                      AspectRatio(
-                        aspectRatio: 16 / 10,
-                        child: ClipRRect(
-                          borderRadius: BorderRadius.circular(16),
-                          child: _buildNetworkImage(
-                            project.coverImageUrl,
-                            fit: BoxFit.cover,
+                  return AppRefreshIndicator(
+                    child: ListView(
+                      physics: const AlwaysScrollableScrollPhysics(),
+                      padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+                      children: [
+                        // صورة الغلاف
+                        AspectRatio(
+                          aspectRatio: 16 / 10,
+                          child: ClipRRect(
+                            borderRadius: BorderRadius.circular(16),
+                            child: _buildNetworkImage(
+                              project.coverImageUrl,
+                              fit: BoxFit.cover,
+                            ),
                           ),
                         ),
-                      ),
 
-                      const SizedBox(height: 16),
+                        const SizedBox(height: 16),
 
-                      // العنوان والحالة
-                      Wrap(
-                        spacing: 12,
-                        runSpacing: 8,
-                        crossAxisAlignment: WrapCrossAlignment.center,
-                        children: [
-                          if (project.title != null &&
-                              project.title!.trim().isNotEmpty)
-                            Semantics(
-                              header: true,
+                        // العنوان والحالة
+                        Wrap(
+                          spacing: 12,
+                          runSpacing: 8,
+                          crossAxisAlignment: WrapCrossAlignment.center,
+                          children: [
+                            if (project.title != null &&
+                                project.title!.trim().isNotEmpty)
+                              Semantics(
+                                header: true,
+                                child: Text(
+                                  project.title!,
+                                  style: const TextStyle(
+                                    fontSize: 20,
+                                    fontWeight: FontWeight.w800,
+                                    height: 1.3,
+                                    color: _titleColor,
+                                  ),
+                                ),
+                              ),
+
+                            Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 16,
+                                vertical: 4,
+                              ),
+                              decoration: BoxDecoration(
+                                color: _primary,
+                                borderRadius: BorderRadius.circular(999),
+                              ),
                               child: Text(
-                                project.title!,
+                                _statusLabel(project.status, l10n),
                                 style: const TextStyle(
-                                  fontSize: 20,
-                                  fontWeight: FontWeight.w800,
-                                  height: 1.3,
-                                  color: _titleColor,
+                                  fontSize: 13,
+                                  fontWeight: FontWeight.w700,
+                                  color: Colors.white,
                                 ),
                               ),
                             ),
+                          ],
+                        ),
 
-                          Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 16,
-                              vertical: 4,
-                            ),
-                            decoration: BoxDecoration(
-                              color: _primary,
-                              borderRadius: BorderRadius.circular(999),
-                            ),
-                            child: Text(
-                              _statusLabel(project.status, l10n),
-                              style: const TextStyle(
-                                fontSize: 13,
-                                fontWeight: FontWeight.w700,
-                                color: Colors.white,
-                              ),
+                        // الوصف
+                        if (project.description != null &&
+                            project.description!.trim().isNotEmpty) ...[
+                          const SizedBox(height: 12),
+                          Text(
+                            project.description!,
+                            style: const TextStyle(
+                              fontSize: 15,
+                              height: 1.7,
+                              color: _bodyColor,
                             ),
                           ),
                         ],
-                      ),
 
-                      // الوصف
-                      if (project.description != null &&
-                          project.description!.trim().isNotEmpty) ...[
-                        const SizedBox(height: 12),
-                        Text(
-                          project.description!,
-                          style: const TextStyle(
-                            fontSize: 15,
-                            height: 1.7,
-                            color: _bodyColor,
+                        // مواقع المشروع
+                        if (locations.isNotEmpty) ...[
+                          const SizedBox(height: 28),
+
+                          Text(
+                            l10n.projectLocations,
+                            style: TextStyle(
+                              fontSize: 17,
+                              fontWeight: FontWeight.w800,
+                              color: _titleColor,
+                            ),
                           ),
-                        ),
-                      ],
 
-                      // مواقع المشروع
-                      if (locations.isNotEmpty) ...[
-                        const SizedBox(height: 28),
+                          const SizedBox(height: 8),
 
-                        Text(
-                          l10n.projectLocations,
-                          style: TextStyle(
-                            fontSize: 17,
-                            fontWeight: FontWeight.w800,
-                            color: _titleColor,
-                          ),
-                        ),
+                          for (var i = 0; i < locations.length; i++) ...[
+                            if (i > 0)
+                              const Divider(height: 1, color: _dividerColor),
 
-                        const SizedBox(height: 8),
-
-                        for (var i = 0; i < locations.length; i++) ...[
-                          if (i > 0)
-                            const Divider(height: 1, color: _dividerColor),
-
-                          Padding(
-                            padding: const EdgeInsets.symmetric(vertical: 14),
-                            child: Row(
-                              children: [
-                                const Icon(
-                                  Icons.location_on_rounded,
-                                  size: 26,
-                                  color: _primary,
-                                ),
-                                const SizedBox(width: 12),
-                                Expanded(
-                                  child: Text(
-                                    locations[i].name!,
-                                    style: const TextStyle(
-                                      fontSize: 15,
-                                      height: 1.4,
-                                      color: _titleColor,
+                            Padding(
+                              padding: const EdgeInsets.symmetric(vertical: 14),
+                              child: Row(
+                                children: [
+                                  const Icon(
+                                    Icons.location_on_rounded,
+                                    size: 26,
+                                    color: _primary,
+                                  ),
+                                  const SizedBox(width: 12),
+                                  Expanded(
+                                    child: Text(
+                                      locations[i].name!,
+                                      style: const TextStyle(
+                                        fontSize: 15,
+                                        height: 1.4,
+                                        color: _titleColor,
+                                      ),
                                     ),
                                   ),
-                                ),
-                              ],
+                                ],
+                              ),
+                            ),
+                          ],
+                        ],
+
+                        // صور المشروع
+                        if (images.isNotEmpty) ...[
+                          const SizedBox(height: 28),
+
+                          Text(
+                            l10n.projectImages,
+                            style: TextStyle(
+                              fontSize: 17,
+                              fontWeight: FontWeight.w800,
+                              color: _titleColor,
+                            ),
+                          ),
+
+                          const SizedBox(height: 12),
+
+                          SizedBox(
+                            height: 96,
+                            child: ListView.separated(
+                              scrollDirection: Axis.horizontal,
+                              itemCount: images.length,
+                              separatorBuilder: (_, _) =>
+                                  const SizedBox(width: 10),
+                              itemBuilder: (context, index) {
+                                return AspectRatio(
+                                  aspectRatio: 4 / 3,
+                                  child: ClipRRect(
+                                    borderRadius: BorderRadius.circular(12),
+                                    child: _buildNetworkImage(
+                                      images[index].url,
+                                      fit: BoxFit.cover,
+                                    ),
+                                  ),
+                                );
+                              },
                             ),
                           ),
                         ],
                       ],
-
-                      // صور المشروع
-                      if (images.isNotEmpty) ...[
-                        const SizedBox(height: 28),
-
-                        Text(
-                          l10n.projectImages,
-                          style: TextStyle(
-                            fontSize: 17,
-                            fontWeight: FontWeight.w800,
-                            color: _titleColor,
-                          ),
-                        ),
-
-                        const SizedBox(height: 12),
-
-                        SizedBox(
-                          height: 96,
-                          child: ListView.separated(
-                            scrollDirection: Axis.horizontal,
-                            itemCount: images.length,
-                            separatorBuilder: (_, _) =>
-                                const SizedBox(width: 10),
-                            itemBuilder: (context, index) {
-                              return AspectRatio(
-                                aspectRatio: 4 / 3,
-                                child: ClipRRect(
-                                  borderRadius: BorderRadius.circular(12),
-                                  child: _buildNetworkImage(
-                                    images[index].url,
-                                    fit: BoxFit.cover,
-                                  ),
-                                ),
-                              );
-                            },
-                          ),
-                        ),
-                      ],
-                    ],
+                    ),
                   );
                 },
               ),

@@ -8,10 +8,8 @@ class StoriesRepositoryImpl implements StoriesRepository {
   final StoriesRemoteDataSource? remoteDataSource;
   final StoriesMockDataSource? mockDataSource;
 
-  StoriesRepositoryImpl({
-    this.remoteDataSource,
-    this.mockDataSource,
-  }) : assert(remoteDataSource != null || mockDataSource != null);
+  StoriesRepositoryImpl({this.remoteDataSource, this.mockDataSource})
+    : assert(remoteDataSource != null || mockDataSource != null);
 
   @override
   Future<List<StoryCardEntity>> getStories({

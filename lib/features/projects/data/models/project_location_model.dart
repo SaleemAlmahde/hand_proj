@@ -23,11 +23,6 @@ class ProjectLocationModel {
   }
 
   ProjectLocationEntity toEntity() {
-    return ProjectLocationEntity(
-      id: id,
-      name: name,
-      lat: lat,
-      lng: lng,
-    );
+    return ProjectLocationEntity(id: id, name: name, lat: lat, lng: lng);
   }
 }

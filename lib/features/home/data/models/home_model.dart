@@ -52,8 +52,9 @@ class HomeModel {
   HomeEntity toEntity() {
     return HomeEntity(
       organization: organization?.toEntity(),
-      latestProjectLocations:
-          latestProjectLocations.map((e) => e.toEntity()).toList(),
+      latestProjectLocations: latestProjectLocations
+          .map((e) => e.toEntity())
+          .toList(),
       indicators: indicators.map((e) => e.toEntity()).toList(),
       latestProjects: latestProjects.map((e) => e.toEntity()).toList(),
       socialPosts: socialPosts.map((e) => e.toEntity()).toList(),

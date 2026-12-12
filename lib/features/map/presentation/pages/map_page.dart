@@ -1,4 +1,3 @@
-
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hand_proj/core/widgets/page_app_bar.dart';
@@ -25,12 +24,9 @@ class MapPage extends ConsumerWidget {
 
           Expanded(
             child: locationsAsync.when(
-              loading: () => const Center(
-                child: CircularProgressIndicator(),
-              ),
-              error: (error, stackTrace) => Center(
-                child: Text('Error: $error'),
-              ),
+              loading: () => const Center(child: CircularProgressIndicator()),
+              error: (error, stackTrace) =>
+                  Center(child: Text('Error: $error')),
               data: (locations) {
                 return _LocationsMap(locations: locations);
               },
@@ -109,10 +105,7 @@ class _LocationsMapState extends State<_LocationsMap> {
     if (locations.length == 1) {
       await controller.animateCamera(
         CameraUpdate.newLatLngZoom(
-          LatLng(
-            locations.first.latitude,
-            locations.first.longitude,
-          ),
+          LatLng(locations.first.latitude, locations.first.longitude),
           12,
         ),
       );

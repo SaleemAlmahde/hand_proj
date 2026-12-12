@@ -1,4 +1,3 @@
-
 import '../../domain/entities/project_location_entity.dart';
 import '../../domain/entities/project_summary_entity.dart';
 import '../../domain/repositories/map_repository.dart';
@@ -30,17 +29,6 @@ class MapRepositoryImpl implements MapRepository {
     return model.toEntity();
   }
 }
-
-
-
-
-
-
-
-
-
-
-
 
 // import '../../domain/entities/project_location_entity.dart';
 // import '../../domain/entities/project_summary_entity.dart';

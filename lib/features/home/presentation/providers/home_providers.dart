@@ -7,6 +7,7 @@ import '../../data/repositories/home_repository_impl.dart';
 import '../../domain/entities/home_entity.dart';
 import '../../domain/repositories/home_repository.dart';
 import '../../domain/usecases/get_home_data_usecase.dart';
+import '../../../../core/refresh/app_refresh.dart';
 
 final homeRemoteDataSourceProvider = Provider<HomeRemoteDataSource>((ref) {
   return HomeRemoteDataSource(ref.watch(dioProvider));
@@ -23,6 +24,11 @@ final getHomeDataUseCaseProvider = Provider<GetHomeDataUseCase>((ref) {
 });
 
 final homeDataProvider = FutureProvider<HomeEntity>((ref) {
+  ref.watch(appRefreshProvider);
+
   final language = ref.watch(localeProvider).languageCode;
-  return ref.watch(getHomeDataUseCaseProvider)(language: language);
+
+  return ref
+      .read(appRefreshProvider.notifier)
+      .track(ref.watch(getHomeDataUseCaseProvider)(language: language));
 });

@@ -1,4 +1,3 @@
-
 import '../models/project_location_model.dart';
 import '../models/project_summary_model.dart';
 
@@ -12,10 +11,7 @@ class MapMockDataSource {
         name: language == 'ar' ? 'حمص - الوعر' : 'Homs - Al-Waer',
         latitude: 34.7425,
         longitude: 36.6907,
-        project: const ProjectSummaryModel(
-          id: 101,
-          title: 'مشروع دعم الأسر',
-        ),
+        project: const ProjectSummaryModel(id: 101, title: 'مشروع دعم الأسر'),
       ),
       ProjectLocationModel(
         id: 2,
@@ -32,10 +28,7 @@ class MapMockDataSource {
         name: language == 'ar' ? 'حمص - الإنشاءات' : 'Homs - Al-Inshaat',
         latitude: 34.7215,
         longitude: 36.7130,
-        project: const ProjectSummaryModel(
-          id: 103,
-          title: 'مشروع دعم التعليم',
-        ),
+        project: const ProjectSummaryModel(id: 103, title: 'مشروع دعم التعليم'),
       ),
     ];
   }
@@ -56,9 +49,6 @@ class MapMockDataSource {
       throw Exception('Project not found: $projectId');
     }
 
-    return ProjectSummaryModel(
-      id: projectId,
-      title: title,
-    );
+    return ProjectSummaryModel(id: projectId, title: title);
   }
 }

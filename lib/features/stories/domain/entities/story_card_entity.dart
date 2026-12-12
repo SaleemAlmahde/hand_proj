@@ -3,9 +3,5 @@ class StoryCardEntity {
   final String? title;
   final String? imageUrl;
 
-  const StoryCardEntity({
-    required this.id,
-    this.title,
-    this.imageUrl,
-  });
+  const StoryCardEntity({required this.id, this.title, this.imageUrl});
 }

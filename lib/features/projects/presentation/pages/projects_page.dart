@@ -7,6 +7,8 @@ import 'package:hand_proj/features/projects/presentation/widgets/project_filters
 import 'package:hand_proj/l10n/generated/app_localizations.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../core/refresh/app_refresh_indicator.dart';
+
 class ProjectsPage extends ConsumerWidget {
   const ProjectsPage({super.key});
 
@@ -32,6 +34,8 @@ class ProjectsPage extends ConsumerWidget {
 
           Expanded(
             child: projectsAsync.when(
+              skipLoadingOnReload: true,
+              skipLoadingOnRefresh: true,
               loading: () => const Center(child: CircularProgressIndicator()),
               error: (error, stackTrace) => Center(
                 child: Padding(
@@ -67,20 +71,23 @@ class ProjectsPage extends ConsumerWidget {
                   return Center(child: Text(l10n.noProjectsFound));
                 }
 
-                return ListView.separated(
-                  padding: const EdgeInsets.fromLTRB(16, 8, 16, 20),
-                  itemCount: projects.length,
-                  separatorBuilder: (_, _) => const SizedBox(height: 12),
-                  itemBuilder: (context, index) {
-                    final project = projects[index];
+                return AppRefreshIndicator(
+                  child: ListView.separated(
+                    physics: const AlwaysScrollableScrollPhysics(),
+                    padding: const EdgeInsets.fromLTRB(16, 8, 16, 20),
+                    itemCount: projects.length,
+                    separatorBuilder: (_, _) => const SizedBox(height: 12),
+                    itemBuilder: (context, index) {
+                      final project = projects[index];
 
-                    return ProjectCard(
-                      project: project,
-                      onTap: () {
-                        context.push('/projects/details/${project.id}');
-                      },
-                    );
-                  },
+                      return ProjectCard(
+                        project: project,
+                        onTap: () {
+                          context.push('/projects/details/${project.id}');
+                        },
+                      );
+                    },
+                  ),
                 );
               },
             ),

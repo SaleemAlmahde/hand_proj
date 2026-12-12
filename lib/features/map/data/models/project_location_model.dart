@@ -39,47 +39,6 @@ class ProjectLocationModel {
   }
 }
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 // import 'package:hand_proj/features/projects/data/models/project_location_model.dart';
 
 // import '../../domain/entities/project_locations_group_entity.dart';

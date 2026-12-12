@@ -24,7 +24,7 @@ class HomeMapCard extends StatelessWidget {
             fit: StackFit.expand,
             children: [
               _MapSlot(locations: locations),
-               _LocationsLabel(text: l10n.workLocations),
+              _LocationsLabel(text: l10n.workLocations),
               Positioned.fill(
                 child: Material(
                   color: Colors.transparent,

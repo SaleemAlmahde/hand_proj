@@ -303,7 +303,7 @@ class _LanguageChip extends ConsumerWidget {
             borderRadius: BorderRadius.circular(8),
           ),
           child: ClipRRect(
-             borderRadius: BorderRadius.circular(8 - 1.3), // = 6.7
+            borderRadius: BorderRadius.circular(8 - 1.3), // = 6.7
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [

@@ -1,4 +1,3 @@
-
 import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -26,8 +25,7 @@ class LocaleNotifier extends Notifier<Locale> {
   }
 
   Future<void> setLocale(Locale locale) async {
-    if (locale.languageCode != 'ar' &&
-        locale.languageCode != 'en') {
+    if (locale.languageCode != 'ar' && locale.languageCode != 'en') {
       return;
     }
 

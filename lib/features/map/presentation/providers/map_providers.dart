@@ -7,6 +7,7 @@ import '../../data/repositories/map_repository_impl.dart';
 import '../../domain/entities/project_location_entity.dart';
 import '../../domain/entities/project_summary_entity.dart';
 import '../../domain/repositories/map_repository.dart';
+import '../../../../core/refresh/app_refresh.dart';
 
 final mapRemoteDataSourceProvider = Provider<MapRemoteDataSource>((ref) {
   return MapRemoteDataSource(ref.watch(dioProvider));
@@ -18,10 +19,14 @@ final mapRepositoryProvider = Provider<MapRepository>((ref) {
   );
 });
 
-final mapLocationsProvider =
-    FutureProvider<List<ProjectLocationEntity>>((ref) {
+final mapLocationsProvider = FutureProvider<List<ProjectLocationEntity>>((ref) {
+  ref.watch(appRefreshProvider);
+
   final language = ref.watch(localeProvider).languageCode;
-  return ref.watch(mapRepositoryProvider).getLocations(language: language);
+
+  return ref
+      .read(appRefreshProvider.notifier)
+      .track(ref.watch(mapRepositoryProvider).getLocations(language: language));
 });
 
 class SelectedMapLocationNotifier
@@ -38,16 +43,24 @@ class SelectedMapLocationNotifier
   }
 }
 
-final selectedMapLocationProvider = NotifierProvider<
-    SelectedMapLocationNotifier, ({int projectId, int locationId})?>(
-  SelectedMapLocationNotifier.new,
-);
+final selectedMapLocationProvider =
+    NotifierProvider<
+      SelectedMapLocationNotifier,
+      ({int projectId, int locationId})?
+    >(SelectedMapLocationNotifier.new);
 
-final projectSummaryProvider =
-    FutureProvider.family<ProjectSummaryEntity, int>((ref, projectId) {
-  final language = ref.watch(localeProvider).languageCode;
-  return ref.watch(mapRepositoryProvider).getProjectSummary(
-        projectId: projectId,
-        language: language,
-      );
-});
+final projectSummaryProvider = FutureProvider.family<ProjectSummaryEntity, int>(
+  (ref, projectId) {
+    ref.watch(appRefreshProvider);
+
+    final language = ref.watch(localeProvider).languageCode;
+
+    return ref
+        .read(appRefreshProvider.notifier)
+        .track(
+          ref
+              .watch(mapRepositoryProvider)
+              .getProjectSummary(projectId: projectId, language: language),
+        );
+  },
+);

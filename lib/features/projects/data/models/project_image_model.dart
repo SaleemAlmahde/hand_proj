@@ -5,10 +5,7 @@ class ProjectImageModel {
   final int id;
   final String? url;
 
-  const ProjectImageModel({
-    required this.id,
-    this.url,
-  });
+  const ProjectImageModel({required this.id, this.url});
 
   factory ProjectImageModel.fromJson(Map<String, dynamic> json) {
     return ProjectImageModel(
@@ -18,9 +15,6 @@ class ProjectImageModel {
   }
 
   ProjectImageEntity toEntity() {
-    return ProjectImageEntity(
-      id: id,
-      url: url,
-    );
+    return ProjectImageEntity(id: id, url: url);
   }
 }

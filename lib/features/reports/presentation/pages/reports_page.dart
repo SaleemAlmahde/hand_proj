@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../../../core/localization/locale_provider.dart';
+import '../../../../core/refresh/app_refresh_indicator.dart';
 import '../../domain/entities/annual_report_entity.dart';
 import '../providers/reports_providers.dart';
 
@@ -24,10 +25,7 @@ class ReportsPage extends ConsumerWidget {
       return;
     }
 
-    final launched = await launchUrl(
-      uri,
-      mode: LaunchMode.inAppBrowserView,
-    );
+    final launched = await launchUrl(uri, mode: LaunchMode.inAppBrowserView);
 
     if (!launched) {
       final external = await launchUrl(
@@ -79,6 +77,8 @@ class ReportsPage extends ConsumerWidget {
             ),
             Expanded(
               child: reportsAsync.when(
+                skipLoadingOnReload: true,
+                skipLoadingOnRefresh: true,
                 loading: () => const Center(
                   child: CircularProgressIndicator(color: _turquoise),
                 ),
@@ -114,9 +114,9 @@ class ReportsPage extends ConsumerWidget {
                     );
                   }
 
-                  return RefreshIndicator(
-                    onRefresh: () => ref.refresh(reportsListProvider.future),
+                  return AppRefreshIndicator(
                     child: ListView.separated(
+                      physics: const AlwaysScrollableScrollPhysics(),
                       padding: const EdgeInsets.fromLTRB(16, 4, 16, 20),
                       itemCount: reports.length,
                       separatorBuilder: (_, _) => const SizedBox(height: 14),
@@ -145,10 +145,7 @@ class _ReportsHeader extends StatelessWidget {
   final bool isAr;
   final VoidCallback onToggleLanguage;
 
-  const _ReportsHeader({
-    required this.isAr,
-    required this.onToggleLanguage,
-  });
+  const _ReportsHeader({required this.isAr, required this.onToggleLanguage});
 
   @override
   Widget build(BuildContext context) {
@@ -211,7 +208,8 @@ class _ReportCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final title = report.title ??
+    final title =
+        report.title ??
         (isAr
             ? 'التقرير السنوي ${report.year}'
             : 'Annual Report ${report.year}');

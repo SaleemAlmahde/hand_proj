@@ -1,4 +1,3 @@
-
 import 'package:hand_proj/features/home/data/models/home_model.dart';
 import 'package:hand_proj/features/home/data/models/indicator_model.dart';
 import 'package:hand_proj/features/home/data/models/map_marker_model.dart';
@@ -8,9 +7,7 @@ import 'package:hand_proj/features/home/data/models/social_post_model.dart';
 import 'package:hand_proj/features/home/domain/entities/project_status.dart';
 
 class HomeMockDataSource {
-  Future<HomeModel> getHomeData({
-    required String language,
-  }) async {
+  Future<HomeModel> getHomeData({required String language}) async {
     final isArabic = language == 'ar';
 
     // Organization
@@ -23,21 +20,9 @@ class HomeMockDataSource {
 
     // Map Locations
     final latestProjectLocations = [
-      const MapMarkerModel(
-        id: 1,
-        latitude: 34.7324,
-        longitude: 36.7137,
-      ),
-      const MapMarkerModel(
-        id: 1,
-        latitude: 34.7310,
-        longitude: 36.7120,
-      ),
-      const MapMarkerModel(
-        id: 1,
-        latitude: 34.7321,
-        longitude: 36.7145,
-      ),
+      const MapMarkerModel(id: 1, latitude: 34.7324, longitude: 36.7137),
+      const MapMarkerModel(id: 1, latitude: 34.7310, longitude: 36.7120),
+      const MapMarkerModel(id: 1, latitude: 34.7321, longitude: 36.7145),
     ];
 
     // Indicators
@@ -76,25 +61,19 @@ class HomeMockDataSource {
       ),
       ProjectCardModel(
         id: 2,
-        title: isArabic
-            ? 'مشروع ترميم المدارس'
-            : 'School Renovation Project',
+        title: isArabic ? 'مشروع ترميم المدارس' : 'School Renovation Project',
         status: ProjectStatus.completed,
         coverImageUrl: 'https://placehold.co/600x400/png?text=Project+2',
       ),
       ProjectCardModel(
         id: 3,
-        title: isArabic
-            ? 'الحملة الشتوية'
-            : 'Winter Campaign',
+        title: isArabic ? 'الحملة الشتوية' : 'Winter Campaign',
         status: ProjectStatus.seasonal,
         coverImageUrl: 'https://placehold.co/600x400/png?text=Project+3',
       ),
       ProjectCardModel(
         id: 4,
-        title: isArabic
-            ? 'مشروع تأمين المياه'
-            : 'Water Supply Project',
+        title: isArabic ? 'مشروع تأمين المياه' : 'Water Supply Project',
         status: ProjectStatus.ongoing,
         coverImageUrl: 'https://placehold.co/600x400/png?text=Project+4',
       ),

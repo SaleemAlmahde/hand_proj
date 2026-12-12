@@ -30,7 +30,9 @@ class ProjectDetailModel {
       title: json['title'] as String?,
       description: json['description'] as String?,
       status: ProjectStatus.fromValue(json['status'] as String),
-      coverImageUrl: ApiEndpoints.resolveUrl(json['cover_image_url'] as String?),
+      coverImageUrl: ApiEndpoints.resolveUrl(
+        json['cover_image_url'] as String?,
+      ),
       locations: (json['locations'] as List? ?? [])
           .map((e) => ProjectLocationModel.fromJson(e as Map<String, dynamic>))
           .toList(),

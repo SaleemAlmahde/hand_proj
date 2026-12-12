@@ -1,4 +1,3 @@
-
 import 'package:hand_proj/features/home/domain/entities/social_post_entity.dart';
 import 'package:hand_proj/l10n/generated/app_localizations.dart';
 import 'package:material_ui/material_ui.dart';
@@ -94,9 +93,7 @@ class HomeSocialPostsSection extends StatelessWidget {
                         ),
                         const SizedBox(width: 8),
                         Text(
-                          DateFormat('d MMM yyyy').format(
-                            posts[i].publishedAt,
-                          ),
+                          DateFormat('d MMM yyyy').format(posts[i].publishedAt),
                           maxLines: 1,
                           style: const TextStyle(
                             fontSize: 12,

@@ -4,10 +4,7 @@ class ProjectSummaryModel {
   final int id;
   final String? title;
 
-  const ProjectSummaryModel({
-    required this.id,
-    this.title,
-  });
+  const ProjectSummaryModel({required this.id, this.title});
 
   factory ProjectSummaryModel.fromJson(Map<String, dynamic> json) {
     return ProjectSummaryModel(
@@ -17,9 +14,6 @@ class ProjectSummaryModel {
   }
 
   ProjectSummaryEntity toEntity() {
-    return ProjectSummaryEntity(
-      id: id,
-      title: title,
-    );
+    return ProjectSummaryEntity(id: id, title: title);
   }
 }

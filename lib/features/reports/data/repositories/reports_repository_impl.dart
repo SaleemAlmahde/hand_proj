@@ -7,10 +7,8 @@ class ReportsRepositoryImpl implements ReportsRepository {
   final ReportsRemoteDataSource? remoteDataSource;
   final ReportsMockDataSource? mockDataSource;
 
-  ReportsRepositoryImpl({
-    this.remoteDataSource,
-    this.mockDataSource,
-  }) : assert(remoteDataSource != null || mockDataSource != null);
+  ReportsRepositoryImpl({this.remoteDataSource, this.mockDataSource})
+    : assert(remoteDataSource != null || mockDataSource != null);
 
   @override
   Future<List<AnnualReportEntity>> getAnnualReports({

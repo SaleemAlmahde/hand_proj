@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/localization/locale_provider.dart';
+import '../../../../core/refresh/app_refresh_indicator.dart';
 import '../providers/stories_providers.dart';
 
 class StoryDetailsPage extends ConsumerWidget {
@@ -31,6 +32,8 @@ class StoryDetailsPage extends ConsumerWidget {
             ),
             Expanded(
               child: storyAsync.when(
+                skipLoadingOnReload: true,
+                skipLoadingOnRefresh: true,
                 loading: () => const Center(
                   child: CircularProgressIndicator(color: _turquoise),
                 ),
@@ -57,9 +60,7 @@ class StoryDetailsPage extends ConsumerWidget {
                   ),
                 ),
                 data: (story) {
-                  return RefreshIndicator(
-                    onRefresh: () =>
-                        ref.refresh(storyDetailsProvider(storyId).future),
+                  return AppRefreshIndicator(
                     child: SingleChildScrollView(
                       physics: const AlwaysScrollableScrollPhysics(),
                       padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
@@ -70,7 +71,8 @@ class StoryDetailsPage extends ConsumerWidget {
                             borderRadius: BorderRadius.circular(14),
                             child: SizedBox(
                               height: 220,
-                              child: story.imageUrl != null &&
+                              child:
+                                  story.imageUrl != null &&
                                       story.imageUrl!.isNotEmpty
                                   ? Image.network(
                                       story.imageUrl!,
@@ -83,7 +85,8 @@ class StoryDetailsPage extends ConsumerWidget {
                           ),
                           const SizedBox(height: 18),
                           Text(
-                            story.title ?? (isAr ? 'قصة نجاح' : 'Success Story'),
+                            story.title ??
+                                (isAr ? 'قصة نجاح' : 'Success Story'),
                             style: const TextStyle(
                               color: _darkTeal,
                               fontSize: 20,
@@ -116,11 +119,7 @@ class StoryDetailsPage extends ConsumerWidget {
     return Container(
       color: const Color(0xFFEAF6F6),
       alignment: Alignment.center,
-      child: const Icon(
-        Icons.image_outlined,
-        size: 48,
-        color: _turquoise,
-      ),
+      child: const Icon(Icons.image_outlined, size: 48, color: _turquoise),
     );
   }
 }
@@ -129,10 +128,7 @@ class _DetailsHeader extends StatelessWidget {
   final bool isAr;
   final VoidCallback onToggleLanguage;
 
-  const _DetailsHeader({
-    required this.isAr,
-    required this.onToggleLanguage,
-  });
+  const _DetailsHeader({required this.isAr, required this.onToggleLanguage});
 
   @override
   Widget build(BuildContext context) {

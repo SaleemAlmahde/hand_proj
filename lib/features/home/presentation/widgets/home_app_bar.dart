@@ -35,10 +35,7 @@ class _RightColumn extends StatelessWidget {
   final String organizationName;
   final String subtitle;
 
-  const _RightColumn({
-    required this.organizationName,
-    required this.subtitle,
-  });
+  const _RightColumn({required this.organizationName, required this.subtitle});
 
   @override
   Widget build(BuildContext context) {
@@ -48,10 +45,7 @@ class _RightColumn extends StatelessWidget {
       children: [
         const _TopActionsRow(),
         const SizedBox(height: 16),
-        _TitleBlock(
-          organizationName: organizationName,
-          subtitle: subtitle,
-        ),
+        _TitleBlock(organizationName: organizationName, subtitle: subtitle),
       ],
     );
   }
@@ -124,10 +118,7 @@ class _TitleBlock extends StatelessWidget {
   final String organizationName;
   final String subtitle;
 
-  const _TitleBlock({
-    required this.organizationName,
-    required this.subtitle,
-  });
+  const _TitleBlock({required this.organizationName, required this.subtitle});
 
   @override
   Widget build(BuildContext context) {

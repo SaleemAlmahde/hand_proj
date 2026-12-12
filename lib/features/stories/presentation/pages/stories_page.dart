@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/localization/locale_provider.dart';
+import '../../../../core/refresh/app_refresh_indicator.dart';
 import '../../domain/entities/story_card_entity.dart';
 import '../providers/stories_providers.dart';
 
@@ -41,6 +42,8 @@ class StoriesPage extends ConsumerWidget {
             ),
             Expanded(
               child: storiesAsync.when(
+                skipLoadingOnReload: true,
+                skipLoadingOnRefresh: true,
                 loading: () => const Center(
                   child: CircularProgressIndicator(color: _turquoise),
                 ),
@@ -76,9 +79,9 @@ class StoriesPage extends ConsumerWidget {
                     );
                   }
 
-                  return RefreshIndicator(
-                    onRefresh: () => ref.refresh(storiesListProvider.future),
+                  return AppRefreshIndicator(
                     child: ListView.separated(
+                      physics: const AlwaysScrollableScrollPhysics(),
                       padding: const EdgeInsets.fromLTRB(16, 4, 16, 20),
                       itemCount: stories.length,
                       separatorBuilder: (_, _) => const SizedBox(height: 14),
@@ -108,10 +111,7 @@ class _StoriesHeader extends StatelessWidget {
   final bool isAr;
   final VoidCallback onToggleLanguage;
 
-  const _StoriesHeader({
-    required this.isAr,
-    required this.onToggleLanguage,
-  });
+  const _StoriesHeader({required this.isAr, required this.onToggleLanguage});
 
   @override
   Widget build(BuildContext context) {
@@ -212,10 +212,7 @@ class _StoryCard extends StatelessWidget {
                         ),
                       ),
                     ),
-                    const Icon(
-                      Icons.chevron_right,
-                      color: Color(0xFF8A94A0),
-                    ),
+                    const Icon(Icons.chevron_right, color: Color(0xFF8A94A0)),
                   ],
                 ),
               ),

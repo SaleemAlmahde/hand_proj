@@ -1,4 +1,3 @@
-
 import 'package:go_router/go_router.dart';
 import 'package:hand_proj/l10n/generated/app_localizations.dart';
 import 'package:material_ui/material_ui.dart';
@@ -37,10 +36,7 @@ class _ActionButton extends StatelessWidget {
   final String label;
   final String route;
 
-  const _ActionButton({
-    required this.label,
-    required this.route,
-  });
+  const _ActionButton({required this.label, required this.route});
 
   @override
   Widget build(BuildContext context) {
@@ -55,9 +51,7 @@ class _ActionButton extends StatelessWidget {
           alignment: Alignment.center,
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(10),
-            border: Border.all(
-              color: const Color(0xFFE3E8EA),
-            ),
+            border: Border.all(color: const Color(0xFFE3E8EA)),
           ),
           child: Text(
             label,

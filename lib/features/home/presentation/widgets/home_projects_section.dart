@@ -1,4 +1,3 @@
-
 import 'package:hand_proj/features/home/domain/entities/project_card_entity.dart';
 import 'package:hand_proj/features/projects/presentation/widgets/project_card.dart';
 import 'package:go_router/go_router.dart';
@@ -8,10 +7,7 @@ import 'package:material_ui/material_ui.dart';
 class HomeProjectsSection extends StatelessWidget {
   final List<ProjectCardEntity> projects;
 
-  const HomeProjectsSection({
-    super.key,
-    required this.projects,
-  });
+  const HomeProjectsSection({super.key, required this.projects});
 
   static const Color titleColor = Color(0xFF1F2D3D);
 
@@ -38,8 +34,7 @@ class HomeProjectsSection extends StatelessWidget {
             shrinkWrap: true,
             physics: const NeverScrollableScrollPhysics(),
             itemCount: projects.length,
-            gridDelegate:
-                const SliverGridDelegateWithFixedCrossAxisCount(
+            gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
               crossAxisCount: 2,
               crossAxisSpacing: 12,
               mainAxisSpacing: 12,

@@ -6,11 +6,7 @@ class StoryCardModel {
   final String? title;
   final String? imageUrl;
 
-  const StoryCardModel({
-    required this.id,
-    this.title,
-    this.imageUrl,
-  });
+  const StoryCardModel({required this.id, this.title, this.imageUrl});
 
   factory StoryCardModel.fromJson(Map<String, dynamic> json) {
     return StoryCardModel(
@@ -21,10 +17,6 @@ class StoryCardModel {
   }
 
   StoryCardEntity toEntity() {
-    return StoryCardEntity(
-      id: id,
-      title: title,
-      imageUrl: imageUrl,
-    );
+    return StoryCardEntity(id: id, title: title, imageUrl: imageUrl);
   }
 }
