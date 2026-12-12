@@ -103,24 +103,28 @@ class ReportsPage extends ConsumerWidget {
                     ),
                   ),
                 ),
-                data: (reports) {
-                  if (reports.isEmpty) {
-                    return Center(
-                      child: Text(
-                        isAr
-                            ? 'لا توجد تقارير سنوية حالياً'
-                            : 'No annual reports yet',
-                      ),
-                    );
-                  }
 
+                data: (reports) {
                   return AppRefreshIndicator(
                     child: ListView.separated(
                       physics: const AlwaysScrollableScrollPhysics(),
                       padding: const EdgeInsets.fromLTRB(16, 4, 16, 20),
-                      itemCount: reports.length,
+                      itemCount: reports.isEmpty ? 1 : reports.length,
                       separatorBuilder: (_, _) => const SizedBox(height: 14),
                       itemBuilder: (context, index) {
+                        if (reports.isEmpty) {
+                          return SizedBox(
+                            height: MediaQuery.sizeOf(context).height * 0.6,
+                            child: Center(
+                              child: Text(
+                                isAr
+                                    ? 'لا توجد تقارير سنوية حالياً'
+                                    : 'No annual reports yet',
+                              ),
+                            ),
+                          );
+                        }
+
                         final report = reports[index];
                         return _ReportCard(
                           report: report,

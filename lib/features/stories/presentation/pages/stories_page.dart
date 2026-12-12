@@ -68,24 +68,28 @@ class StoriesPage extends ConsumerWidget {
                     ),
                   ),
                 ),
-                data: (stories) {
-                  if (stories.isEmpty) {
-                    return Center(
-                      child: Text(
-                        isAr
-                            ? 'لا توجد قصص نجاح حالياً'
-                            : 'No success stories yet',
-                      ),
-                    );
-                  }
 
+                data: (stories) {
                   return AppRefreshIndicator(
                     child: ListView.separated(
                       physics: const AlwaysScrollableScrollPhysics(),
                       padding: const EdgeInsets.fromLTRB(16, 4, 16, 20),
-                      itemCount: stories.length,
+                      itemCount: stories.isEmpty ? 1 : stories.length,
                       separatorBuilder: (_, _) => const SizedBox(height: 14),
                       itemBuilder: (context, index) {
+                        if (stories.isEmpty) {
+                          return SizedBox(
+                            height: MediaQuery.sizeOf(context).height * 0.6,
+                            child: Center(
+                              child: Text(
+                                isAr
+                                    ? 'لا توجد قصص نجاح حالياً'
+                                    : 'No success stories yet',
+                              ),
+                            ),
+                          );
+                        }
+
                         final story = stories[index];
                         return _StoryCard(
                           story: story,
