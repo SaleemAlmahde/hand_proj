@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:hand_proj/core/widgets/page_app_bar.dart';
 import 'package:hand_proj/features/home/domain/entities/project_status.dart';
 import 'package:hand_proj/features/projects/presentation/providers/projects_providers.dart';
@@ -189,27 +190,42 @@ class ProjectDetailsPage extends ConsumerWidget {
                             if (i > 0)
                               const Divider(height: 1, color: _dividerColor),
 
-                            Padding(
-                              padding: const EdgeInsets.symmetric(vertical: 14),
-                              child: Row(
-                                children: [
-                                  const Icon(
-                                    Icons.location_on_rounded,
-                                    size: 26,
-                                    color: _primary,
-                                  ),
-                                  const SizedBox(width: 12),
-                                  Expanded(
-                                    child: Text(
-                                      locations[i].name!,
-                                      style: const TextStyle(
-                                        fontSize: 15,
-                                        height: 1.4,
-                                        color: _titleColor,
+                            InkWell(
+                              onTap: () {
+                                context.push(
+                                  '/home/map?locationId=${locations[i].id}&projectId=$projectId',
+                                );
+                              },
+                              borderRadius: BorderRadius.circular(12),
+                              child: Padding(
+                                padding: const EdgeInsets.symmetric(
+                                  vertical: 14,
+                                ),
+                                child: Row(
+                                  children: [
+                                    const Icon(
+                                      Icons.location_on_rounded,
+                                      size: 26,
+                                      color: _primary,
+                                    ),
+                                    const SizedBox(width: 12),
+                                    Expanded(
+                                      child: Text(
+                                        locations[i].name!,
+                                        style: const TextStyle(
+                                          fontSize: 15,
+                                          height: 1.4,
+                                          color: _titleColor,
+                                        ),
                                       ),
                                     ),
-                                  ),
-                                ],
+                                    const Icon(
+                                      Icons.arrow_forward_ios_rounded,
+                                      size: 14,
+                                      color: _mutedColor,
+                                    ),
+                                  ],
+                                ),
                               ),
                             ),
                           ],

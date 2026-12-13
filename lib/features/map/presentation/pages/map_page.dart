@@ -10,7 +10,10 @@ import 'package:material_ui/material_ui.dart';
 import '../providers/map_providers.dart';
 
 class MapPage extends ConsumerWidget {
-  const MapPage({super.key});
+  const MapPage({super.key, this.targetLocationId, this.targetProjectId});
+
+  final int? targetLocationId;
+  final int? targetProjectId;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -28,7 +31,11 @@ class MapPage extends ConsumerWidget {
               error: (error, stackTrace) =>
                   Center(child: Text('Error: $error')),
               data: (locations) {
-                return _LocationsMap(locations: locations);
+                return _LocationsMap(
+                  locations: locations,
+                  targetLocationId: targetLocationId,
+                  targetProjectId: targetProjectId,
+                );
               },
             ),
           ),
@@ -40,8 +47,14 @@ class MapPage extends ConsumerWidget {
 
 class _LocationsMap extends StatefulWidget {
   final List<ProjectLocationEntity> locations;
+  final int? targetLocationId;
+  final int? targetProjectId;
 
-  const _LocationsMap({required this.locations});
+  const _LocationsMap({
+    required this.locations,
+    this.targetLocationId,
+    this.targetProjectId,
+  });
 
   @override
   State<_LocationsMap> createState() => _LocationsMapState();
@@ -93,7 +106,41 @@ class _LocationsMapState extends State<_LocationsMap> {
 
     await controller.addCircles(circleOptions, circleData);
 
-    _fitCameraToMarkers();
+    // هل تم فتح الخريطة لاستهداف موقع معين؟
+    ProjectLocationEntity? targetLocation;
+
+    if (widget.targetLocationId != null && widget.targetProjectId != null) {
+      for (final location in locations) {
+        if (location.id == widget.targetLocationId &&
+            location.project.id == widget.targetProjectId) {
+          targetLocation = location;
+          break;
+        }
+      }
+    }
+
+    // إذا وجدنا الموقع المطلوب
+    final selectedTarget = targetLocation;
+
+    if (selectedTarget != null) {
+      // إظهار بطاقة تفاصيل الموقع
+      if (mounted) {
+        setState(() {
+          _selectedLocation = selectedTarget;
+        });
+      }
+
+      // تكبير الخريطة والانتقال إلى الموقع
+      await controller.animateCamera(
+        CameraUpdate.newLatLngZoom(
+          LatLng(selectedTarget.latitude, selectedTarget.longitude),
+          18,
+        ),
+      );
+    } else {
+      // السلوك الطبيعي عند فتح الخريطة دون تحديد موقع
+      await _fitCameraToMarkers();
+    }
   }
 
   Future<void> _fitCameraToMarkers() async {

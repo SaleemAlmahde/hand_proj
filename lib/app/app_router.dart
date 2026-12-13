@@ -55,7 +55,14 @@ final GoRouter appRouter = GoRouter(
                 ),
                 GoRoute(
                   path: 'map',
-                  builder: (context, state) => const MapPage(),
+                  builder: (context, state) => MapPage(
+                    targetLocationId: int.tryParse(
+                      state.uri.queryParameters['locationId'] ?? '',
+                    ),
+                    targetProjectId: int.tryParse(
+                      state.uri.queryParameters['projectId'] ?? '',
+                    ),
+                  ),
                 ),
               ],
             ),
