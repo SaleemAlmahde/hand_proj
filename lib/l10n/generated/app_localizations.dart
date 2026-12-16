@@ -292,6 +292,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Donate to This Project'**
   String get donateToProject;
+
+  /// No description provided for @organizationDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'We work hand in hand to provide healthcare, emergency relief, and sustainable development support for families most in need.'**
+  String get organizationDescription;
+
+  /// No description provided for @newPost.
+  ///
+  /// In en, this message translates to:
+  /// **'New Post'**
+  String get newPost;
 }
 
 class _AppLocalizationsDelegate

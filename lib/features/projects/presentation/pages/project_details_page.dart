@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:hand_proj/core/widgets/header_parts.dart';
 import 'package:hand_proj/core/widgets/page_app_bar.dart';
 import 'package:hand_proj/features/home/domain/entities/project_status.dart';
 import 'package:hand_proj/features/projects/presentation/providers/projects_providers.dart';
@@ -8,347 +9,540 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/refresh/app_refresh_indicator.dart';
 
-// TODO: انقل الألوان إلى AppColors.
-const _primary = Color(0xFF0E7C86);
-const _titleColor = Color(0xFF1F2D3D);
-const _bodyColor = Color(0xFF4A5663);
-const _mutedColor = Color(0xFF8A94A0);
-const _dividerColor = Color(0xFFE6EAEE);
-const _placeholderColor = Color(0xFFDDE4E8);
-
 class ProjectDetailsPage extends ConsumerWidget {
   const ProjectDetailsPage({super.key, required this.projectId});
 
   final int projectId;
 
   String _statusLabel(ProjectStatus status, AppLocalizations l10n) {
-    switch (status) {
-      case ProjectStatus.ongoing:
-        return l10n.statusOngoing;
-      case ProjectStatus.completed:
-        return l10n.statusCompleted;
-      case ProjectStatus.seasonal:
-        return l10n.statusSeasonal;
-    }
+    return switch (status) {
+      ProjectStatus.ongoing => l10n.statusOngoing,
+      ProjectStatus.completed => l10n.statusCompleted,
+      ProjectStatus.seasonal => l10n.statusSeasonal,
+    };
+  }
+
+  (Color, Color) _statusColors(ProjectStatus status, ColorScheme colors) {
+    return switch (status) {
+      ProjectStatus.ongoing => (colors.primary, colors.onPrimary),
+      ProjectStatus.completed => (colors.secondary, colors.onPrimary),
+      ProjectStatus.seasonal => (colors.tertiary, colors.onTertiary),
+    };
   }
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final projectAsync = ref.watch(projectDetailsProvider(projectId));
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
     final l10n = AppLocalizations.of(context);
 
     return Scaffold(
-      body: SafeArea(
-        child: Column(
-          children: [
-            PageAppBar(title: l10n.projectDetails),
-
-            Expanded(
-              child: projectAsync.when(
-                skipLoadingOnReload: true,
-                skipLoadingOnRefresh: true,
-                loading: () => const Center(
-                  child: CircularProgressIndicator(color: _primary),
-                ),
-
-                error: (error, stackTrace) => Center(
-                  child: Padding(
-                    padding: const EdgeInsets.all(24),
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        const Icon(
-                          Icons.error_outline,
-                          size: 40,
-                          color: Colors.red,
-                        ),
-                        const SizedBox(height: 12),
-                        Text(
-                          l10n.projectLoadError,
-                          textAlign: TextAlign.center,
-                          style: TextStyle(color: _bodyColor, fontSize: 15),
-                        ),
-                        const SizedBox(height: 12),
-                        ElevatedButton(
-                          onPressed: () {
-                            ref.invalidate(projectDetailsProvider(projectId));
-                          },
-                          child: Text(l10n.tryAgain),
-                        ),
-                      ],
-                    ),
+      backgroundColor: colors.surface,
+      body: Stack(
+        children: [
+          Column(
+            children: [
+              Expanded(
+                child: projectAsync.when(
+                  skipLoadingOnReload: true,
+                  skipLoadingOnRefresh: true,
+                  loading: () => Center(
+                    child: CircularProgressIndicator(color: colors.primary),
                   ),
-                ),
-
-                data: (project) {
-                  final locations = project.locations
-                      .where(
-                        (location) =>
-                            location.name != null &&
-                            location.name!.trim().isNotEmpty,
-                      )
-                      .toList();
-
-                  final images = project.images
-                      .where(
-                        (image) =>
-                            image.url != null && image.url!.trim().isNotEmpty,
-                      )
-                      .toList();
-
-                  return AppRefreshIndicator(
-                    child: ListView(
-                      physics: const AlwaysScrollableScrollPhysics(),
-                      padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
-                      children: [
-                        // صورة الغلاف
-                        AspectRatio(
-                          aspectRatio: 16 / 10,
-                          child: ClipRRect(
-                            borderRadius: BorderRadius.circular(16),
-                            child: _buildNetworkImage(
-                              project.coverImageUrl,
-                              fit: BoxFit.cover,
+                  error: (error, stackTrace) => Center(
+                    child: Padding(
+                      padding: const EdgeInsets.all(24),
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Icon(
+                            Icons.error_outline_rounded,
+                            size: 42,
+                            color: colors.error,
+                          ),
+                          const SizedBox(height: 12),
+                          Text(
+                            l10n.projectLoadError,
+                            textAlign: TextAlign.center,
+                            style: theme.textTheme.bodyMedium?.copyWith(
+                              color: colors.onSurfaceVariant,
                             ),
                           ),
-                        ),
+                          const SizedBox(height: 16),
+                          FilledButton(
+                            onPressed: () {
+                              ref.invalidate(projectDetailsProvider(projectId));
+                            },
+                            child: Text(l10n.tryAgain),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                  data: (project) {
+                    final locations = project.locations
+                        .where(
+                          (location) =>
+                              location.name != null &&
+                              location.name!.trim().isNotEmpty,
+                        )
+                        .toList();
 
-                        const SizedBox(height: 16),
+                    // دمج صورة الغلاف مع بقية الصور بدون تكرار
+                    final imageSet = <String>{};
+                    if (project.coverImageUrl != null &&
+                        project.coverImageUrl!.trim().isNotEmpty) {
+                      imageSet.add(project.coverImageUrl!.trim());
+                    }
+                    for (final image in project.images) {
+                      final url = image.url?.trim();
+                      if (url != null && url.isNotEmpty) {
+                        imageSet.add(url);
+                      }
+                    }
+                    final allImages = imageSet.toList();
 
-                        // العنوان والحالة
-                        Wrap(
-                          spacing: 12,
-                          runSpacing: 8,
-                          crossAxisAlignment: WrapCrossAlignment.center,
+                    final (badgeBg, badgeFg) = _statusColors(
+                      project.status,
+                      colors,
+                    );
+
+                    const double heroHeight = 310;
+                    const double sheetOverlap = 28;
+
+                    return AppRefreshIndicator(
+                      child: SingleChildScrollView(
+                        physics: const AlwaysScrollableScrollPhysics(),
+                        child: Stack(
                           children: [
-                            if (project.title != null &&
-                                project.title!.trim().isNotEmpty)
-                              Semantics(
-                                header: true,
-                                child: Text(
-                                  project.title!,
-                                  style: const TextStyle(
-                                    fontSize: 20,
-                                    fontWeight: FontWeight.w800,
-                                    height: 1.3,
-                                    color: _titleColor,
-                                  ),
-                                ),
+                            // معرض الصور العلوي
+                            SizedBox(
+                              height: heroHeight,
+                              width: double.infinity,
+                              child: _ProjectImagesCarousel(
+                                imageUrls: allImages,
+                                bottomOverlayInset: sheetOverlap,
                               ),
+                            ),
 
+                            // ورقة التفاصيل البيضاء المتداخلة مع أسفل الصورة
                             Container(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 16,
-                                vertical: 4,
+                              width: double.infinity,
+                              margin: const EdgeInsets.only(
+                                top: heroHeight - sheetOverlap,
                               ),
                               decoration: BoxDecoration(
-                                color: _primary,
-                                borderRadius: BorderRadius.circular(999),
-                              ),
-                              child: Text(
-                                _statusLabel(project.status, l10n),
-                                style: const TextStyle(
-                                  fontSize: 13,
-                                  fontWeight: FontWeight.w700,
-                                  color: Colors.white,
+                                color: colors.surface,
+                                borderRadius: const BorderRadius.vertical(
+                                  top: Radius.circular(28),
                                 ),
+                              ),
+                              padding: const EdgeInsets.fromLTRB(
+                                20,
+                                24,
+                                20,
+                                28,
+                              ),
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  // العنوان + شارة الحالة
+                                  Row(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      Expanded(
+                                        child: (project.title != null &&
+                                                project.title!
+                                                    .trim()
+                                                    .isNotEmpty)
+                                            ? Semantics(
+                                                header: true,
+                                                child: Text(
+                                                  project.title!.trim(),
+                                                  style: theme
+                                                      .textTheme.headlineSmall
+                                                      ?.copyWith(
+                                                    color: colors.primary,
+                                                    fontWeight: FontWeight.w700,
+                                                    height: 1.35,
+                                                  ),
+                                                ),
+                                              )
+                                            : const SizedBox.shrink(),
+                                      ),
+                                      const SizedBox(width: 12),
+                                      Container(
+                                        padding: const EdgeInsets.symmetric(
+                                          horizontal: 14,
+                                          vertical: 5,
+                                        ),
+                                        decoration: ShapeDecoration(
+                                          color: badgeBg,
+                                          shape: const StadiumBorder(),
+                                        ),
+                                        child: Text(
+                                          _statusLabel(project.status, l10n),
+                                          maxLines: 1,
+                                          style: theme.textTheme.labelMedium
+                                              ?.copyWith(
+                                            color: badgeFg,
+                                            fontWeight: FontWeight.w700,
+                                          ),
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+
+                                  // الوصف
+                                  if (project.description != null &&
+                                      project.description!
+                                          .trim()
+                                          .isNotEmpty) ...[
+                                    const SizedBox(height: 12),
+                                    Text(
+                                      project.description!.trim(),
+                                      style: theme.textTheme.bodyMedium
+                                          ?.copyWith(
+                                        color: colors.onSurfaceVariant,
+                                        height: 1.7,
+                                      ),
+                                    ),
+                                  ],
+
+                                  // مواقع المشروع
+                                  if (locations.isNotEmpty) ...[
+                                    const SizedBox(height: 20),
+                                    Divider(
+                                      height: 1,
+                                      color: colors.outlineVariant.withValues(
+                                        alpha: 0.6,
+                                      ),
+                                    ),
+                                    const SizedBox(height: 20),
+                                    Text(
+                                      l10n.projectLocations,
+                                      style: theme.textTheme.titleLarge
+                                          ?.copyWith(
+                                        color: colors.primary,
+                                      ),
+                                    ),
+                                    const SizedBox(height: 12),
+                                    for (var i = 0; i < locations.length; i++)
+                                      ...[
+                                        if (i > 0) const SizedBox(height: 10),
+                                        _LocationCard(
+                                          name: locations[i].name!.trim(),
+                                          onTap: () {
+                                            context.push(
+                                              '/home/map?locationId=${locations[i].id}&projectId=$projectId',
+                                            );
+                                          },
+                                        ),
+                                      ],
+                                  ],
+                                ],
                               ),
                             ),
                           ],
                         ),
-
-                        // الوصف
-                        if (project.description != null &&
-                            project.description!.trim().isNotEmpty) ...[
-                          const SizedBox(height: 12),
-                          Text(
-                            project.description!,
-                            style: const TextStyle(
-                              fontSize: 15,
-                              height: 1.7,
-                              color: _bodyColor,
-                            ),
-                          ),
-                        ],
-
-                        // مواقع المشروع
-                        if (locations.isNotEmpty) ...[
-                          const SizedBox(height: 28),
-
-                          Text(
-                            l10n.projectLocations,
-                            style: TextStyle(
-                              fontSize: 17,
-                              fontWeight: FontWeight.w800,
-                              color: _titleColor,
-                            ),
-                          ),
-
-                          const SizedBox(height: 8),
-
-                          for (var i = 0; i < locations.length; i++) ...[
-                            if (i > 0)
-                              const Divider(height: 1, color: _dividerColor),
-
-                            InkWell(
-                              onTap: () {
-                                context.push(
-                                  '/home/map?locationId=${locations[i].id}&projectId=$projectId',
-                                );
-                              },
-                              borderRadius: BorderRadius.circular(12),
-                              child: Padding(
-                                padding: const EdgeInsets.symmetric(
-                                  vertical: 14,
-                                ),
-                                child: Row(
-                                  children: [
-                                    const Icon(
-                                      Icons.location_on_rounded,
-                                      size: 26,
-                                      color: _primary,
-                                    ),
-                                    const SizedBox(width: 12),
-                                    Expanded(
-                                      child: Text(
-                                        locations[i].name!,
-                                        style: const TextStyle(
-                                          fontSize: 15,
-                                          height: 1.4,
-                                          color: _titleColor,
-                                        ),
-                                      ),
-                                    ),
-                                    const Icon(
-                                      Icons.arrow_forward_ios_rounded,
-                                      size: 14,
-                                      color: _mutedColor,
-                                    ),
-                                  ],
-                                ),
-                              ),
-                            ),
-                          ],
-                        ],
-
-                        // صور المشروع
-                        if (images.isNotEmpty) ...[
-                          const SizedBox(height: 28),
-
-                          Text(
-                            l10n.projectImages,
-                            style: TextStyle(
-                              fontSize: 17,
-                              fontWeight: FontWeight.w800,
-                              color: _titleColor,
-                            ),
-                          ),
-
-                          const SizedBox(height: 12),
-
-                          SizedBox(
-                            height: 96,
-                            child: ListView.separated(
-                              scrollDirection: Axis.horizontal,
-                              itemCount: images.length,
-                              separatorBuilder: (_, _) =>
-                                  const SizedBox(width: 10),
-                              itemBuilder: (context, index) {
-                                return AspectRatio(
-                                  aspectRatio: 4 / 3,
-                                  child: ClipRRect(
-                                    borderRadius: BorderRadius.circular(12),
-                                    child: _buildNetworkImage(
-                                      images[index].url,
-                                      fit: BoxFit.cover,
-                                    ),
-                                  ),
-                                );
-                              },
-                            ),
-                          ),
-                        ],
-                      ],
-                    ),
-                  );
-                },
-              ),
-            ),
-
-            // زر التبرع
-            DecoratedBox(
-              decoration: const BoxDecoration(
-                color: Colors.white,
-                border: Border(top: BorderSide(color: _dividerColor)),
-              ),
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
-                child: SizedBox(
-                  width: double.infinity,
-                  height: 52,
-                  child: FilledButton(
-                    onPressed: () {
-                      // TODO: ربط صفحة التبرع بالمشروع الحالي.
-                    },
-                    style: FilledButton.styleFrom(
-                      backgroundColor: _primary,
-                      foregroundColor: Colors.white,
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(14),
                       ),
-                      textStyle: const TextStyle(
-                        fontSize: 16,
-                        fontWeight: FontWeight.w800,
+                    );
+                  },
+                ),
+              ),
+
+              // زر التبرع السفلي
+              SafeArea(
+                top: false,
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(20, 10, 20, 16),
+                  child: SizedBox(
+                    width: double.infinity,
+                    height: 52,
+                    child: FilledButton(
+                      onPressed: () {
+                        // TODO: ربط صفحة التبرع بالمشروع الحالي.
+                      },
+                      style: FilledButton.styleFrom(
+                        backgroundColor: colors.primary,
+                        foregroundColor: colors.onPrimary,
+                        shape: const StadiumBorder(),
+                        textStyle: theme.textTheme.titleMedium?.copyWith(
+                          fontWeight: FontWeight.w700,
+                        ),
                       ),
+                      child: Text(l10n.donateToProject),
                     ),
-                    child: Text(l10n.donateToProject),
                   ),
                 ),
               ),
+            ],
+          ),
+
+          // شريط الرجوع والمشاركة الموحّد فوق الصورة
+          Positioned(
+            top: 0,
+            left: 0,
+            right: 0,
+            child: OverlayAppBar(
+              trailing: HeaderCircleButton(
+                icon: Icons.share_outlined,
+                onPressed: () {
+                  // TODO: إضافة مشاركة رابط المشروع لاحقاً.
+                },
+                tooltip: "",
+              ),
             ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+// ═══════════════════════════════════════════════
+// معرض الصور العلوي مع النقاط التفاعلية
+// ═══════════════════════════════════════════════
+class _ProjectImagesCarousel extends StatefulWidget {
+  const _ProjectImagesCarousel({
+    required this.imageUrls,
+    required this.bottomOverlayInset,
+  });
+
+  final List<String> imageUrls;
+  final double bottomOverlayInset;
+
+  @override
+  State<_ProjectImagesCarousel> createState() => _ProjectImagesCarouselState();
+}
+
+class _ProjectImagesCarouselState extends State<_ProjectImagesCarousel> {
+  late final PageController _pageController;
+  int _currentIndex = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    _pageController = PageController();
+  }
+
+  @override
+  void didUpdateWidget(covariant _ProjectImagesCarousel oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (_currentIndex >= widget.imageUrls.length &&
+        widget.imageUrls.isNotEmpty) {
+      _currentIndex = 0;
+      if (_pageController.hasClients) {
+        _pageController.jumpToPage(0);
+      }
+    }
+  }
+
+  @override
+  void dispose() {
+    _pageController.dispose();
+    super.dispose();
+  }
+
+  void _goToPage(int index) {
+    if (!_pageController.hasClients) return;
+    _pageController.animateToPage(
+      index,
+      duration: const Duration(milliseconds: 280),
+      curve: Curves.easeOutCubic,
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+
+    if (widget.imageUrls.isEmpty) {
+      return _ImagePlaceholder(colors: colors);
+    }
+
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        PageView.builder(
+          controller: _pageController,
+          itemCount: widget.imageUrls.length,
+          onPageChanged: (index) {
+            setState(() => _currentIndex = index);
+          },
+          itemBuilder: (context, index) {
+            return Image.network(
+              widget.imageUrls[index],
+              fit: BoxFit.cover,
+              width: double.infinity,
+              height: double.infinity,
+              loadingBuilder: (context, child, progress) {
+                if (progress == null) return child;
+                return ColoredBox(
+                  color: colors.surfaceContainerLow,
+                  child: Center(
+                    child: SizedBox(
+                      width: 26,
+                      height: 26,
+                      child: CircularProgressIndicator(
+                        strokeWidth: 2.2,
+                        color: colors.primary,
+                      ),
+                    ),
+                  ),
+                );
+              },
+              errorBuilder: (_, _, _) => _ImagePlaceholder(colors: colors),
+            );
+          },
+        ),
+
+        // نقاط التنقل تظهر فقط عند وجود أكثر من صورة
+        if (widget.imageUrls.length > 1)
+          Positioned(
+            left: 16,
+            right: 16,
+            bottom: widget.bottomOverlayInset + 12,
+            child: Center(
+              child: Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 10,
+                  vertical: 6,
+                ),
+                decoration: ShapeDecoration(
+                  color: Colors.black.withValues(alpha: 0.30),
+                  shape: const StadiumBorder(),
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    for (var i = 0; i < widget.imageUrls.length; i++)
+                      GestureDetector(
+                        behavior: HitTestBehavior.opaque,
+                        onTap: () => _goToPage(i),
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 4,
+                            vertical: 2,
+                          ),
+                          child: AnimatedContainer(
+                            duration: const Duration(milliseconds: 220),
+                            curve: Curves.easeOut,
+                            width: _currentIndex == i ? 20 : 8,
+                            height: 8,
+                            decoration: BoxDecoration(
+                              color: _currentIndex == i
+                                  ? Colors.white
+                                  : Colors.white.withValues(alpha: 0.50),
+                              borderRadius: BorderRadius.circular(99),
+                            ),
+                          ),
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+      ],
+    );
+  }
+}
+
+class _ImagePlaceholder extends StatelessWidget {
+  const _ImagePlaceholder({required this.colors});
+
+  final ColorScheme colors;
+
+  @override
+  Widget build(BuildContext context) {
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [
+            colors.secondaryContainer,
+            colors.surfaceContainerLow,
           ],
+        ),
+      ),
+      child: Center(
+        child: Icon(
+          Icons.image_outlined,
+          size: 46,
+          color: colors.primary.withValues(alpha: 0.45),
         ),
       ),
     );
   }
+}
 
-  Widget _buildNetworkImage(String? url, {required BoxFit fit}) {
-    if (url == null || url.trim().isEmpty) {
-      return const ColoredBox(
-        color: _placeholderColor,
-        child: Center(
-          child: Icon(Icons.image_outlined, size: 36, color: _mutedColor),
+// ═══════════════════════════════════════════════
+// بطاقة موقع المشروع
+// ═══════════════════════════════════════════════
+class _LocationCard extends StatelessWidget {
+  const _LocationCard({required this.name, required this.onTap});
+
+  final String name;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+
+    return Material(
+      color: colors.surfaceContainerLow,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(18),
+        side: BorderSide(
+          color: colors.outlineVariant.withValues(alpha: 0.6),
         ),
-      );
-    }
-
-    return Image.network(
-      url,
-      fit: fit,
-      width: double.infinity,
-      height: double.infinity,
-      loadingBuilder: (context, child, progress) {
-        if (progress == null) return child;
-
-        return const ColoredBox(
-          color: _placeholderColor,
-          child: Center(
-            child: CircularProgressIndicator(strokeWidth: 2.5, color: _primary),
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsetsDirectional.fromSTEB(14, 12, 12, 12),
+          child: Row(
+            children: [
+              Container(
+                width: 40,
+                height: 40,
+                decoration: BoxDecoration(
+                  color: colors.surface,
+                  shape: BoxShape.circle,
+                ),
+                child: Icon(
+                  Icons.location_on_outlined,
+                  size: 20,
+                  color: colors.primary,
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Text(
+                  name,
+                  style: theme.textTheme.titleSmall?.copyWith(
+                    color: colors.primary,
+                    fontWeight: FontWeight.w700,
+                    height: 1.4,
+                  ),
+                ),
+              ),
+              const SizedBox(width: 8),
+              Icon(
+                Icons.chevron_right_rounded,
+                size: 20,
+                color: colors.onSurfaceVariant,
+              ),
+            ],
           ),
-        );
-      },
-      errorBuilder: (_, _, _) {
-        return const ColoredBox(
-          color: _placeholderColor,
-          child: Center(
-            child: Icon(
-              Icons.broken_image_outlined,
-              size: 36,
-              color: _mutedColor,
-            ),
-          ),
-        );
-      },
+        ),
+      ),
     );
   }
 }

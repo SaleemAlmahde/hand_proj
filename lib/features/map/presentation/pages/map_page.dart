@@ -21,10 +21,10 @@ class MapPage extends ConsumerWidget {
     final l10n = AppLocalizations.of(context);
 
     return Scaffold(
+      extendBodyBehindAppBar: true,
+      appBar: SubPageAppBar(title: l10n.map, floating: true),
       body: Column(
         children: [
-          PageAppBar(title: l10n.map),
-
           Expanded(
             child: locationsAsync.when(
               loading: () => const Center(child: CircularProgressIndicator()),

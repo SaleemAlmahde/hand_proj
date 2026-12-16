@@ -8,38 +8,50 @@ class HomeMapCard extends StatelessWidget {
   final List<MapMarkerEntity> locations;
   const HomeMapCard({super.key, required this.locations});
 
-  static const Color primary = Color(0xFF0E7C86);
-
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    final colors = Theme.of(context).colorScheme;
+
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16),
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(16),
-        child: SizedBox(
-          height: 130,
-          width: double.infinity,
-          child: Stack(
-            fit: StackFit.expand,
-            children: [
-              _MapSlot(locations: locations),
-              _LocationsLabel(text: l10n.workLocations),
-              Positioned.fill(
-                child: Material(
-                  color: Colors.transparent,
-                  child: InkWell(onTap: () => context.push('/home/map')),
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(20),
+          border: Border.all(color: colors.surface, width: 2),
+          boxShadow: [
+            BoxShadow(
+              color: colors.primary.withValues(alpha: 0.10),
+              blurRadius: 18,
+              offset: const Offset(0, 8),
+              spreadRadius: -4,
+            ),
+          ],
+        ),
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(18),
+          child: SizedBox(
+            height: 165,
+            width: double.infinity,
+            child: Stack(
+              fit: StackFit.expand,
+              children: [
+                _MapSlot(locations: locations),
+                _LocationsLabel(text: l10n.workLocations),
+                Positioned.fill(
+                  child: Material(
+                    color: Colors.transparent,
+                    child: InkWell(onTap: () => context.push('/home/map')),
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),
     );
   }
 }
-
-/// مكان الخريطة. استبدل محتوى هذا الويدجيت بـ MapLibreMap لاحقاً.
 
 class _MapSlot extends StatefulWidget {
   final List<MapMarkerEntity> locations;
@@ -67,8 +79,8 @@ class _MapSlotState extends State<_MapSlot> {
       return CircleOptions(
         geometry: LatLng(location.latitude, location.longitude),
         circleRadius: 7,
-        circleColor: '#00C3B4',
-        circleStrokeWidth: 2,
+        circleColor: '#167279',
+        circleStrokeWidth: 2.5,
         circleStrokeColor: '#FFFFFF',
       );
     }).toList();
@@ -131,28 +143,43 @@ class _LocationsLabel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return PositionedDirectional(
-      start: 10,
-      bottom: 10,
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
-        decoration: BoxDecoration(
-          color: HomeMapCard.primary,
-          borderRadius: BorderRadius.circular(8),
-          boxShadow: const [
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+
+    return Positioned(
+      left: 12,
+      bottom: 12,
+      child: DecoratedBox(
+        decoration: ShapeDecoration(
+          color: colors.surface.withValues(alpha: 0.94),
+          shape: const StadiumBorder(),
+          shadows: [
             BoxShadow(
-              color: Color(0x33000000),
-              blurRadius: 4,
-              offset: Offset(0, 2),
+              color: colors.primary.withValues(alpha: 0.14),
+              blurRadius: 12,
+              offset: const Offset(0, 4),
+              spreadRadius: -2,
             ),
           ],
         ),
-        child: Text(
-          text,
-          style: const TextStyle(
-            color: Colors.white,
-            fontSize: 13,
-            fontWeight: FontWeight.w700,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(
+                Icons.map_outlined,
+                size: 16,
+                color: colors.primary,
+              ),
+              const SizedBox(width: 6),
+              Text(
+                text,
+                style: theme.textTheme.labelMedium?.copyWith(
+                  color: colors.primary,
+                ),
+              ),
+            ],
           ),
         ),
       ),

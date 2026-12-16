@@ -1,5 +1,5 @@
-import 'package:hand_proj/l10n/generated/app_localizations.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:hand_proj/l10n/generated/app_localizations.dart';
 
 class AppBottomNavigation extends StatelessWidget {
   final int currentIndex;
@@ -9,42 +9,144 @@ class AppBottomNavigation extends StatelessWidget {
     super.key,
     required this.currentIndex,
     required this.onTap,
-  });
+  }) : assert(currentIndex >= 0 && currentIndex < 4);
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    final colors = Theme.of(context).colorScheme;
 
-    return BottomNavigationBar(
-      currentIndex: currentIndex,
-      onTap: onTap,
-      type: BottomNavigationBarType.fixed,
+    return SafeArea(
+      top: false,
+      child: Padding(
+        padding: const EdgeInsetsDirectional.fromSTEB(20, 0, 20, 16),
+        child: Center(
+          heightFactor: 1,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 350),
+            child: DecoratedBox(
+              decoration: ShapeDecoration(
+                color: colors.surface.withValues(alpha: 0.70),
+                shape: StadiumBorder(side: BorderSide(color: colors.surface)),
+                shadows: [
+                  BoxShadow(
+                    color: colors.primary.withValues(alpha: 0.18),
+                    offset: const Offset(0, 14),
+                    blurRadius: 34,
+                    spreadRadius: -8,
+                  ),
+                ],
+              ),
+              child: Material(
+                type: MaterialType.transparency,
+                child: Padding(
+                  padding: const EdgeInsetsDirectional.all(5),
+                  child: LayoutBuilder(
+                    builder: (context, constraints) {
+                      return FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: ConstrainedBox(
+                          constraints: BoxConstraints(
+                            minWidth: constraints.maxWidth,
+                          ),
+                          child: Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              _NavTab(
+                                label: l10n.home,
+                                icon: Icons.home_outlined,
+                                selected: currentIndex == 0,
+                                onTap: () => onTap(0),
+                              ),
+                              _NavTab(
+                                label: l10n.projects,
+                                icon: Icons.volunteer_activism_outlined,
+                                selected: currentIndex == 1,
+                                onTap: () => onTap(1),
+                              ),
+                              _NavTab(
+                                label: l10n.donate,
+                                icon: Icons.favorite_border,
+                                selected: currentIndex == 2,
+                                onTap: () => onTap(2),
+                              ),
+                              _NavTab(
+                                label: l10n.myChannel,
+                                icon: Icons.play_circle_outline,
+                                selected: currentIndex == 3,
+                                onTap: () => onTap(3),
+                              ),
+                            ],
+                          ),
+                        ),
+                      );
+                    },
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
 
-      selectedItemColor: const Color(0xFF00C3B6),
-      unselectedItemColor: Colors.grey,
+class _NavTab extends StatelessWidget {
+  const _NavTab({
+    required this.label,
+    required this.icon,
+    required this.selected,
+    required this.onTap,
+  });
 
-      items: [
-        BottomNavigationBarItem(
-          icon: Icon(Icons.home_outlined),
-          activeIcon: Icon(Icons.home),
-          label: l10n.home,
+  final String label;
+  final IconData icon;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+    final foreground = selected ? colors.primary : colors.onSurfaceVariant;
+    final horizontalPadding = selected ? 12.0 : 8.0;
+
+    return Semantics(
+      selected: selected,
+      button: true,
+      child: Ink(
+        decoration: ShapeDecoration(
+          shape: const StadiumBorder(),
+          color: selected ? colors.secondary.withValues(alpha: 0.20) : null,
         ),
-        BottomNavigationBarItem(
-          icon: Icon(Icons.folder_outlined),
-          activeIcon: Icon(Icons.folder),
-          label: l10n.projects,
+        child: InkWell(
+          onTap: onTap,
+          customBorder: const StadiumBorder(),
+          child: Padding(
+            padding: EdgeInsetsDirectional.fromSTEB(
+              horizontalPadding,
+              8,
+              horizontalPadding,
+              8,
+            ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(icon, size: 20, color: foreground),
+                const SizedBox(width: 4),
+                Text(
+                  label,
+                  maxLines: 1,
+                  style: theme.textTheme.labelMedium?.copyWith(
+                    color: foreground,
+                  ),
+                ),
+              ],
+            ),
+          ),
         ),
-        BottomNavigationBarItem(
-          icon: Icon(Icons.volunteer_activism_outlined),
-          activeIcon: Icon(Icons.volunteer_activism),
-          label: l10n.donate,
-        ),
-        BottomNavigationBarItem(
-          icon: Icon(Icons.chat_bubble_outline),
-          activeIcon: Icon(Icons.chat_bubble),
-          label: l10n.myChannel,
-        ),
-      ],
+      ),
     );
   }
 }

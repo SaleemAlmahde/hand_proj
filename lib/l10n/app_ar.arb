@@ -30,5 +30,7 @@
   "projectLoadError": "حدث خطأ أثناء تحميل تفاصيل المشروع",
   "projectLocations": "مواقع المشروع",
   "projectImages": "صور المشروع",
-  "donateToProject": "تبرع لهذا المشروع"
+  "donateToProject": "تبرع لهذا المشروع",
+  "organizationDescription": "نعمل يداً بيد لتقديم الرعاية الصحية، الإغاثة العاجلة، ودعم التنمية المستدامة للأسر الأكثر احتياجاً.",
+  "newPost": "منشور جديد"
 }

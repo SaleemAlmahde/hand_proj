@@ -1,86 +1,104 @@
 import 'package:material_ui/material_ui.dart';
 
 abstract final class AppTextStyles {
-  // Font configuration
-  static const String? fontFamily = null;
+  static const uiFont = 'IBM Plex Sans Arabic';
+  static const _readingFont = 'Amiri'; // أو 'Amiri Quran' بعد اختباره على جهاز فعلي
+  static const _readingFallback = [uiFont];
 
-  // Display
-  static const TextStyle displayLarge = TextStyle(
-    fontSize: 32,
-    fontWeight: FontWeight.w800,
-  );
-
-  static const TextStyle displayMedium = TextStyle(
-    fontSize: 28,
-    fontWeight: FontWeight.w800,
-  );
-
-  static const TextStyle displaySmall = TextStyle(
-    fontSize: 24,
-    fontWeight: FontWeight.w700,
-  );
-
-  // Headlines
-  static const TextStyle headlineLarge = TextStyle(
+  // أرقام المؤشرات البارزة (مثل 900 ألف، 32 ألف).
+  static const headlineMedium = TextStyle(
+    fontFamily: uiFont,
     fontSize: 22,
     fontWeight: FontWeight.w700,
+    height: 28 / 22,
   );
 
-  static const TextStyle headlineMedium = TextStyle(
-    fontSize: 20,
-    fontWeight: FontWeight.w700,
+  // عنوان الشاشة الرئيسي.
+  static const headlineSmall = TextStyle(
+    fontFamily: _readingFont,
+    fontFamilyFallback: _readingFallback,
+    fontSize: 22,
+    fontWeight: FontWeight.w400,
+    height: 30 / 22,
   );
 
-  static const TextStyle headlineSmall = TextStyle(
+  // عناوين الأقسام.
+  static const titleLarge = TextStyle(
+    fontFamily: _readingFont,
+    fontFamilyFallback: _readingFallback,
     fontSize: 18,
-    fontWeight: FontWeight.w700,
-  );
-
-  // Titles
-  static const TextStyle titleLarge = TextStyle(
-    fontSize: 17,
-    fontWeight: FontWeight.w700,
-  );
-
-  static const TextStyle titleMedium = TextStyle(
-    fontSize: 16,
-    fontWeight: FontWeight.w600,
-  );
-
-  static const TextStyle titleSmall = TextStyle(
-    fontSize: 14,
-    fontWeight: FontWeight.w600,
-  );
-
-  // Body
-  static const TextStyle bodyLarge = TextStyle(
-    fontSize: 16,
     fontWeight: FontWeight.w400,
+    height: 26 / 18,
   );
 
-  static const TextStyle bodyMedium = TextStyle(
-    fontSize: 14,
+  // عناوين البطاقات والقوائم.
+  static const titleMedium = TextStyle(
+    fontFamily: uiFont,
+    fontSize: 15,
+    fontWeight: FontWeight.w600,
+    height: 22 / 15,
+  );
+
+  // الفقرات الطويلة، مثل تفاصيل القصة.
+  static const bodyLarge = TextStyle(
+    fontFamily: _readingFont,
+    fontFamilyFallback: _readingFallback,
+    fontSize: 15,
     fontWeight: FontWeight.w400,
+    height: 27 / 15,
   );
 
-  static const TextStyle bodySmall = TextStyle(
+  // الوصف والفقرات العادية.
+  static const bodyMedium = TextStyle(
+    fontFamily: _readingFont,
+    fontFamilyFallback: _readingFallback,
+    fontSize: 15,
+    fontWeight: FontWeight.w400,
+    height: 23 / 15,
+  );
+
+  // النصوص المساندة أسفل البطاقات والتواريخ (خط UI أوضح بحجم 12).
+  static const bodySmall = TextStyle(
+    fontFamily: uiFont,
     fontSize: 12,
     fontWeight: FontWeight.w400,
+    height: 18 / 12,
   );
 
-  // Labels
-  static const TextStyle labelLarge = TextStyle(
+  // نص الأزرار الرئيسية.
+  static const labelLarge = TextStyle(
+    fontFamily: uiFont,
     fontSize: 14,
     fontWeight: FontWeight.w600,
+    height: 20 / 14,
   );
 
-  static const TextStyle labelMedium = TextStyle(
+  // الشارات، وتبديل اللغة، وروابط «عرض الكل».
+  static const labelMedium = TextStyle(
+    fontFamily: uiFont,
     fontSize: 12,
-    fontWeight: FontWeight.w500,
+    fontWeight: FontWeight.w600,
+    height: 16 / 12,
   );
 
-  static const TextStyle labelSmall = TextStyle(
+  // الأوقات في المحادثة والنصوص المصغّرة.
+  static const labelSmall = TextStyle(
+    fontFamily: uiFont,
     fontSize: 11,
-    fontWeight: FontWeight.w500,
+    fontWeight: FontWeight.w600,
+    height: 14 / 11,
+  );
+
+  static const textTheme = TextTheme(
+    headlineMedium: headlineMedium,
+    headlineSmall: headlineSmall,
+    titleLarge: titleLarge,
+    titleMedium: titleMedium,
+    bodyLarge: bodyLarge,
+    bodyMedium: bodyMedium,
+    bodySmall: bodySmall,
+    labelLarge: labelLarge,
+    labelMedium: labelMedium,
+    labelSmall: labelSmall,
   );
 }

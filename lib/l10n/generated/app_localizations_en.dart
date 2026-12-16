@@ -108,4 +108,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get donateToProject => 'Donate to This Project';
+
+  @override
+  String get organizationDescription =>
+      'We work hand in hand to provide healthcare, emergency relief, and sustainable development support for families most in need.';
+
+  @override
+  String get newPost => 'New Post';
 }

@@ -6,7 +6,7 @@ import 'package:hand_proj/features/home/presentation/widgets/home_map_card.dart'
 import 'package:hand_proj/features/home/presentation/widgets/home_projects_section.dart';
 import 'package:hand_proj/features/home/presentation/widgets/home_social_posts_section.dart';
 import 'package:hand_proj/features/home/presentation/widgets/home_statistics_card.dart';
-import 'package:hand_proj/features/home/presentation/widgets/home_stories_reports_buttons.dart';
+import 'package:hand_proj/features/home/presentation/widgets/home_success_stories_section.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:url_launcher/url_launcher.dart';
 
@@ -20,6 +20,7 @@ class HomePage extends ConsumerWidget {
     final homeAsync = ref.watch(homeDataProvider);
     return SafeArea(
       child: Scaffold(
+        appBar: const PageAppBar(),
         body: homeAsync.when(
           skipLoadingOnReload: true,
           skipLoadingOnRefresh: true,
@@ -31,11 +32,9 @@ class HomePage extends ConsumerWidget {
                 physics: const AlwaysScrollableScrollPhysics(),
                 child: Column(
                   children: [
-                    HomeAppBar(subtitle: homeData.organization?.about),
                     const SizedBox(height: 8),
                     HomeIntroSection(
                       imagePath: homeData.organization?.heroImageUrl ?? '',
-                      caption: homeData.organization?.about ?? '',
                     ),
                     const SizedBox(height: 14),
                     HomeMapCard(locations: homeData.latestProjectLocations),
@@ -44,7 +43,7 @@ class HomePage extends ConsumerWidget {
                     const SizedBox(height: 16),
                     HomeProjectsSection(projects: homeData.latestProjects),
                     const SizedBox(height: 8),
-                    HomeStoriesReportsButtons(),
+                    HomeSuccessStoriesSection(),
                     const SizedBox(height: 8),
                     HomeSocialPostsSection(
                       posts: homeData.socialPosts,

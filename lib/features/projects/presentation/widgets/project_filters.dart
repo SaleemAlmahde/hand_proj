@@ -12,11 +12,10 @@ class ProjectsFilter extends StatelessWidget {
     required this.onChanged,
   });
 
-  static const Color primary = Color(0xFF0E7C86);
-
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    final colors = Theme.of(context).colorScheme;
 
     final filters = <({String label, ProjectStatus? status})>[
       (label: l10n.all, status: null),
@@ -26,62 +25,92 @@ class ProjectsFilter extends StatelessWidget {
     ];
 
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-      child: Row(
-        children: [
-          for (int i = 0; i < filters.length; i++) ...[
-            if (i > 0) const SizedBox(width: 8),
-
-            Expanded(
-              child: _FilterButton(
-                label: filters[i].label,
-                selected: selectedStatus == filters[i].status,
-                onTap: () => onChanged(filters[i].status),
-              ),
+      padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
+      child: DecoratedBox(
+        decoration: ShapeDecoration(
+          color: colors.surface.withValues(alpha: 0.88),
+          shape: StadiumBorder(
+            side: BorderSide(
+              color: colors.outlineVariant.withValues(alpha: 0.7),
+            ),
+          ),
+          shadows: [
+            BoxShadow(
+              color: colors.primary.withValues(alpha: 0.08),
+              blurRadius: 16,
+              offset: const Offset(0, 6),
+              spreadRadius: -4,
             ),
           ],
-        ],
+        ),
+        child: Padding(
+          padding: const EdgeInsets.all(5),
+          child: Row(
+            children: [
+              for (int i = 0; i < filters.length; i++)
+                Expanded(
+                  child: _FilterTab(
+                    label: filters[i].label,
+                    selected: selectedStatus == filters[i].status,
+                    onTap: () => onChanged(filters[i].status),
+                  ),
+                ),
+            ],
+          ),
+        ),
       ),
     );
   }
 }
 
-class _FilterButton extends StatelessWidget {
+class _FilterTab extends StatelessWidget {
   final String label;
   final bool selected;
   final VoidCallback onTap;
 
-  const _FilterButton({
+  const _FilterTab({
     required this.label,
     required this.selected,
     required this.onTap,
   });
 
-  static const Color primary = Color(0xFF0E7C86);
-
   @override
   Widget build(BuildContext context) {
-    return Material(
-      color: selected ? primary : Colors.white,
-      borderRadius: BorderRadius.circular(8),
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(8),
-        child: Container(
-          width: double.infinity,
-          alignment: Alignment.center,
-          padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 2),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(8),
-            border: Border.all(color: primary),
-          ),
-          child: Text(
-            label,
-            maxLines: 1,
-            style: TextStyle(
-              color: selected ? Colors.white : primary,
-              fontSize: 12,
-              fontWeight: FontWeight.w700,
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+
+    return Semantics(
+      button: true,
+      selected: selected,
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 200),
+        curve: Curves.easeOut,
+        decoration: ShapeDecoration(
+          color: selected ? colors.secondaryContainer : Colors.transparent,
+          shape: const StadiumBorder(),
+        ),
+        child: Material(
+          type: MaterialType.transparency,
+          child: InkWell(
+            onTap: onTap,
+            customBorder: const StadiumBorder(),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 6),
+              child: Center(
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(
+                    label,
+                    maxLines: 1,
+                    style: theme.textTheme.labelMedium?.copyWith(
+                      color: selected
+                          ? colors.primary
+                          : colors.onSurfaceVariant,
+                      fontWeight: selected ? FontWeight.w700 : FontWeight.w600,
+                    ),
+                  ),
+                ),
+              ),
             ),
           ),
         ),

@@ -1,13 +1,7 @@
 import 'package:hand_proj/features/home/domain/entities/social_post_entity.dart';
 import 'package:hand_proj/l10n/generated/app_localizations.dart';
+import 'package:intl/intl.dart' show DateFormat;
 import 'package:material_ui/material_ui.dart';
-import 'package:intl/intl.dart';
-
-// استورد SocialPostEntity من مساره الصحيح في مشروعك.
-
-const _titleColor = Color(0xFF1F2D3D);
-const _mutedColor = Color(0xFF8A94A0);
-const _borderColor = Color(0xFFE6EAEE);
 
 class HomeSocialPostsSection extends StatelessWidget {
   final List<SocialPostEntity> posts;
@@ -21,7 +15,10 @@ class HomeSocialPostsSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
     final l10n = AppLocalizations.of(context);
+    final isRtl = Directionality.of(context) == TextDirection.rtl;
 
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16),
@@ -31,82 +28,151 @@ class HomeSocialPostsSection extends StatelessWidget {
         children: [
           Text(
             l10n.socialPosts,
-            style: TextStyle(
-              fontSize: 17,
-              fontWeight: FontWeight.w800,
-              color: _titleColor,
+            style: theme.textTheme.titleLarge?.copyWith(
+              color: colors.primary,
             ),
           ),
           const SizedBox(height: 12),
-
           if (posts.isEmpty)
-            const Text(
-              'لا توجد منشورات حالياً',
-              style: TextStyle(color: _mutedColor),
+            Text(
+              isRtl ? 'لا توجد منشورات حالياً' : 'No posts available right now',
+              style: theme.textTheme.bodyMedium?.copyWith(
+                color: colors.onSurfaceVariant,
+              ),
             )
           else
             for (var i = 0; i < posts.length; i++) ...[
-              if (i > 0) const SizedBox(height: 8),
-
-              Material(
-                color: Colors.white,
-                borderRadius: BorderRadius.circular(14),
-                child: InkWell(
-                  borderRadius: BorderRadius.circular(14),
-                  onTap: () => onPostTap(posts[i]),
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 16,
-                      vertical: 14,
-                    ),
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(14),
-                      border: Border.all(color: _borderColor),
-                    ),
-                    child: Row(
-                      children: [
-                        SizedBox(
-                          width: 80,
-                          child: Text(
-                            posts[i].platform,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(
-                              fontSize: 14,
-                              fontWeight: FontWeight.w700,
-                              color: _titleColor,
-                            ),
-                          ),
-                        ),
-                        const SizedBox(width: 8),
-                        Expanded(
-                          child: Text(
-                            posts[i].title ?? 'منشور جديد',
-                            maxLines: 2,
-                            overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(
-                              fontSize: 14,
-                              height: 1.4,
-                              color: _titleColor,
-                            ),
-                          ),
-                        ),
-                        const SizedBox(width: 8),
-                        Text(
-                          DateFormat('d MMM yyyy').format(posts[i].publishedAt),
-                          maxLines: 1,
-                          style: const TextStyle(
-                            fontSize: 12,
-                            color: _mutedColor,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
+              if (i > 0) const SizedBox(height: 10),
+              _SocialPostCard(
+                post: posts[i],
+                onTap: () => onPostTap(posts[i]),
               ),
             ],
         ],
+      ),
+    );
+  }
+}
+
+class _SocialPostCard extends StatelessWidget {
+  final SocialPostEntity post;
+  final VoidCallback onTap;
+
+  const _SocialPostCard({
+    required this.post,
+    required this.onTap,
+  });
+
+  IconData _platformIcon(String platform) {
+    switch (platform.trim().toLowerCase()) {
+      case 'facebook':
+      case 'fb':
+        return Icons.facebook_outlined;
+      case 'instagram':
+      case 'ig':
+        return Icons.camera_alt_outlined;
+      case 'youtube':
+      case 'yt':
+      case 'tiktok':
+        return Icons.tiktok_outlined;
+      case 'telegram':
+        return Icons.telegram_outlined;
+      case 'x':
+      case 'twitter':
+        return Icons.close_outlined;
+      default:
+        return Icons.campaign_outlined;
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+    final isRtl = Directionality.of(context) == TextDirection.rtl;
+
+    final title = (post.title?.trim().isNotEmpty ?? false)
+        ? post.title!.trim()
+        : (isRtl ? 'منشور جديد' : 'New post');
+    final formattedDate = DateFormat('yyyy-MM-dd').format(post.publishedAt);
+
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(20),
+        boxShadow: [
+          BoxShadow(
+            color: colors.primary.withValues(alpha: 0.07),
+            blurRadius: 16,
+            offset: const Offset(0, 6),
+            spreadRadius: -4,
+          ),
+        ],
+      ),
+      child: Material(
+        color: colors.surface,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(20),
+          side: BorderSide(
+            color: colors.outlineVariant.withValues(alpha: 0.7),
+          ),
+        ),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: onTap,
+          child: Padding(
+            padding: const EdgeInsetsDirectional.fromSTEB(14, 14, 12, 14),
+            child: Row(
+              children: [
+                Container(
+                  width: 46,
+                  height: 46,
+                  decoration: BoxDecoration(
+                    color: colors.surfaceContainerLow,
+                    borderRadius: BorderRadius.circular(14),
+                  ),
+                  child: Icon(
+                    _platformIcon(post.platform),
+                    size: 22,
+                    color: colors.primary,
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(
+                        title,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: theme.textTheme.titleSmall?.copyWith(
+                          color: colors.primary,
+                          fontWeight: FontWeight.w700,
+                          height: 1.35,
+                        ),
+                      ),
+                      const SizedBox(height: 4),
+                      Text(
+                        formattedDate,
+                        maxLines: 1,
+                        style: theme.textTheme.bodySmall?.copyWith(
+                          color: colors.onSurfaceVariant,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Icon(
+                  Icons.chevron_right_rounded,
+                  size: 20,
+                  color: colors.onSurfaceVariant,
+                ),
+              ],
+            ),
+          ),
+        ),
       ),
     );
   }

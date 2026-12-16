@@ -5,68 +5,119 @@ class HomeStatisticsCard extends StatelessWidget {
   final List<IndicatorEntity> indicators;
   const HomeStatisticsCard({super.key, required this.indicators});
 
-  static const Color numberColor = Color(0xFF123B4A);
-  static const Color labelColor = Color(0xFF1F2D3D);
-  static const Color borderColor = Color(0xFFE3E8EA);
-
   @override
   Widget build(BuildContext context) {
+    final items = indicators.take(4).toList();
+    if (items.isEmpty) {
+      return const SizedBox.shrink();
+    }
+
+    final isCompact = items.length == 4;
+    final gap = isCompact ? 6.0 : 10.0;
+
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16),
-      child: Container(
-        padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 8),
-        decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(14),
-          border: Border.all(color: borderColor, width: 1),
-        ),
+      child: IntrinsicHeight(
         child: Row(
-          children: List.generate(indicators.length, (index) {
-            final indicator = indicators[index];
-
-            return Expanded(
-              child: _StatItem(
-                value: indicator.value.toString(),
-                label: indicator.label ?? '',
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            for (int i = 0; i < items.length; i++) ...[
+              if (i > 0) SizedBox(width: gap),
+              Expanded(
+                child: _StatCard(
+                  value: items[i].value.toString(),
+                  label: items[i].label ?? '',
+                  compact: isCompact,
+                ),
               ),
-            );
-          }),
+            ],
+          ],
         ),
       ),
     );
   }
 }
 
-class _StatItem extends StatelessWidget {
+class _StatCard extends StatelessWidget {
   final String value;
   final String label;
+  final bool compact;
 
-  const _StatItem({required this.value, required this.label});
+  const _StatCard({
+    required this.value,
+    required this.label,
+    required this.compact,
+  });
 
   @override
   Widget build(BuildContext context) {
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Text(
-          value,
-          style: const TextStyle(
-            color: HomeStatisticsCard.numberColor,
-            fontSize: 18,
-            fontWeight: FontWeight.w800,
-            height: 1.2,
-          ),
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+
+    return Container(
+      padding: EdgeInsets.symmetric(
+        vertical: compact ? 12 : 16,
+        horizontal: compact ? 6 : 10,
+      ),
+      decoration: BoxDecoration(
+        color: colors.surface,
+        borderRadius: BorderRadius.circular(compact ? 16 : 20),
+        border: Border.all(
+          color: colors.outlineVariant.withValues(alpha: 0.7),
+          width: 1,
         ),
-        const SizedBox(height: 4),
-        Text(
-          label,
-          style: const TextStyle(
-            color: HomeStatisticsCard.labelColor,
-            fontSize: 13,
-            fontWeight: FontWeight.w600,
+        boxShadow: [
+          BoxShadow(
+            color: colors.primary.withValues(alpha: 0.08),
+            blurRadius: 16,
+            offset: const Offset(0, 6),
+            spreadRadius: -4,
           ),
-        ),
-      ],
+        ],
+      ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        mainAxisAlignment: MainAxisAlignment.center,
+        crossAxisAlignment: CrossAxisAlignment.center,
+        children: [
+          Container(
+            width: compact ? 16 : 20,
+            height: 3,
+            decoration: BoxDecoration(
+              color: colors.secondary.withValues(alpha: 0.8),
+              borderRadius: BorderRadius.circular(99),
+            ),
+          ),
+          SizedBox(height: compact ? 8 : 10),
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Text(
+              value,
+              maxLines: 1,
+              textAlign: TextAlign.center,
+              style: theme.textTheme.headlineMedium?.copyWith(
+                fontSize: compact ? 18 : 22,
+                color: colors.primary,
+                fontWeight: FontWeight.w700,
+                height: 1.15,
+              ),
+            ),
+          ),
+          SizedBox(height: compact ? 4 : 6),
+          Text(
+            label,
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+            textAlign: TextAlign.center,
+            style: theme.textTheme.bodySmall?.copyWith(
+              fontSize: compact ? 11 : 12,
+              color: colors.onSurfaceVariant,
+              fontWeight: FontWeight.w500,
+              height: 1.25,
+            ),
+          ),
+        ],
+      ),
     );
   }
 }

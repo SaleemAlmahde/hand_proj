@@ -12,8 +12,6 @@ import '../../../../core/refresh/app_refresh_indicator.dart';
 class ProjectsPage extends ConsumerWidget {
   const ProjectsPage({super.key});
 
-  static const Color primary = Color(0xFF0E7C86);
-
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final projectsAsync = ref.watch(projectsListProvider);
@@ -21,18 +19,10 @@ class ProjectsPage extends ConsumerWidget {
     final l10n = AppLocalizations.of(context);
 
     return Scaffold(
-      body: Column(
+      appBar: const PageAppBar(),
+      body: Stack(
         children: [
-          PageAppBar(title: l10n.projects, showBack: false),
-
-          ProjectsFilter(
-            selectedStatus: selectedStatus,
-            onChanged: (status) {
-              ref.read(projectStatusFilterProvider.notifier).select(status);
-            },
-          ),
-
-          Expanded(
+          Positioned.fill(
             child: projectsAsync.when(
               skipLoadingOnReload: true,
               skipLoadingOnRefresh: true,
@@ -74,9 +64,9 @@ class ProjectsPage extends ConsumerWidget {
                 return AppRefreshIndicator(
                   child: ListView.separated(
                     physics: const AlwaysScrollableScrollPhysics(),
-                    padding: const EdgeInsets.fromLTRB(16, 8, 16, 20),
+                    padding: const EdgeInsets.fromLTRB(16, 76, 16, 100),
                     itemCount: projects.length,
-                    separatorBuilder: (_, _) => const SizedBox(height: 12),
+                    separatorBuilder: (_, _) => const SizedBox(height: 14),
                     itemBuilder: (context, index) {
                       final project = projects[index];
 
@@ -89,6 +79,17 @@ class ProjectsPage extends ConsumerWidget {
                     },
                   ),
                 );
+              },
+            ),
+          ),
+          Positioned(
+            top: 0,
+            left: 0,
+            right: 0,
+            child: ProjectsFilter(
+              selectedStatus: selectedStatus,
+              onChanged: (status) {
+                ref.read(projectStatusFilterProvider.notifier).select(status);
               },
             ),
           ),

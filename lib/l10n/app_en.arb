@@ -33,5 +33,7 @@
   "projectLoadError": "An error occurred while loading project details",
   "projectLocations": "Project Locations",
   "projectImages": "Project Images",
-  "donateToProject": "Donate to This Project"
+  "donateToProject": "Donate to This Project",
+  "organizationDescription": "We work hand in hand to provide healthcare, emergency relief, and sustainable development support for families most in need.",
+  "newPost": "New Post"
 }
