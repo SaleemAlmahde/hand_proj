@@ -1,25 +1,48 @@
+import 'dart:math' as math;
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/localization/locale_provider.dart';
-import '../../../../core/refresh/app_refresh_indicator.dart';
+import '../../../../core/widgets/header_parts.dart';
 import '../../domain/entities/story_card_entity.dart';
 import '../providers/stories_providers.dart';
 
-class StoriesPage extends ConsumerWidget {
+class StoriesPage extends ConsumerStatefulWidget {
   const StoriesPage({super.key});
 
   static const Color _darkTeal = Color(0xFF167279);
   static const Color _turquoise = Color(0xFF00CBC4);
+  static const Color _surface = Color(0xFFF7FAFA);
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<StoriesPage> createState() => _StoriesPageState();
+}
+
+class _StoriesPageState extends ConsumerState<StoriesPage> {
+  late final PageController _pageController;
+  int _currentIndex = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    _pageController = PageController(viewportFraction: 0.64);
+  }
+
+  @override
+  void dispose() {
+    _pageController.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final isAr = ref.watch(localeProvider).languageCode == 'ar';
     final storiesAsync = ref.watch(storiesListProvider);
 
     return Scaffold(
-      backgroundColor: const Color(0xFFF8FAFA),
+      backgroundColor: StoriesPage._surface,
       body: SafeArea(
         child: Column(
           children: [
@@ -30,11 +53,11 @@ class StoriesPage extends ConsumerWidget {
               },
             ),
             Padding(
-              padding: const EdgeInsets.only(bottom: 12),
+              padding: const EdgeInsets.only(bottom: 8),
               child: Text(
                 isAr ? 'قصص النجاح' : 'Success Stories',
                 style: const TextStyle(
-                  color: _darkTeal,
+                  color: StoriesPage._darkTeal,
                   fontSize: 20,
                   fontWeight: FontWeight.bold,
                 ),
@@ -45,7 +68,7 @@ class StoriesPage extends ConsumerWidget {
                 skipLoadingOnReload: true,
                 skipLoadingOnRefresh: true,
                 loading: () => const Center(
-                  child: CircularProgressIndicator(color: _turquoise),
+                  child: CircularProgressIndicator(color: StoriesPage._turquoise),
                 ),
                 error: (error, _) => Center(
                   child: Padding(
@@ -68,38 +91,169 @@ class StoriesPage extends ConsumerWidget {
                     ),
                   ),
                 ),
-
                 data: (stories) {
-                  return AppRefreshIndicator(
-                    child: ListView.separated(
-                      physics: const AlwaysScrollableScrollPhysics(),
-                      padding: const EdgeInsets.fromLTRB(16, 4, 16, 20),
-                      itemCount: stories.isEmpty ? 1 : stories.length,
-                      separatorBuilder: (_, _) => const SizedBox(height: 14),
-                      itemBuilder: (context, index) {
-                        if (stories.isEmpty) {
-                          return SizedBox(
-                            height: MediaQuery.sizeOf(context).height * 0.6,
-                            child: Center(
-                              child: Text(
-                                isAr
-                                    ? 'لا توجد قصص نجاح حالياً'
-                                    : 'No success stories yet',
-                              ),
-                            ),
-                          );
-                        }
+                  if (stories.isEmpty) {
+                    return Center(
+                      child: Text(
+                        isAr
+                            ? 'لا توجد قصص نجاح حالياً'
+                            : 'No success stories yet',
+                        style: const TextStyle(
+                          color: StoriesPage._darkTeal,
+                          fontSize: 16,
+                        ),
+                      ),
+                    );
+                  }
 
-                        final story = stories[index];
-                        return _StoryCard(
-                          story: story,
-                          isAr: isAr,
-                          onTap: () {
-                            context.push('/home/stories/${story.id}');
+                  final safeIndex = _currentIndex.clamp(0, stories.length - 1);
+                  final activeStory = stories[safeIndex];
+
+                  return Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      // Interactive Coverflow Carousel
+                      SizedBox(
+                        height: 360,
+                        child: PageView.builder(
+                          controller: _pageController,
+                          itemCount: stories.length,
+                          onPageChanged: (index) {
+                            setState(() => _currentIndex = index);
                           },
-                        );
-                      },
-                    ),
+                          itemBuilder: (context, index) {
+                            return AnimatedBuilder(
+                              animation: _pageController,
+                              builder: (context, child) {
+                                double pageOffset = 0;
+                                if (_pageController.position.haveDimensions) {
+                                  pageOffset = (_pageController.page ??
+                                          _currentIndex.toDouble()) -
+                                      index;
+                                } else {
+                                  pageOffset = (_currentIndex - index).toDouble();
+                                }
+                                final absOffset = pageOffset.abs();
+                                final scale =
+                                    (1 - (absOffset * 0.16)).clamp(0.78, 1.0);
+                                final opacity =
+                                    (1 - (absOffset * 0.35)).clamp(0.45, 1.0);
+                                final tilt = pageOffset.clamp(-1.0, 1.0) * 0.08;
+
+                                return Center(
+                                  child: Opacity(
+                                    opacity: opacity,
+                                    child: Transform(
+                                      alignment: Alignment.center,
+                                      transform: Matrix4.identity()
+                                        ..setEntry(3, 2, 0.001)
+                                        ..rotateY(tilt)
+                                        ..scaleByDouble(scale, scale, 1.0, 1.0),
+                                      child: child,
+                                    ),
+                                  ),
+                                );
+                              },
+                              child: _CoverflowStoryCard(
+                                story: stories[index],
+                                isActive: index == safeIndex,
+                                onTap: () {
+                                  if (index == safeIndex) {
+                                    context.push(
+                                      '/home/stories/${stories[index].id}',
+                                    );
+                                  } else {
+                                    _pageController.animateToPage(
+                                      index,
+                                      duration:
+                                          const Duration(milliseconds: 320),
+                                      curve: Curves.easeOutCubic,
+                                    );
+                                  }
+                                },
+                              ),
+                            );
+                          },
+                        ),
+                      ),
+                      const SizedBox(height: 24),
+                      // Selected Story Title
+                      Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 24),
+                        child: Text(
+                          activeStory.title ??
+                              (isAr ? 'قصة نجاح' : 'Success Story'),
+                          textAlign: TextAlign.center,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                            color: StoriesPage._darkTeal,
+                            fontSize: 22,
+                            fontWeight: FontWeight.w700,
+                            height: 1.3,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: 18),
+                      // Primary CTA Button
+                      ElevatedButton(
+                        onPressed: () {
+                          context.push('/home/stories/${activeStory.id}');
+                        },
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: StoriesPage._darkTeal,
+                          foregroundColor: Colors.white,
+                          elevation: 6,
+                          shadowColor:
+                              StoriesPage._darkTeal.withValues(alpha: 0.28),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 32,
+                            vertical: 14,
+                          ),
+                          shape: const StadiumBorder(),
+                        ),
+                        child: Text(
+                          isAr ? 'اقرأ القصة' : 'Read Story',
+                          style: const TextStyle(
+                            fontSize: 15,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: 20),
+                      // Pagination Dots
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: List.generate(
+                          math.min(stories.length, 10),
+                          (index) {
+                            final isSelected = index == safeIndex;
+                            return GestureDetector(
+                              onTap: () {
+                                _pageController.animateToPage(
+                                  index,
+                                  duration: const Duration(milliseconds: 300),
+                                  curve: Curves.easeOutCubic,
+                                );
+                              },
+                              child: AnimatedContainer(
+                                duration: const Duration(milliseconds: 220),
+                                margin:
+                                    const EdgeInsets.symmetric(horizontal: 4),
+                                width: isSelected ? 24 : 8,
+                                height: 8,
+                                decoration: BoxDecoration(
+                                  color: isSelected
+                                      ? StoriesPage._turquoise
+                                      : const Color(0xFFD5E5E5),
+                                  borderRadius: BorderRadius.circular(999),
+                                ),
+                              ),
+                            );
+                          },
+                        ),
+                      ),
+                    ],
                   );
                 },
               ),
@@ -128,113 +282,77 @@ class _StoriesHeader extends StatelessWidget {
             icon: const Icon(Icons.arrow_back_ios_new, size: 20),
             color: StoriesPage._darkTeal,
           ),
-          const Text(
-            'HiHFAD',
-            style: TextStyle(
-              color: StoriesPage._turquoise,
-              fontSize: 16,
-              fontWeight: FontWeight.w800,
-              letterSpacing: 0.5,
-            ),
+          Image.asset(
+            'assets/images/logo_turquoise_horizontal.png',
+            height: 28,
+            fit: BoxFit.contain,
           ),
           const Spacer(),
-          InkWell(
-            onTap: onToggleLanguage,
-            borderRadius: BorderRadius.circular(8),
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-              child: Text(
-                isAr ? 'EN | ع' : 'ع | EN',
-                style: const TextStyle(
-                  color: StoriesPage._darkTeal,
-                  fontSize: 13,
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-            ),
-          ),
-          const SizedBox(width: 6),
-          const Icon(
-            Icons.person_outline,
-            color: StoriesPage._darkTeal,
-            size: 24,
-          ),
+          const HeaderLanguagePill(),
         ],
       ),
     );
   }
 }
 
-class _StoryCard extends StatelessWidget {
+class _CoverflowStoryCard extends StatelessWidget {
   final StoryCardEntity story;
-  final bool isAr;
+  final bool isActive;
   final VoidCallback onTap;
 
-  const _StoryCard({
+  const _CoverflowStoryCard({
     required this.story,
-    required this.isAr,
+    required this.isActive,
     required this.onTap,
   });
 
   @override
   Widget build(BuildContext context) {
-    return Material(
-      color: Colors.white,
-      borderRadius: BorderRadius.circular(14),
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        onTap: onTap,
-        child: Container(
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(14),
-            border: Border.all(color: const Color(0xFFE3E8EA)),
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              SizedBox(
-                height: 160,
-                child: story.imageUrl != null && story.imageUrl!.isNotEmpty
-                    ? Image.network(
-                        story.imageUrl!,
-                        fit: BoxFit.cover,
-                        errorBuilder: (_, _, _) => _imagePlaceholder(),
-                      )
-                    : _imagePlaceholder(),
-              ),
-              Padding(
-                padding: const EdgeInsets.all(14),
-                child: Row(
-                  children: [
-                    Expanded(
-                      child: Text(
-                        story.title ?? (isAr ? 'قصة نجاح' : 'Success Story'),
-                        style: const TextStyle(
-                          color: StoriesPage._darkTeal,
-                          fontSize: 16,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-                    ),
-                    const Icon(Icons.chevron_right, color: Color(0xFF8A94A0)),
-                  ],
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
+    final imageUrl = story.imageUrl;
 
-  Widget _imagePlaceholder() {
-    return Container(
-      color: const Color(0xFFEAF6F6),
-      alignment: Alignment.center,
-      child: const Icon(
-        Icons.image_outlined,
-        size: 40,
-        color: StoriesPage._turquoise,
+    return GestureDetector(
+      onTap: onTap,
+      child: Container(
+        height: 330,
+        margin: const EdgeInsets.symmetric(vertical: 12),
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(28),
+          color: const Color(0xFFE3EEEE),
+          boxShadow: [
+            BoxShadow(
+              color: const Color(0xFF167279).withValues(
+                alpha: isActive ? 0.22 : 0.10,
+              ),
+              offset: const Offset(0, 14),
+              blurRadius: isActive ? 28 : 16,
+              spreadRadius: -6,
+            ),
+          ],
+        ),
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(28),
+          child: imageUrl != null && imageUrl.isNotEmpty
+              ? Image.network(
+                  imageUrl,
+                  fit: BoxFit.cover,
+                  width: double.infinity,
+                  height: double.infinity,
+                  errorBuilder: (_, _, _) => const Center(
+                    child: Icon(
+                      Icons.auto_stories_rounded,
+                      color: Color(0xFF167279),
+                      size: 48,
+                    ),
+                  ),
+                )
+              : const Center(
+                  child: Icon(
+                    Icons.auto_stories_rounded,
+                    color: Color(0xFF167279),
+                    size: 48,
+                  ),
+                ),
+        ),
       ),
     );
   }

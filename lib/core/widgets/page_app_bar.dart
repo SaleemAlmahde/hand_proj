@@ -55,37 +55,13 @@ class PageAppBar extends StatelessWidget implements PreferredSizeWidget {
                   Expanded(
                     child: Row(
                       children: [
-                        Ink(
-                          width: 40,
-                          height: 40,
-                          decoration: ShapeDecoration(
-                            color: colors.primary,
-                            shape: CircleBorder(
-                              side: BorderSide(
-                                color: colors.onPrimary.withValues(alpha: 0.40),
-                              ),
+                        logo ??
+                            Image.asset(
+                              'assets/images/logo_icon_only.png',
+                              width: 44,
+                              height: 44,
+                              fit: BoxFit.contain,
                             ),
-                            shadows: [
-                              BoxShadow(
-                                color: colors.primary.withValues(alpha: 0.22),
-                                offset: const Offset(0, 6),
-                                blurRadius: 16,
-                                spreadRadius: -4,
-                              ),
-                            ],
-                          ),
-                          child: Center(
-                            child: SizedBox.square(
-                              dimension: 22,
-                              child: logo ??
-                                  Icon(
-                                    Icons.handshake_rounded,
-                                    size: 22,
-                                    color: colors.onPrimary,
-                                  ),
-                            ),
-                          ),
-                        ),
                         const SizedBox(width: 8),
                         Expanded(
                           child: Column(

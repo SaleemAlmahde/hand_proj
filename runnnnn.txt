@@ -1,0 +1,16 @@
+before any thing 
+adb reverse tcp:8000 tcp:8000
+flutter run --dart-define=API_BASE_URL=http://127.0.0.1:8000/api/v1
+
+$switch version to UI inhanc
+
+git checkout feat/v3-redesign
+flutter pub get
+flutter install --release --dart-define=API_BASE_URL=http://127.0.0.1:8000/api/v1
+
+Back to Main 
+
+git checkout main
+flutter pub get
+flutter install --release --dart-define=API_BASE_URL=http://127.0.0.1:8000/api/v1
+
