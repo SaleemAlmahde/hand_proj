@@ -19,6 +19,7 @@ class HomePage extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final homeAsync = ref.watch(homeDataProvider);
     return SafeArea(
+      bottom: false,
       child: Scaffold(
         appBar: const PageAppBar(),
         body: homeAsync.when(
@@ -30,36 +31,41 @@ class HomePage extends ConsumerWidget {
             return AppRefreshIndicator(
               child: SingleChildScrollView(
                 physics: const AlwaysScrollableScrollPhysics(),
-                child: Column(
-                  children: [
-                    const SizedBox(height: 8),
-                    HomeIntroSection(
-                      imagePath: homeData.organization?.heroImageUrl ?? '',
-                    ),
-                    const SizedBox(height: 14),
-                    HomeMapCard(locations: homeData.latestProjectLocations),
-                    const SizedBox(height: 14),
-                    HomeStatisticsCard(indicators: homeData.indicators),
-                    const SizedBox(height: 16),
-                    HomeProjectsSection(projects: homeData.latestProjects),
-                    const SizedBox(height: 8),
-                    HomeSuccessStoriesSection(),
-                    const SizedBox(height: 8),
-                    HomeSocialPostsSection(
-                      posts: homeData.socialPosts,
-                      onPostTap: (post) async {
-                        final uri = Uri.tryParse(post.url);
+                child: Padding(
+                  padding: EdgeInsets.only(
+                    bottom: MediaQuery.paddingOf(context).bottom + 16,
+                  ),
+                  child: Column(
+                    children: [
+                      const SizedBox(height: 8),
+                      HomeIntroSection(
+                        imagePath: homeData.organization?.heroImageUrl ?? '',
+                      ),
+                      const SizedBox(height: 14),
+                      HomeMapCard(locations: homeData.latestProjectLocations),
+                      const SizedBox(height: 14),
+                      HomeStatisticsCard(indicators: homeData.indicators),
+                      const SizedBox(height: 16),
+                      HomeProjectsSection(projects: homeData.latestProjects),
+                      const SizedBox(height: 8),
+                      HomeSuccessStoriesSection(),
+                      const SizedBox(height: 8),
+                      HomeSocialPostsSection(
+                        posts: homeData.socialPosts,
+                        onPostTap: (post) async {
+                          final uri = Uri.tryParse(post.url);
 
-                        if (uri != null && await canLaunchUrl(uri)) {
-                          await launchUrl(
-                            uri,
-                            mode: LaunchMode.externalApplication,
-                          );
-                        }
-                      },
-                    ),
-                    const SizedBox(height: 8),
-                  ],
+                          if (uri != null && await canLaunchUrl(uri)) {
+                            await launchUrl(
+                              uri,
+                              mode: LaunchMode.externalApplication,
+                            );
+                          }
+                        },
+                      ),
+                      const SizedBox(height: 8),
+                    ],
+                  ),
                 ),
               ),
             );

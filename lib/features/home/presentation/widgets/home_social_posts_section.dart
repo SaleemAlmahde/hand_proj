@@ -28,25 +28,28 @@ class HomeSocialPostsSection extends StatelessWidget {
         children: [
           Text(
             l10n.socialPosts,
-            style: theme.textTheme.titleLarge?.copyWith(
-              color: colors.primary,
-            ),
+            style: theme.textTheme.titleLarge?.copyWith(color: colors.primary),
           ),
           const SizedBox(height: 12),
           if (posts.isEmpty)
-            Text(
-              isRtl ? 'لا توجد منشورات حالياً' : 'No posts available right now',
-              style: theme.textTheme.bodyMedium?.copyWith(
-                color: colors.onSurfaceVariant,
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 16),
+              child: Center(
+                child: Text(
+                  isRtl
+                      ? 'لا توجد منشورات حالياً'
+                      : 'No posts available right now',
+                  textAlign: TextAlign.center,
+                  style: theme.textTheme.bodyMedium?.copyWith(
+                    color: colors.onSurfaceVariant,
+                  ),
+                ),
               ),
             )
           else
             for (var i = 0; i < posts.length; i++) ...[
               if (i > 0) const SizedBox(height: 10),
-              _SocialPostCard(
-                post: posts[i],
-                onTap: () => onPostTap(posts[i]),
-              ),
+              _SocialPostCard(post: posts[i], onTap: () => onPostTap(posts[i])),
             ],
         ],
       ),
@@ -58,10 +61,7 @@ class _SocialPostCard extends StatelessWidget {
   final SocialPostEntity post;
   final VoidCallback onTap;
 
-  const _SocialPostCard({
-    required this.post,
-    required this.onTap,
-  });
+  const _SocialPostCard({required this.post, required this.onTap});
 
   IconData _platformIcon(String platform) {
     switch (platform.trim().toLowerCase()) {
@@ -112,9 +112,7 @@ class _SocialPostCard extends StatelessWidget {
         color: colors.surface,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(20),
-          side: BorderSide(
-            color: colors.outlineVariant.withValues(alpha: 0.7),
-          ),
+          side: BorderSide(color: colors.outlineVariant.withValues(alpha: 0.7)),
         ),
         clipBehavior: Clip.antiAlias,
         child: InkWell(

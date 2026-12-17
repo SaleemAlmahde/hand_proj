@@ -64,7 +64,12 @@ class ProjectsPage extends ConsumerWidget {
                 return AppRefreshIndicator(
                   child: ListView.separated(
                     physics: const AlwaysScrollableScrollPhysics(),
-                    padding: const EdgeInsets.fromLTRB(16, 76, 16, 100),
+                    padding: EdgeInsets.fromLTRB(
+                      16,
+                      76,
+                      16,
+                      MediaQuery.paddingOf(context).bottom + 24,
+                    ),
                     itemCount: projects.length,
                     separatorBuilder: (_, _) => const SizedBox(height: 14),
                     itemBuilder: (context, index) {
