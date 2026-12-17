@@ -81,11 +81,20 @@ class _LocationsMapState extends State<_LocationsMap> {
 
   ProjectLocationEntity? _selectedLocation;
   int _selectionRequestId = 0;
+  bool _styleLoaded = false;
 
   static const String _mapStyle = 'assets/map/hihfad_map_style.json';
   static const double _defaultPinSize = 0.85;
   static const double _selectedPinSize = 1.05;
   static const double _locationFocusZoom = 16.0;
+
+  @override
+  void didUpdateWidget(covariant _LocationsMap oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (_styleLoaded && oldWidget.locations != widget.locations) {
+      _addMarkers();
+    }
+  }
 
   void _onMapCreated(MapLibreMapController controller) {
     _mapController = controller;
@@ -114,18 +123,25 @@ class _LocationsMapState extends State<_LocationsMap> {
     await controller.setSymbolIconIgnorePlacement(true);
 
     if (!mounted) return;
+    _styleLoaded = true;
     await _addMarkers();
   }
 
   Future<void> _addMarkers() async {
     final controller = _mapController;
-
-    if (controller == null || widget.locations.isEmpty) return;
+    if (controller == null) return;
 
     final locations = widget.locations;
 
     await controller.clearSymbols();
     _symbolsByLocationId.clear();
+
+    if (locations.isEmpty) {
+      if (mounted && _selectedLocation != null) {
+        setState(() => _selectedLocation = null);
+      }
+      return;
+    }
 
     final symbolOptions = locations.map((location) {
       return SymbolOptions(
@@ -166,6 +182,9 @@ class _LocationsMapState extends State<_LocationsMap> {
       await _selectLocation(selectedTarget);
       await _zoomToLocation(selectedTarget);
     } else {
+      if (mounted && _selectedLocation != null) {
+        setState(() => _selectedLocation = null);
+      }
       await _fitCameraToMarkers();
     }
   }
@@ -342,41 +361,42 @@ class _LocationsMapState extends State<_LocationsMap> {
             ),
           ),
 
-        if (selected != null)
-          Positioned(
-            left: 16,
-            right: 16,
-            bottom: 16,
-            child: SafeArea(
-              top: false,
-              child: AnimatedSwitcher(
-                duration: const Duration(milliseconds: 240),
-                switchInCurve: Curves.easeOutCubic,
-                switchOutCurve: Curves.easeInCubic,
-                transitionBuilder: (child, animation) {
-                  final slide = Tween<Offset>(
-                    begin: const Offset(0, 0.25),
-                    end: Offset.zero,
-                  ).animate(animation);
-                  return FadeTransition(
-                    opacity: animation,
-                    child: SlideTransition(position: slide, child: child),
-                  );
-                },
-                child: MapLocationSheet(
-                        key: ValueKey(selected.id),
-                        locationName: selected.name ?? l10n.locationNotSelected,
-                        projectName:
-                            selected.project.title ?? l10n.projectWithoutName,
-                        projectId: selected.project.id,
-                        onViewProject: (projectId) =>
-                            context.push('/projects/details/$projectId'),
-                        onZoomToLocation: () => _zoomToLocation(selected),
-                        onClose: _clearSelection,
-                      ),
-              ),
+        Positioned(
+          left: 16,
+          right: 16,
+          bottom: 16,
+          child: SafeArea(
+            top: false,
+            child: AnimatedSwitcher(
+              duration: const Duration(milliseconds: 240),
+              switchInCurve: Curves.easeOutCubic,
+              switchOutCurve: Curves.easeInCubic,
+              transitionBuilder: (child, animation) {
+                final slide = Tween<Offset>(
+                  begin: const Offset(0, 0.25),
+                  end: Offset.zero,
+                ).animate(animation);
+                return FadeTransition(
+                  opacity: animation,
+                  child: SlideTransition(position: slide, child: child),
+                );
+              },
+              child: selected == null
+                  ? const SizedBox.shrink()
+                  : MapLocationSheet(
+                      key: ValueKey(selected.id),
+                      locationName: selected.name ?? l10n.locationNotSelected,
+                      projectName:
+                          selected.project.title ?? l10n.projectWithoutName,
+                      projectId: selected.project.id,
+                      onViewProject: (projectId) =>
+                          context.push('/projects/details/$projectId'),
+                      onZoomToLocation: () => _zoomToLocation(selected),
+                      onClose: _clearSelection,
+                    ),
             ),
           ),
+        ),
       ],
     );
   }
