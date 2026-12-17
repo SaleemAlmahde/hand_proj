@@ -5,6 +5,7 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../../../../core/localization/locale_provider.dart';
 import '../../../../core/refresh/app_refresh_indicator.dart';
+import '../../../../core/widgets/header_parts.dart';
 import '../../domain/entities/annual_report_entity.dart';
 import '../providers/reports_providers.dart';
 
@@ -162,31 +163,13 @@ class _ReportsHeader extends StatelessWidget {
             icon: const Icon(Icons.arrow_back_ios_new, size: 20),
             color: ReportsPage._darkTeal,
           ),
-          const Text(
-            'HiHFAD',
-            style: TextStyle(
-              color: ReportsPage._turquoise,
-              fontSize: 16,
-              fontWeight: FontWeight.w800,
-              letterSpacing: 0.5,
-            ),
+          Image.asset(
+            'assets/images/logo_turquoise_horizontal.png',
+            height: 28,
+            fit: BoxFit.contain,
           ),
           const Spacer(),
-          InkWell(
-            onTap: onToggleLanguage,
-            borderRadius: BorderRadius.circular(8),
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-              child: Text(
-                isAr ? 'EN | ع' : 'ع | EN',
-                style: const TextStyle(
-                  color: ReportsPage._darkTeal,
-                  fontSize: 13,
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-            ),
-          ),
+          const HeaderLanguagePill(),
           const SizedBox(width: 6),
           const Icon(
             Icons.person_outline,

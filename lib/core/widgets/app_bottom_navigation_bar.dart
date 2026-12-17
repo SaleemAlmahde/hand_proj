@@ -4,11 +4,13 @@ import 'package:hand_proj/l10n/generated/app_localizations.dart';
 class AppBottomNavigation extends StatelessWidget {
   final int currentIndex;
   final ValueChanged<int> onTap;
+  final bool isCollapsed;
 
   const AppBottomNavigation({
     super.key,
     required this.currentIndex,
     required this.onTap,
+    this.isCollapsed = false,
   }) : assert(currentIndex >= 0 && currentIndex < 4);
 
   @override
@@ -22,8 +24,10 @@ class AppBottomNavigation extends StatelessWidget {
         padding: const EdgeInsetsDirectional.fromSTEB(20, 0, 20, 16),
         child: Center(
           heightFactor: 1,
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 350),
+          child: AnimatedContainer(
+            duration: const Duration(milliseconds: 250),
+            curve: Curves.easeInOutCubic,
+            constraints: BoxConstraints(maxWidth: isCollapsed ? 220 : 350),
             child: DecoratedBox(
               decoration: ShapeDecoration(
                 color: colors.surface.withValues(alpha: 0.70),
@@ -56,24 +60,28 @@ class AppBottomNavigation extends StatelessWidget {
                                 label: l10n.home,
                                 icon: Icons.home_outlined,
                                 selected: currentIndex == 0,
+                                isCollapsed: isCollapsed,
                                 onTap: () => onTap(0),
                               ),
                               _NavTab(
                                 label: l10n.projects,
                                 icon: Icons.volunteer_activism_outlined,
                                 selected: currentIndex == 1,
+                                isCollapsed: isCollapsed,
                                 onTap: () => onTap(1),
                               ),
                               _NavTab(
                                 label: l10n.donate,
                                 icon: Icons.favorite_border,
                                 selected: currentIndex == 2,
+                                isCollapsed: isCollapsed,
                                 onTap: () => onTap(2),
                               ),
                               _NavTab(
                                 label: l10n.myChannel,
                                 icon: Icons.play_circle_outline,
                                 selected: currentIndex == 3,
+                                isCollapsed: isCollapsed,
                                 onTap: () => onTap(3),
                               ),
                             ],
@@ -97,12 +105,14 @@ class _NavTab extends StatelessWidget {
     required this.label,
     required this.icon,
     required this.selected,
+    required this.isCollapsed,
     required this.onTap,
   });
 
   final String label;
   final IconData icon;
   final bool selected;
+  final bool isCollapsed;
   final VoidCallback onTap;
 
   @override
@@ -134,13 +144,21 @@ class _NavTab extends StatelessWidget {
               mainAxisSize: MainAxisSize.min,
               children: [
                 Icon(icon, size: 20, color: foreground),
-                const SizedBox(width: 4),
-                Text(
-                  label,
-                  maxLines: 1,
-                  style: theme.textTheme.labelMedium?.copyWith(
-                    color: foreground,
-                  ),
+                AnimatedSize(
+                  duration: const Duration(milliseconds: 220),
+                  curve: Curves.easeInOutCubic,
+                  child: isCollapsed
+                      ? const SizedBox.shrink()
+                      : Padding(
+                          padding: const EdgeInsetsDirectional.only(start: 4),
+                          child: Text(
+                            label,
+                            maxLines: 1,
+                            style: theme.textTheme.labelMedium?.copyWith(
+                              color: foreground,
+                            ),
+                          ),
+                        ),
                 ),
               ],
             ),
