@@ -1,5 +1,6 @@
 import 'package:go_router/go_router.dart';
 import 'package:hand_proj/features/home/domain/entities/map_marker_entity.dart';
+import 'package:hand_proj/core/widgets/map_pin_painter.dart'; // عدّل المسار حسب مكان الملف عندك
 import 'package:hand_proj/l10n/generated/app_localizations.dart';
 import 'package:maplibre_gl/maplibre_gl.dart';
 import 'package:material_ui/material_ui.dart';
@@ -36,7 +37,9 @@ class HomeMapCard extends StatelessWidget {
             child: Stack(
               fit: StackFit.expand,
               children: [
-                _MapSlot(locations: locations),
+                IgnorePointer(
+                  child: _MapSlot(locations: locations),
+                ),
                 _LocationsLabel(text: l10n.workLocations),
                 Positioned.fill(
                   child: Material(
@@ -64,28 +67,54 @@ class _MapSlot extends StatefulWidget {
 
 class _MapSlotState extends State<_MapSlot> {
   MapLibreMapController? _controller;
+  bool _styleLoaded = false;
 
-  Future<void> _addCircles() async {
+  static const double _cardPinSize = 0.70;
+
+  @override
+  void didUpdateWidget(covariant _MapSlot oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (_styleLoaded && oldWidget.locations != widget.locations) {
+      _addMarkers();
+    }
+  }
+
+  Future<void> _onStyleLoaded() async {
+    final controller = _controller;
+    if (controller == null) return;
+
+    await controller.addImage(
+      MapPinIcons.defaultId,
+      await MapPinIcons.defaultPin(),
+    );
+    await controller.setSymbolIconAllowOverlap(true);
+    await controller.setSymbolIconIgnorePlacement(true);
+
+    if (!mounted) return;
+    _styleLoaded = true;
+    await _addMarkers();
+  }
+
+  Future<void> _addMarkers() async {
     final controller = _controller;
     final locations = widget.locations;
 
-    if (controller == null || locations.isEmpty) {
-      return;
-    }
+    if (controller == null) return;
 
-    await controller.clearCircles();
+    await controller.clearSymbols();
+    if (locations.isEmpty || !mounted) return;
 
-    final circles = locations.map((location) {
-      return CircleOptions(
+    final symbols = locations.map((location) {
+      return SymbolOptions(
         geometry: LatLng(location.latitude, location.longitude),
-        circleRadius: 7,
-        circleColor: '#167279',
-        circleStrokeWidth: 2.5,
-        circleStrokeColor: '#FFFFFF',
+        iconImage: MapPinIcons.defaultId,
+        iconSize: _cardPinSize,
+        iconAnchor: 'bottom',
       );
     }).toList();
 
-    await controller.addCircles(circles);
+    await controller.addSymbols(symbols);
+    if (!mounted) return;
 
     final latitudes = locations.map((e) => e.latitude).toList();
     final longitudes = locations.map((e) => e.longitude).toList();
@@ -111,10 +140,10 @@ class _MapSlotState extends State<_MapSlot> {
     await controller.animateCamera(
       CameraUpdate.newLatLngBounds(
         bounds,
-        left: 25,
-        top: 25,
-        right: 25,
-        bottom: 40,
+        left: 28,
+        top: 44,
+        right: 28,
+        bottom: 44,
       ),
       duration: const Duration(milliseconds: 700),
     );
@@ -123,15 +152,21 @@ class _MapSlotState extends State<_MapSlot> {
   @override
   Widget build(BuildContext context) {
     return MapLibreMap(
-      styleString: 'https://tiles.openfreemap.org/styles/liberty',
+      styleString: 'assets/map/hihfad_map_style.json',
       initialCameraPosition: const CameraPosition(
         target: LatLng(34.7324, 36.7137),
         zoom: 11,
       ),
+      compassEnabled: false,
+      scrollGesturesEnabled: false,
+      zoomGesturesEnabled: false,
+      rotateGesturesEnabled: false,
+      tiltGesturesEnabled: false,
+      doubleClickZoomEnabled: false,
       onMapCreated: (controller) {
         _controller = controller;
       },
-      onStyleLoadedCallback: _addCircles,
+      onStyleLoadedCallback: _onStyleLoaded,
     );
   }
 }

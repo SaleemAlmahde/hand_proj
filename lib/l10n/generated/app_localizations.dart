@@ -304,6 +304,42 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'New Post'**
   String get newPost;
+
+  /// No description provided for @showProject.
+  ///
+  /// In en, this message translates to:
+  /// **'Show Project'**
+  String get showProject;
+
+  /// No description provided for @locationNotSelected.
+  ///
+  /// In en, this message translates to:
+  /// **'Location is not selected'**
+  String get locationNotSelected;
+
+  /// No description provided for @projectWithoutName.
+  ///
+  /// In en, this message translates to:
+  /// **'Project is without a name'**
+  String get projectWithoutName;
+
+  /// No description provided for @mapLoadError.
+  ///
+  /// In en, this message translates to:
+  /// **'An error occurred while loading the map'**
+  String get mapLoadError;
+
+  /// No description provided for @zoomToLocation.
+  ///
+  /// In en, this message translates to:
+  /// **'Zoom to location'**
+  String get zoomToLocation;
+
+  /// No description provided for @resetMapZoom.
+  ///
+  /// In en, this message translates to:
+  /// **'Show all locations'**
+  String get resetMapZoom;
 }
 
 class _AppLocalizationsDelegate

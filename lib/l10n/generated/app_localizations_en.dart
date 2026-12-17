@@ -115,4 +115,22 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get newPost => 'New Post';
+
+  @override
+  String get showProject => 'Show Project';
+
+  @override
+  String get locationNotSelected => 'Location is not selected';
+
+  @override
+  String get projectWithoutName => 'Project is without a name';
+
+  @override
+  String get mapLoadError => 'An error occurred while loading the map';
+
+  @override
+  String get zoomToLocation => 'Zoom to location';
+
+  @override
+  String get resetMapZoom => 'Show all locations';
 }

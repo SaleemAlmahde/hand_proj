@@ -32,5 +32,11 @@
   "projectImages": "صور المشروع",
   "donateToProject": "تبرع لهذا المشروع",
   "organizationDescription": "نعمل يداً بيد لتقديم الرعاية الصحية، الإغاثة العاجلة، ودعم التنمية المستدامة للأسر الأكثر احتياجاً.",
-  "newPost": "منشور جديد"
+  "newPost": "منشور جديد",
+  "showProject": "عرض المشروع",
+  "locationNotSelected": "موقع غير محدد",
+  "projectWithoutName": "مشروع بدون اسم",
+  "mapLoadError": "حدث خطأ أثناء تحميل الخريطة",
+  "zoomToLocation": "تقريب على الموقع",
+  "resetMapZoom": "عرض جميع المواقع"
 }

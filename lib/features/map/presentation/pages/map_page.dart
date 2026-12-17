@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:hand_proj/core/widgets/map_pin_painter.dart';
 import 'package:hand_proj/core/widgets/page_app_bar.dart';
 import 'package:hand_proj/features/map/domain/entities/project_location_entity.dart';
 import 'package:hand_proj/features/map/presentation/widgets/map_location_sheet.dart';
@@ -28,8 +29,25 @@ class MapPage extends ConsumerWidget {
           Expanded(
             child: locationsAsync.when(
               loading: () => const Center(child: CircularProgressIndicator()),
-              error: (error, stackTrace) =>
-                  Center(child: Text('Error: $error')),
+              error: (error, stackTrace) => Center(
+                child: Padding(
+                  padding: const EdgeInsets.all(24),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(
+                        l10n.mapLoadError,
+                        textAlign: TextAlign.center,
+                      ),
+                      const SizedBox(height: 12),
+                      ElevatedButton(
+                        onPressed: () => ref.invalidate(mapLocationsProvider),
+                        child: Text(l10n.tryAgain),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
               data: (locations) {
                 return _LocationsMap(
                   locations: locations,
@@ -62,24 +80,42 @@ class _LocationsMap extends StatefulWidget {
 
 class _LocationsMapState extends State<_LocationsMap> {
   MapLibreMapController? _mapController;
+  final Map<int, Symbol> _symbolsByLocationId = {};
 
   ProjectLocationEntity? _selectedLocation;
 
-  static const String _mapStyle =
-      'https://tiles.openfreemap.org/styles/liberty';
+  static const String _mapStyle = 'assets/map/hihfad_map_style.json';
+  static const double _defaultPinSize = 0.85;
+  static const double _selectedPinSize = 1.05;
+  static const double _locationFocusZoom = 16.0;
 
   void _onMapCreated(MapLibreMapController controller) {
     _mapController = controller;
-    controller.onCircleTapped.add(_onCircleTapped);
+    controller.onSymbolTapped.add(_onSymbolTapped);
   }
 
   @override
   void dispose() {
-    _mapController?.onCircleTapped.remove(_onCircleTapped);
+    _mapController?.onSymbolTapped.remove(_onSymbolTapped);
     super.dispose();
   }
 
   Future<void> _onStyleLoaded() async {
+    final controller = _mapController;
+    if (controller == null) return;
+
+    await controller.addImage(
+      MapPinIcons.defaultId,
+      await MapPinIcons.defaultPin(),
+    );
+    await controller.addImage(
+      MapPinIcons.selectedId,
+      await MapPinIcons.selectedPin(),
+    );
+    await controller.setSymbolIconAllowOverlap(true);
+    await controller.setSymbolIconIgnorePlacement(true);
+
+    if (!mounted) return;
     await _addMarkers();
   }
 
@@ -90,23 +126,30 @@ class _LocationsMapState extends State<_LocationsMap> {
 
     final locations = widget.locations;
 
-    final circleOptions = locations.map((location) {
-      return CircleOptions(
+    await controller.clearSymbols();
+    _symbolsByLocationId.clear();
+
+    final symbolOptions = locations.map((location) {
+      return SymbolOptions(
         geometry: LatLng(location.latitude, location.longitude),
-        circleRadius: 7,
-        circleColor: '#00C3B4',
-        circleStrokeWidth: 2,
-        circleStrokeColor: '#FFFFFF',
+        iconImage: MapPinIcons.defaultId,
+        iconSize: _defaultPinSize,
+        iconAnchor: 'bottom',
       );
     }).toList();
 
-    final circleData = locations.map((location) {
+    final symbolData = locations.map((location) {
       return <String, dynamic>{'locationId': location.id};
     }).toList();
 
-    await controller.addCircles(circleOptions, circleData);
+    final addedSymbols = await controller.addSymbols(symbolOptions, symbolData);
+    if (!mounted) return;
 
-    // هل تم فتح الخريطة لاستهداف موقع معين؟
+    for (var i = 0; i < addedSymbols.length && i < locations.length; i++) {
+      _symbolsByLocationId[locations[i].id] = addedSymbols[i];
+    }
+
+    // هل تم فتح الخريطة لاستهداف موقع معين من تفاصيل المشروع؟
     ProjectLocationEntity? targetLocation;
 
     if (widget.targetLocationId != null && widget.targetProjectId != null) {
@@ -119,30 +162,77 @@ class _LocationsMapState extends State<_LocationsMap> {
       }
     }
 
-    // إذا وجدنا الموقع المطلوب
     final selectedTarget = targetLocation;
 
     if (selectedTarget != null) {
-      // إظهار بطاقة تفاصيل الموقع
-      if (mounted) {
-        setState(() {
-          _selectedLocation = selectedTarget;
-        });
-      }
-
-      // تكبير الخريطة والانتقال إلى الموقع
-      await controller.animateCamera(
-        CameraUpdate.newLatLngZoom(
-          LatLng(selectedTarget.latitude, selectedTarget.longitude),
-          18,
-        ),
-      );
+      await _selectLocation(selectedTarget);
+      await _zoomToLocation(selectedTarget);
     } else {
-      // السلوك الطبيعي عند فتح الخريطة دون تحديد موقع
       await _fitCameraToMarkers();
     }
   }
 
+  Future<void> _selectLocation(ProjectLocationEntity? next) async {
+    final controller = _mapController;
+    final previous = _selectedLocation;
+
+    if (controller != null && previous != null && previous.id != next?.id) {
+      final prevSymbol = _symbolsByLocationId[previous.id];
+      if (prevSymbol != null) {
+        await controller.updateSymbol(
+          prevSymbol,
+          const SymbolOptions(
+            iconImage: MapPinIcons.defaultId,
+            iconSize: _defaultPinSize,
+          ),
+        );
+      }
+    }
+
+    if (controller != null && next != null) {
+      final nextSymbol = _symbolsByLocationId[next.id];
+      if (nextSymbol != null) {
+        await controller.updateSymbol(
+          nextSymbol,
+          const SymbolOptions(
+            iconImage: MapPinIcons.selectedId,
+            iconSize: _selectedPinSize,
+          ),
+        );
+      }
+    }
+
+    if (mounted) {
+      setState(() => _selectedLocation = next);
+    }
+  }
+
+  /// زوم قريب للموقع المحدّد (عند القدوم من المشروع أو زر البوتم شيت)
+  Future<void> _zoomToLocation(ProjectLocationEntity location) async {
+    final controller = _mapController;
+    if (controller == null) return;
+
+    await controller.animateCamera(
+      CameraUpdate.newLatLngZoom(
+        LatLng(location.latitude, location.longitude),
+        _locationFocusZoom,
+      ),
+      duration: const Duration(milliseconds: 600),
+    );
+  }
+
+  /// تحريك ناعم للدبوس عند الضغط عليه مع الحفاظ على مستوى الزوم الحالي
+  Future<void> _panToLocation(ProjectLocationEntity location) async {
+    final controller = _mapController;
+    if (controller == null) return;
+
+    await controller.animateCamera(
+      CameraUpdate.newLatLng(LatLng(location.latitude, location.longitude)),
+      duration: const Duration(milliseconds: 400),
+    );
+  }
+
+  /// ترسيت عام يعرض جميع مواقع العمل
   Future<void> _fitCameraToMarkers() async {
     final controller = _mapController;
     final locations = widget.locations;
@@ -155,6 +245,7 @@ class _LocationsMapState extends State<_LocationsMap> {
           LatLng(locations.first.latitude, locations.first.longitude),
           12,
         ),
+        duration: const Duration(milliseconds: 600),
       );
       return;
     }
@@ -171,6 +262,14 @@ class _LocationsMapState extends State<_LocationsMap> {
       if (location.longitude > maxLng) maxLng = location.longitude;
     }
 
+    if (minLat == maxLat && minLng == maxLng) {
+      await controller.animateCamera(
+        CameraUpdate.newLatLngZoom(LatLng(minLat, minLng), 12),
+        duration: const Duration(milliseconds: 600),
+      );
+      return;
+    }
+
     await controller.animateCamera(
       CameraUpdate.newLatLngBounds(
         LatLngBounds(
@@ -178,21 +277,23 @@ class _LocationsMapState extends State<_LocationsMap> {
           northeast: LatLng(maxLat, maxLng),
         ),
         left: 50,
-        top: 50,
+        top: 110,
         right: 50,
-        bottom: 50,
+        bottom: _selectedLocation != null ? 210 : 60,
       ),
+      duration: const Duration(milliseconds: 600),
     );
   }
 
-  void _onCircleTapped(Circle circle) {
-    final locationId = circle.data?['locationId'] as int?;
+  void _onSymbolTapped(Symbol symbol) {
+    final locationId = symbol.data?['locationId'] as int?;
 
     if (locationId == null) return;
 
     for (final location in widget.locations) {
       if (location.id == locationId) {
-        setState(() => _selectedLocation = location);
+        _selectLocation(location);
+        _panToLocation(location);
         return;
       }
     }
@@ -200,13 +301,14 @@ class _LocationsMapState extends State<_LocationsMap> {
 
   void _clearSelection() {
     if (_selectedLocation != null) {
-      setState(() => _selectedLocation = null);
+      _selectLocation(null);
     }
   }
 
   @override
   Widget build(BuildContext context) {
     final selected = _selectedLocation;
+    final l10n = AppLocalizations.of(context);
 
     return Stack(
       children: [
@@ -221,22 +323,96 @@ class _LocationsMapState extends State<_LocationsMap> {
           onMapClick: (point, latLng) => _clearSelection(),
         ),
 
+        if (widget.locations.isNotEmpty)
+          PositionedDirectional(
+            top: 12,
+            start: 16,
+            child: SafeArea(
+              bottom: false,
+              left: false,
+              right: false,
+              child: _ResetZoomButton(
+                tooltip: l10n.resetMapZoom,
+                onTap: _fitCameraToMarkers,
+              ),
+            ),
+          ),
+
         if (selected != null)
           Positioned(
             left: 16,
             right: 16,
             bottom: 16,
             child: SafeArea(
+              top: false,
               child: MapLocationSheet(
-                locationName: selected.name ?? 'موقع غير محدد',
-                projectName: selected.project.title ?? 'مشروع بدون اسم',
+                locationName: selected.name ?? l10n.locationNotSelected,
+                projectName: selected.project.title ?? l10n.projectWithoutName,
                 projectId: selected.project.id,
                 onViewProject: (projectId) =>
                     context.push('/projects/details/$projectId'),
+                onZoomToLocation: () => _zoomToLocation(selected),
+                onClose: _clearSelection,
               ),
             ),
           ),
       ],
+    );
+  }
+}
+
+class _ResetZoomButton extends StatelessWidget {
+  final VoidCallback onTap;
+  final String tooltip;
+
+  const _ResetZoomButton({
+    required this.onTap,
+    required this.tooltip,
+  });
+
+  static const Color _darkTeal = Color(0xFF167279);
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+
+    return Tooltip(
+      message: tooltip,
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          color: colors.surface,
+          borderRadius: BorderRadius.circular(14),
+          border: Border.all(
+            color: _darkTeal.withValues(alpha: 0.14),
+            width: 1,
+          ),
+          boxShadow: [
+            BoxShadow(
+              color: _darkTeal.withValues(alpha: 0.14),
+              blurRadius: 16,
+              offset: const Offset(0, 6),
+              spreadRadius: -3,
+            ),
+          ],
+        ),
+        child: Material(
+          color: Colors.transparent,
+          borderRadius: BorderRadius.circular(14),
+          child: InkWell(
+            onTap: onTap,
+            borderRadius: BorderRadius.circular(14),
+            child: const SizedBox(
+              width: 44,
+              height: 44,
+              child: Icon(
+                Icons.zoom_out_map_rounded,
+                color: _darkTeal,
+                size: 22,
+              ),
+            ),
+          ),
+        ),
+      ),
     );
   }
 }

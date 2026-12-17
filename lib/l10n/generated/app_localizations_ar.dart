@@ -113,4 +113,22 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get newPost => 'منشور جديد';
+
+  @override
+  String get showProject => 'عرض المشروع';
+
+  @override
+  String get locationNotSelected => 'موقع غير محدد';
+
+  @override
+  String get projectWithoutName => 'مشروع بدون اسم';
+
+  @override
+  String get mapLoadError => 'حدث خطأ أثناء تحميل الخريطة';
+
+  @override
+  String get zoomToLocation => 'تقريب على الموقع';
+
+  @override
+  String get resetMapZoom => 'عرض جميع المواقع';
 }

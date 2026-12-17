@@ -35,5 +35,11 @@
   "projectImages": "Project Images",
   "donateToProject": "Donate to This Project",
   "organizationDescription": "We work hand in hand to provide healthcare, emergency relief, and sustainable development support for families most in need.",
-  "newPost": "New Post"
+  "newPost": "New Post",
+  "showProject": "Show Project",
+  "locationNotSelected": "Location is not selected",
+  "projectWithoutName": "Project is without a name",
+  "mapLoadError": "An error occurred while loading the map",
+  "zoomToLocation": "Zoom to location",
+  "resetMapZoom": "Show all locations"
 }
