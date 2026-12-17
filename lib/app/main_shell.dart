@@ -26,6 +26,10 @@ class _MainShellState extends State<MainShell> {
   }
 
   bool _onUserScroll(UserScrollNotification notification) {
+    if (notification.metrics.axis != Axis.vertical) {
+    return false;
+    }
+    
     if (notification.direction == ScrollDirection.reverse && !_isCollapsed) {
       setState(() => _isCollapsed = true);
     } else if (notification.direction == ScrollDirection.forward &&
