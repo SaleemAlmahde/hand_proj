@@ -35,10 +35,7 @@ class MapPage extends ConsumerWidget {
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      Text(
-                        l10n.mapLoadError,
-                        textAlign: TextAlign.center,
-                      ),
+                      Text(l10n.mapLoadError, textAlign: TextAlign.center),
                       const SizedBox(height: 12),
                       ElevatedButton(
                         onPressed: () => ref.invalidate(mapLocationsProvider),
@@ -83,6 +80,7 @@ class _LocationsMapState extends State<_LocationsMap> {
   final Map<int, Symbol> _symbolsByLocationId = {};
 
   ProjectLocationEntity? _selectedLocation;
+  int _selectionRequestId = 0;
 
   static const String _mapStyle = 'assets/map/hihfad_map_style.json';
   static const double _defaultPinSize = 0.85;
@@ -287,20 +285,26 @@ class _LocationsMapState extends State<_LocationsMap> {
 
   void _onSymbolTapped(Symbol symbol) {
     final locationId = symbol.data?['locationId'] as int?;
-
     if (locationId == null) return;
 
     for (final location in widget.locations) {
       if (location.id == locationId) {
-        _selectLocation(location);
-        _panToLocation(location);
+        _handleLocationTap(location);
         return;
       }
     }
   }
 
+  Future<void> _handleLocationTap(ProjectLocationEntity location) async {
+    final requestId = ++_selectionRequestId;
+    await _selectLocation(location);
+    if (!mounted || requestId != _selectionRequestId) return;
+    await _panToLocation(location);
+  }
+
   void _clearSelection() {
     if (_selectedLocation != null) {
+      _selectionRequestId++;
       _selectLocation(null);
     }
   }
@@ -345,14 +349,31 @@ class _LocationsMapState extends State<_LocationsMap> {
             bottom: 16,
             child: SafeArea(
               top: false,
-              child: MapLocationSheet(
-                locationName: selected.name ?? l10n.locationNotSelected,
-                projectName: selected.project.title ?? l10n.projectWithoutName,
-                projectId: selected.project.id,
-                onViewProject: (projectId) =>
-                    context.push('/projects/details/$projectId'),
-                onZoomToLocation: () => _zoomToLocation(selected),
-                onClose: _clearSelection,
+              child: AnimatedSwitcher(
+                duration: const Duration(milliseconds: 240),
+                switchInCurve: Curves.easeOutCubic,
+                switchOutCurve: Curves.easeInCubic,
+                transitionBuilder: (child, animation) {
+                  final slide = Tween<Offset>(
+                    begin: const Offset(0, 0.25),
+                    end: Offset.zero,
+                  ).animate(animation);
+                  return FadeTransition(
+                    opacity: animation,
+                    child: SlideTransition(position: slide, child: child),
+                  );
+                },
+                child: MapLocationSheet(
+                        key: ValueKey(selected.id),
+                        locationName: selected.name ?? l10n.locationNotSelected,
+                        projectName:
+                            selected.project.title ?? l10n.projectWithoutName,
+                        projectId: selected.project.id,
+                        onViewProject: (projectId) =>
+                            context.push('/projects/details/$projectId'),
+                        onZoomToLocation: () => _zoomToLocation(selected),
+                        onClose: _clearSelection,
+                      ),
               ),
             ),
           ),
@@ -365,10 +386,7 @@ class _ResetZoomButton extends StatelessWidget {
   final VoidCallback onTap;
   final String tooltip;
 
-  const _ResetZoomButton({
-    required this.onTap,
-    required this.tooltip,
-  });
+  const _ResetZoomButton({required this.onTap, required this.tooltip});
 
   static const Color _darkTeal = Color(0xFF167279);
 

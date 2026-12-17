@@ -34,10 +34,7 @@ class MapLocationSheet extends StatelessWidget {
       decoration: BoxDecoration(
         color: colors.surface,
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(
-          color: _darkTeal.withValues(alpha: 0.12),
-          width: 1,
-        ),
+        border: Border.all(color: _darkTeal.withValues(alpha: 0.12), width: 1),
         boxShadow: [
           BoxShadow(
             color: _darkTeal.withValues(alpha: 0.14),
@@ -97,16 +94,20 @@ class MapLocationSheet extends StatelessWidget {
                 ),
               ),
               if (onClose != null) ...[
-                const SizedBox(width: 8),
-                InkWell(
-                  onTap: onClose,
-                  borderRadius: BorderRadius.circular(20),
-                  child: Padding(
-                    padding: const EdgeInsets.all(4),
-                    child: Icon(
-                      Icons.close_rounded,
-                      size: 20,
-                      color: colors.onSurfaceVariant,
+                const SizedBox(width: 4),
+                Material(
+                  color: Colors.transparent,
+                  child: InkWell(
+                    onTap: onClose,
+                    customBorder: const CircleBorder(),
+                    child: SizedBox(
+                      width: 40,
+                      height: 40,
+                      child: Icon(
+                        Icons.close_rounded,
+                        size: 20,
+                        color: colors.onSurfaceVariant,
+                      ),
                     ),
                   ),
                 ),
@@ -161,10 +162,7 @@ class MapLocationSheet extends StatelessWidget {
                           borderRadius: BorderRadius.circular(12),
                         ),
                       ),
-                      child: const Icon(
-                        Icons.zoom_in_rounded,
-                        size: 22,
-                      ),
+                      child: const Icon(Icons.zoom_in_rounded, size: 22),
                     ),
                   ),
                 ),
