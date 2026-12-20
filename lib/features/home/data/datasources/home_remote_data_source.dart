@@ -19,7 +19,15 @@ class HomeRemoteDataSource {
 
       final data = response.data?['data'] as Map<String, dynamic>;
       print('[HOME DEBUG] indicators: ${data['indicators']}');
-      return HomeModel.fromJson(data);
+      // return HomeModel.fromJson(data);
+
+      try {
+  return HomeModel.fromJson(data);
+} catch (e, stackTrace) {
+  print('[HOME PARSING ERROR] $e');
+  print(stackTrace);
+  rethrow;
+}
     } on DioException catch (e) {
       throw ApiException.fromDioException(e);
     }

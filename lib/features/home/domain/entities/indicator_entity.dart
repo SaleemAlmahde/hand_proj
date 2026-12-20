@@ -1,7 +1,11 @@
 class IndicatorEntity {
   final int id;
   final String? label;
-  final int value;
+  final String? value;
 
-  const IndicatorEntity({required this.id, this.label, required this.value});
+  const IndicatorEntity({
+    required this.id,
+    this.label,
+    required this.value,
+  });
 }
