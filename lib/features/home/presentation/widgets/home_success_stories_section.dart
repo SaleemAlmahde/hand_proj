@@ -1,69 +1,17 @@
+
 import 'package:go_router/go_router.dart';
+import 'package:hand_proj/features/home/domain/entities/success_story_entity.dart';
 import 'package:hand_proj/l10n/generated/app_localizations.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// TODO: احذف هذا الكلاس عند ربط الـ API واستبدله بـ StoryEntity الحقيقي.
-class MockSuccessStory {
-  final int id;
-  final String titleAr;
-  final String titleEn;
-  final String imageUrl;
-
-  const MockSuccessStory({
-    required this.id,
-    required this.titleAr,
-    required this.titleEn,
-    required this.imageUrl,
-  });
-}
-
-/// TODO: احذف هذه القائمة المؤقتة عند وصول البيانات من الـ API.
-const List<MockSuccessStory> _mockSuccessStories = [
-  MockSuccessStory(
-    id: 1,
-    titleAr: 'رعاية تعيد الأمل',
-    titleEn: 'Care That Restores Hope',
-    imageUrl:
-        'https://images.unsplash.com/photo-1584515933487-779824d29309?w=600',
-  ),
-  MockSuccessStory(
-    id: 2,
-    titleAr: 'عودة لمقاعد الدراسة',
-    titleEn: 'Back to the Classroom',
-    imageUrl:
-        'https://images.unsplash.com/photo-1509062522246-3755977927d7?w=600',
-  ),
-  MockSuccessStory(
-    id: 3,
-    titleAr: 'مياه نظيفة لكل منزل',
-    titleEn: 'Clean Water for Every Home',
-    imageUrl:
-        'https://images.unsplash.com/photo-1541544537156-7627a7a4aa1c?w=600',
-  ),
-  MockSuccessStory(
-    id: 4,
-    titleAr: 'دفء الشتاء للأسر النازحة',
-    titleEn: 'Winter Warmth for Families',
-    imageUrl:
-        'https://images.unsplash.com/photo-1488521787991-ed7bbaae773c?w=600',
-  ),
-  MockSuccessStory(
-    id: 5,
-    titleAr: 'بداية جديدة بعد التعافي',
-    titleEn: 'A Fresh Start After Recovery',
-    imageUrl:
-        'https://images.unsplash.com/photo-1593113598332-cd288d649433?w=600',
-  ),
-];
-
 class HomeSuccessStoriesSection extends StatelessWidget {
-  final List<MockSuccessStory> stories;
+  final List<SuccessStoryEntity> stories;
   final VoidCallback? onViewAll;
-  final ValueChanged<MockSuccessStory>? onStoryTap;
+  final ValueChanged<SuccessStoryEntity>? onStoryTap;
 
   const HomeSuccessStoriesSection({
     super.key,
-    this.stories = _mockSuccessStories,
+    this.stories = const [],
     this.onViewAll,
     this.onStoryTap,
   });
@@ -79,7 +27,6 @@ class HomeSuccessStoriesSection extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     final isRtl = Directionality.of(context) == TextDirection.rtl;
 
-    // عرض متجاوب يُظهر بطاقتين + طرف البطاقة الثالثة كما في التصميم
     final cardWidth = (MediaQuery.sizeOf(context).width * 0.43).clamp(
       155.0,
       185.0,
@@ -115,7 +62,6 @@ class HomeSuccessStoriesSection extends StatelessWidget {
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       Text(
-                        // استبدلها بـ l10n.viewAll بعد إضافتها لملفات الترجمة
                         isRtl ? 'عرض الكل' : 'View all',
                         style: theme.textTheme.labelMedium?.copyWith(
                           color: colors.onSurfaceVariant,
@@ -149,14 +95,12 @@ class HomeSuccessStoriesSection extends StatelessWidget {
               return SizedBox(
                 width: cardWidth,
                 child: _SuccessStoryCard(
-                  title: isRtl ? story.titleAr : story.titleEn,
+                  title: story.title,
                   imageUrl: story.imageUrl,
                   onTap: () {
                     if (onStoryTap != null) {
                       onStoryTap!(story);
                     } else {
-                      // TODO: عدّل المسار لصفحة تفاصيل القصة عند ربط الـ API
-                      // مثلاً: context.push('/home/stories/${story.id}');
                       context.push('/home/stories');
                     }
                   },
@@ -172,7 +116,7 @@ class HomeSuccessStoriesSection extends StatelessWidget {
 
 class _SuccessStoryCard extends StatelessWidget {
   final String title;
-  final String imageUrl;
+  final String? imageUrl;
   final VoidCallback onTap;
 
   const _SuccessStoryCard({
@@ -218,7 +162,9 @@ class _SuccessStoryCard extends StatelessWidget {
               ),
               Expanded(
                 child: Padding(
-                  padding: const EdgeInsetsDirectional.fromSTEB(12, 8, 12, 10),
+                  padding: const EdgeInsetsDirectional.fromSTEB(
+                    12, 8, 12, 10,
+                  ),
                   child: Align(
                     alignment: AlignmentDirectional.centerStart,
                     child: Text(
@@ -243,7 +189,7 @@ class _SuccessStoryCard extends StatelessWidget {
 }
 
 class _StoryImage extends StatelessWidget {
-  final String imageUrl;
+  final String? imageUrl;
 
   const _StoryImage({required this.imageUrl});
 
@@ -251,11 +197,16 @@ class _StoryImage extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
 
+    if (imageUrl == null || imageUrl!.isEmpty) {
+      return _buildPlaceholder(colors);
+    }
+
     return Image.network(
-      imageUrl,
+      imageUrl!,
       fit: BoxFit.cover,
       loadingBuilder: (context, child, progress) {
         if (progress == null) return child;
+
         return ColoredBox(
           color: colors.surfaceContainerLow,
           child: const Center(
@@ -267,23 +218,27 @@ class _StoryImage extends StatelessWidget {
           ),
         );
       },
-      errorBuilder: (_, _, _) => DecoratedBox(
-        decoration: BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-            colors: [
-              colors.secondaryContainer,
-              colors.surfaceContainerLow,
-            ],
-          ),
+      errorBuilder: (_, _, _) => _buildPlaceholder(colors),
+    );
+  }
+
+  Widget _buildPlaceholder(ColorScheme colors) {
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [
+            colors.secondaryContainer,
+            colors.surfaceContainerLow,
+          ],
         ),
-        child: Center(
-          child: Icon(
-            Icons.photo_outlined,
-            size: 28,
-            color: colors.primary.withValues(alpha: 0.45),
-          ),
+      ),
+      child: Center(
+        child: Icon(
+          Icons.photo_outlined,
+          size: 28,
+          color: colors.primary.withValues(alpha: 0.45),
         ),
       ),
     );
