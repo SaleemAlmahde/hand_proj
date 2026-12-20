@@ -248,7 +248,7 @@ class OverlayAppBar extends StatelessWidget {
                 tooltip: l10n.back,
                 onPressed: onBack ?? () => defaultHeaderBack(context),
               ),
-              if (trailing != null) trailing!,
+              ?trailing,
             ],
           ),
         ),

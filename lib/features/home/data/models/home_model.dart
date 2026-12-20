@@ -1,3 +1,4 @@
+import 'package:hand_proj/features/home/data/models/success_story_model.dart';
 import 'package:hand_proj/features/home/domain/entities/home_entity.dart';
 
 import 'indicator_model.dart';
@@ -12,6 +13,7 @@ class HomeModel {
   final List<IndicatorModel> indicators;
   final List<ProjectCardModel> latestProjects;
   final List<SocialPostModel> socialPosts;
+  final List<SuccessStoryModel> successStories;
 
   const HomeModel({
     this.organization,
@@ -19,6 +21,7 @@ class HomeModel {
     required this.indicators,
     required this.latestProjects,
     required this.socialPosts,
+    required this.successStories,
   });
 
   factory HomeModel.fromJson(Map<String, dynamic> json) {
@@ -46,6 +49,10 @@ class HomeModel {
       socialPosts: (json['social_posts'] as List? ?? [])
           .map((item) => SocialPostModel.fromJson(item as Map<String, dynamic>))
           .toList(),
+
+      successStories: (json['success_stories'] as List? ?? [])
+          .map((item) => SuccessStoryModel.fromJson(item as Map<String, dynamic>))
+          .toList(),
     );
   }
 
@@ -58,6 +65,7 @@ class HomeModel {
       indicators: indicators.map((e) => e.toEntity()).toList(),
       latestProjects: latestProjects.map((e) => e.toEntity()).toList(),
       socialPosts: socialPosts.map((e) => e.toEntity()).toList(),
+      successStories: successStories.map((e) => e.toEntity()).toList()
     );
   }
 }

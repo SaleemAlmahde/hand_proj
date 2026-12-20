@@ -25,7 +25,7 @@ class HomeStatisticsCard extends StatelessWidget {
               if (i > 0) SizedBox(width: gap),
               Expanded(
                 child: _StatCard(
-                  value: items[i].value.toString(),
+                  value: items[i].value ?? '',
                   label: items[i].label ?? '',
                   compact: isCompact,
                 ),
