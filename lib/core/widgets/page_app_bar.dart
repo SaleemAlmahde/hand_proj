@@ -1,3 +1,6 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:hand_proj/features/auth/presentation/providers/auth_provider.dart';
 import 'package:hand_proj/l10n/generated/app_localizations.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -7,7 +10,7 @@ import 'header_parts.dart';
 // 1) الشاشات الجذرية: الرئيسية، المشاريع، تبرع، قناتي
 // ═══════════════════════════════════════════════
 
-class PageAppBar extends StatelessWidget implements PreferredSizeWidget {
+class PageAppBar extends ConsumerWidget implements PreferredSizeWidget {
   const PageAppBar({
     super.key,
     this.brandName,
@@ -27,11 +30,12 @@ class PageAppBar extends StatelessWidget implements PreferredSizeWidget {
   Size get preferredSize => const Size.fromHeight(_barHeight);
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
     final text = theme.textTheme;
     final l10n = AppLocalizations.of(context);
+    final authState = ref.watch(authProvider);
 
     return Material(
       type: MaterialType.transparency,
@@ -98,7 +102,14 @@ class PageAppBar extends StatelessWidget implements PreferredSizeWidget {
                   HeaderCircleButton(
                     icon: Icons.person_outline,
                     tooltip: l10n.myAccount,
-                    onPressed: onAccountPressed,
+                    onPressed: onAccountPressed ??
+                        () {
+                          if (authState.isAuthenticated) {
+                            context.push('/auth/account');
+                          } else {
+                            context.push('/auth/login');
+                          }
+                        },
                   ),
                 ],
               ),
@@ -106,6 +117,86 @@ class PageAppBar extends StatelessWidget implements PreferredSizeWidget {
           ),
         ),
       ),
+    );
+  }
+
+  void _showAccountSheet(
+    BuildContext context,
+    WidgetRef ref,
+    AuthState authState,
+  ) {
+    final isAr = Localizations.localeOf(context).languageCode == 'ar';
+    final user = authState.user;
+
+    showModalBottomSheet<void>(
+      context: context,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      ),
+      builder: (sheetCtx) {
+        return SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(20, 20, 20, 24),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Row(
+                  children: [
+                    const CircleAvatar(
+                      radius: 24,
+                      backgroundColor: Color(0xFFE0F7F6),
+                      child: Icon(
+                        Icons.person,
+                        color: Color(0xFF167279),
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            user?.name ?? '',
+                            style: const TextStyle(
+                              fontSize: 17,
+                              fontWeight: FontWeight.w700,
+                              color: Color(0xFF167279),
+                            ),
+                          ),
+                          if ((user?.email ?? user?.phone) != null)
+                            Text(
+                              user?.email ?? user?.phone ?? '',
+                              style: const TextStyle(
+                                fontSize: 13,
+                                color: Color(0xFF59797B),
+                              ),
+                            ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 20),
+                OutlinedButton.icon(
+                  onPressed: () async {
+                    Navigator.of(sheetCtx).pop();
+                    await ref.read(authProvider.notifier).logout();
+                  },
+                  icon: const Icon(Icons.logout_rounded),
+                  label: Text(isAr ? 'تسجيل الخروج' : 'Sign Out'),
+                  style: OutlinedButton.styleFrom(
+                    foregroundColor: const Color(0xFFBA1A1A),
+                    side: const BorderSide(color: Color(0xFFBA1A1A)),
+                    padding: const EdgeInsets.symmetric(vertical: 12),
+                    shape: const StadiumBorder(),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        );
+      },
     );
   }
 }
@@ -212,6 +303,86 @@ class SubPageAppBar extends StatelessWidget implements PreferredSizeWidget {
       ),
     );
   }
+
+  void _showAccountSheet(
+    BuildContext context,
+    WidgetRef ref,
+    AuthState authState,
+  ) {
+    final isAr = Localizations.localeOf(context).languageCode == 'ar';
+    final user = authState.user;
+
+    showModalBottomSheet<void>(
+      context: context,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      ),
+      builder: (sheetCtx) {
+        return SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(20, 20, 20, 24),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Row(
+                  children: [
+                    const CircleAvatar(
+                      radius: 24,
+                      backgroundColor: Color(0xFFE0F7F6),
+                      child: Icon(
+                        Icons.person,
+                        color: Color(0xFF167279),
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            user?.name ?? '',
+                            style: const TextStyle(
+                              fontSize: 17,
+                              fontWeight: FontWeight.w700,
+                              color: Color(0xFF167279),
+                            ),
+                          ),
+                          if ((user?.email ?? user?.phone) != null)
+                            Text(
+                              user?.email ?? user?.phone ?? '',
+                              style: const TextStyle(
+                                fontSize: 13,
+                                color: Color(0xFF59797B),
+                              ),
+                            ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 20),
+                OutlinedButton.icon(
+                  onPressed: () async {
+                    Navigator.of(sheetCtx).pop();
+                    await ref.read(authProvider.notifier).logout();
+                  },
+                  icon: const Icon(Icons.logout_rounded),
+                  label: Text(isAr ? 'تسجيل الخروج' : 'Sign Out'),
+                  style: OutlinedButton.styleFrom(
+                    foregroundColor: const Color(0xFFBA1A1A),
+                    side: const BorderSide(color: Color(0xFFBA1A1A)),
+                    padding: const EdgeInsets.symmetric(vertical: 12),
+                    shape: const StadiumBorder(),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        );
+      },
+    );
+  }
 }
 
 // ═══════════════════════════════════════════════
@@ -253,6 +424,86 @@ class OverlayAppBar extends StatelessWidget {
           ),
         ),
       ),
+    );
+  }
+
+  void _showAccountSheet(
+    BuildContext context,
+    WidgetRef ref,
+    AuthState authState,
+  ) {
+    final isAr = Localizations.localeOf(context).languageCode == 'ar';
+    final user = authState.user;
+
+    showModalBottomSheet<void>(
+      context: context,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      ),
+      builder: (sheetCtx) {
+        return SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(20, 20, 20, 24),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Row(
+                  children: [
+                    const CircleAvatar(
+                      radius: 24,
+                      backgroundColor: Color(0xFFE0F7F6),
+                      child: Icon(
+                        Icons.person,
+                        color: Color(0xFF167279),
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            user?.name ?? '',
+                            style: const TextStyle(
+                              fontSize: 17,
+                              fontWeight: FontWeight.w700,
+                              color: Color(0xFF167279),
+                            ),
+                          ),
+                          if ((user?.email ?? user?.phone) != null)
+                            Text(
+                              user?.email ?? user?.phone ?? '',
+                              style: const TextStyle(
+                                fontSize: 13,
+                                color: Color(0xFF59797B),
+                              ),
+                            ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 20),
+                OutlinedButton.icon(
+                  onPressed: () async {
+                    Navigator.of(sheetCtx).pop();
+                    await ref.read(authProvider.notifier).logout();
+                  },
+                  icon: const Icon(Icons.logout_rounded),
+                  label: Text(isAr ? 'تسجيل الخروج' : 'Sign Out'),
+                  style: OutlinedButton.styleFrom(
+                    foregroundColor: const Color(0xFFBA1A1A),
+                    side: const BorderSide(color: Color(0xFFBA1A1A)),
+                    padding: const EdgeInsets.symmetric(vertical: 12),
+                    shape: const StadiumBorder(),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        );
+      },
     );
   }
 }

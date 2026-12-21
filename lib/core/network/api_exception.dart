@@ -2,15 +2,21 @@ import 'package:dio/dio.dart';
 
 class ApiException implements Exception {
   final String code;
+  final String? message;
   final String? messageAr;
   final String? messageEn;
   final int? statusCode;
+  final int? retryAfter;
+  final Map<String, List<String>> fieldErrors;
 
   const ApiException({
     required this.code,
+    this.message,
     this.messageAr,
     this.messageEn,
     this.statusCode,
+    this.retryAfter,
+    this.fieldErrors = const {},
   });
 
   factory ApiException.fromDioException(DioException error) {
@@ -18,20 +24,39 @@ class ApiException implements Exception {
     final data = error.response?.data;
 
     if (data is Map<String, dynamic>) {
+      final code = (data['code'] as String?) ?? 'UNKNOWN_ERROR';
+      final rawErrors = data['errors'];
+      final parsedErrors = <String, List<String>>{};
+
+      if (rawErrors is Map) {
+        rawErrors.forEach((key, value) {
+          if (value is List) {
+            parsedErrors[key.toString()] =
+                value.map((e) => e.toString()).toList();
+          } else if (value != null) {
+            parsedErrors[key.toString()] = [value.toString()];
+          }
+        });
+      }
+
       return ApiException(
-        code: (data['code'] as String?) ?? 'UNKNOWN_ERROR',
+        code: code,
+        message: data['message'] as String?,
         messageAr: data['message_ar'] as String?,
         messageEn: data['message_en'] as String?,
         statusCode: statusCode,
+        retryAfter: (data['retry_after'] as num?)?.toInt(),
+        fieldErrors: parsedErrors,
       );
     }
 
     if (error.type == DioExceptionType.connectionTimeout ||
         error.type == DioExceptionType.receiveTimeout ||
+        error.type == DioExceptionType.sendTimeout ||
         error.type == DioExceptionType.connectionError) {
       return ApiException(
         code: 'NETWORK_ERROR',
-        messageAr: 'تعذّر الاتصال بالخادم',
+        messageAr: 'تعذّر الاتصال بالخادم، تحقق من الإنترنت',
         messageEn: 'Could not connect to the server',
         statusCode: statusCode,
       );
@@ -45,11 +70,52 @@ class ApiException implements Exception {
     );
   }
 
-  String messageFor(String languageCode) {
-    if (languageCode == 'ar') {
-      return messageAr ?? messageEn ?? code;
+  String? get firstValidationError {
+    for (final list in fieldErrors.values) {
+      if (list.isNotEmpty) return list.first;
     }
-    return messageEn ?? messageAr ?? code;
+    return null;
+  }
+
+  String messageFor(String languageCode) {
+    final isAr = languageCode == 'ar';
+
+    if (isAr && messageAr != null && messageAr!.isNotEmpty) {
+      return messageAr!;
+    }
+    if (!isAr && messageEn != null && messageEn!.isNotEmpty) {
+      return messageEn!;
+    }
+
+    switch (code) {
+      case 'CREDENTIALS_INVALID':
+        return isAr
+            ? 'بيانات الدخول غير صحيحة'
+            : 'The provided credentials are incorrect.';
+      case 'VALIDATION_FAILED':
+        return firstValidationError ??
+            (isAr
+                ? 'يرجى التحقق من البيانات المدخلة'
+                : 'The given data was invalid.');
+      case 'TOO_MANY_ATTEMPTS':
+        final secs = retryAfter ?? 60;
+        return isAr
+            ? 'محاولات كثيرة جداً، حاول بعد $secs ثانية'
+            : 'Too many attempts. Try again in $secs seconds.';
+      case 'UNAUTHENTICATED':
+        return isAr
+            ? 'يرجى تسجيل الدخول للمتابعة'
+            : 'Please sign in to continue.';
+      case 'NOT_FOUND':
+        return isAr ? 'العنصر المطلوب غير موجود' : 'Resource not found.';
+      case 'NETWORK_ERROR':
+        return isAr
+            ? 'تعذّر الاتصال بالخادم، تحقق من الإنترنت'
+            : 'Could not connect to the server.';
+      default:
+        return message ??
+            (isAr ? 'حدث خطأ غير متوقع' : 'An unexpected error occurred.');
+    }
   }
 
   @override
