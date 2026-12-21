@@ -31,4 +31,8 @@ class ApiEndpoints {
   static const String successStories = '/success-stories';
   static String successStoryDetails(int id) => '/success-stories/$id';
   static const String annualReports = '/annual-reports';
+  static const String authLogin = '/auth/login';
+  static const String authRegister = '/auth/register';
+  static const String authLogout = '/auth/logout';
+  static const String meOverview = '/me/overview';
 }

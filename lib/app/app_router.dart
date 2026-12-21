@@ -5,10 +5,17 @@ import 'package:hand_proj/features/reports/presentation/pages/reports_page.dart'
 import 'package:hand_proj/features/stories/presentation/pages/stories_page.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../features/auth/presentation/pages/forgot_password_page.dart';
+import '../features/auth/presentation/pages/login_page.dart';
+import '../features/auth/presentation/pages/my_account_page.dart';
+import '../features/auth/presentation/pages/new_password_page.dart';
+import '../features/auth/presentation/pages/otp_verification_page.dart';
+import '../features/auth/presentation/pages/register_page.dart';
 import '../features/donations/presentation/pages/donations_page.dart';
 import '../features/home/presentation/pages/home_page.dart';
 import '../features/my_channel/presentation/pages/my_channel_page.dart';
 import '../features/projects/presentation/pages/projects_page.dart';
+import '../features/splash/presentation/pages/splash_screen.dart';
 import '../features/stories/presentation/pages/story_details_page.dart';
 import 'main_shell.dart';
 
@@ -19,9 +26,15 @@ final _donationsNavigatorKey = GlobalKey<NavigatorState>();
 final _channelNavigatorKey = GlobalKey<NavigatorState>();
 
 final GoRouter appRouter = GoRouter(
-  initialLocation: '/home',
+  initialLocation: '/splash',
 
   routes: [
+    GoRoute(
+      path: '/splash',
+      builder: (context, state) => SplashScreen(
+        onFinished: () => context.go('/home'),
+      ),
+    ),
     StatefulShellRoute.indexedStack(
       builder: (context, state, navigationShell) {
         return MainShell(navigationShell: navigationShell);
@@ -120,6 +133,30 @@ final GoRouter appRouter = GoRouter(
           ],
         ),
       ],
+    ),
+    GoRoute(
+      path: '/auth/login',
+      builder: (context, state) => const LoginPage(),
+    ),
+    GoRoute(
+      path: '/auth/register',
+      builder: (context, state) => const RegisterPage(),
+    ),
+    GoRoute(
+      path: '/auth/forgot-password',
+      builder: (context, state) => const ForgotPasswordPage(),
+    ),
+    GoRoute(
+      path: '/auth/verify-otp',
+      builder: (context, state) => const OtpVerificationPage(),
+    ),
+    GoRoute(
+      path: '/auth/new-password',
+      builder: (context, state) => const NewPasswordPage(),
+    ),
+    GoRoute(
+      path: '/auth/account',
+      builder: (context, state) => const MyAccountPage(),
     ),
   ],
 );

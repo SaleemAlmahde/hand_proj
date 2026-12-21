@@ -51,10 +51,26 @@ abstract final class AppTheme {
           side: const BorderSide(color: AppColors.border, width: 1),
         ),
       ),
+      splashColor: AppColors.turquoise.withValues(alpha: 0.18),
+      highlightColor: AppColors.turquoise.withValues(alpha: 0.10),
+      elevatedButtonTheme: ElevatedButtonThemeData(
+        style: ElevatedButton.styleFrom(
+          overlayColor: AppColors.turquoise.withValues(alpha: 0.22),
+          animationDuration: const Duration(milliseconds: 180),
+        ),
+      ),
+      textButtonTheme: TextButtonThemeData(
+        style: TextButton.styleFrom(
+          overlayColor: AppColors.turquoise.withValues(alpha: 0.16),
+          animationDuration: const Duration(milliseconds: 180),
+        ),
+      ),
       filledButtonTheme: FilledButtonThemeData(
         style: FilledButton.styleFrom(
           backgroundColor: AppColors.darkTeal,
           foregroundColor: AppColors.surface,
+          overlayColor: AppColors.turquoise.withValues(alpha: 0.22),
+          animationDuration: const Duration(milliseconds: 180),
           minimumSize: const Size.fromHeight(48),
           shape: const StadiumBorder(),
           textStyle: AppTextStyles.labelLarge,
