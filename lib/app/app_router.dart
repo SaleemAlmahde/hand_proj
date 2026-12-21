@@ -15,6 +15,7 @@ import '../features/donations/presentation/pages/donations_page.dart';
 import '../features/home/presentation/pages/home_page.dart';
 import '../features/my_channel/presentation/pages/my_channel_page.dart';
 import '../features/projects/presentation/pages/projects_page.dart';
+import '../features/splash/presentation/pages/splash_screen.dart';
 import '../features/stories/presentation/pages/story_details_page.dart';
 import 'main_shell.dart';
 
@@ -25,9 +26,15 @@ final _donationsNavigatorKey = GlobalKey<NavigatorState>();
 final _channelNavigatorKey = GlobalKey<NavigatorState>();
 
 final GoRouter appRouter = GoRouter(
-  initialLocation: '/home',
+  initialLocation: '/splash',
 
   routes: [
+    GoRoute(
+      path: '/splash',
+      builder: (context, state) => SplashScreen(
+        onFinished: () => context.go('/home'),
+      ),
+    ),
     StatefulShellRoute.indexedStack(
       builder: (context, state, navigationShell) {
         return MainShell(navigationShell: navigationShell);
