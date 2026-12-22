@@ -31,8 +31,17 @@ class ApiException implements Exception {
       if (rawErrors is Map) {
         rawErrors.forEach((key, value) {
           if (value is List) {
-            parsedErrors[key.toString()] =
-                value.map((e) => e.toString()).toList();
+            parsedErrors[key.toString()] = value.map((e) {
+              if (e is Map) {
+                return (e['message'] ?? e['code'] ?? '').toString();
+              }
+              return e.toString();
+            }).where((s) => s.isNotEmpty).toList();
+          } else if (value is Map) {
+            final msg = (value['message'] ?? value['code'] ?? '').toString();
+            if (msg.isNotEmpty) {
+              parsedErrors[key.toString()] = [msg];
+            }
           } else if (value != null) {
             parsedErrors[key.toString()] = [value.toString()];
           }
@@ -58,6 +67,33 @@ class ApiException implements Exception {
         code: 'NETWORK_ERROR',
         messageAr: 'تعذّر الاتصال بالخادم، تحقق من الإنترنت',
         messageEn: 'Could not connect to the server',
+        statusCode: statusCode,
+      );
+    }
+
+    if (error.type == DioExceptionType.cancel) {
+      return ApiException(
+        code: 'REQUEST_CANCELLED',
+        messageAr: 'تم إلغاء الطلب',
+        messageEn: 'Request was cancelled',
+        statusCode: statusCode,
+      );
+    }
+
+    if (error.type == DioExceptionType.badCertificate) {
+      return ApiException(
+        code: 'SSL_ERROR',
+        messageAr: 'تعذّر التحقق من أمان الاتصال بالخادم',
+        messageEn: 'Could not verify server security certificate',
+        statusCode: statusCode,
+      );
+    }
+
+    if (statusCode != null && statusCode >= 500) {
+      return ApiException(
+        code: 'SERVER_ERROR',
+        messageAr: 'حدث خطأ في الخادم، حاول لاحقاً',
+        messageEn: 'Server error, please try again later',
         statusCode: statusCode,
       );
     }
@@ -93,10 +129,27 @@ class ApiException implements Exception {
             ? 'بيانات الدخول غير صحيحة'
             : 'The provided credentials are incorrect.';
       case 'VALIDATION_FAILED':
-        return firstValidationError ??
-            (isAr
-                ? 'يرجى التحقق من البيانات المدخلة'
-                : 'The given data was invalid.');
+        final raw = firstValidationError;
+        if (raw == null || raw.isEmpty) {
+          return isAr
+              ? 'يرجى التحقق من البيانات المدخلة'
+              : 'The given data was invalid.';
+        }
+        return _localizeValidationMessage(raw, isAr);
+      case 'FORBIDDEN':
+        return isAr
+            ? 'ليس لديك صلاحية تنفيذ هذا الإجراء'
+            : 'You do not have permission to perform this action.';
+      case 'SERVER_ERROR':
+        return isAr
+            ? 'حدث خطأ في الخادم، حاول لاحقاً'
+            : 'Server error, please try again later.';
+      case 'REQUEST_CANCELLED':
+        return isAr ? 'تم إلغاء الطلب' : 'Request was cancelled.';
+      case 'SSL_ERROR':
+        return isAr
+            ? 'تعذّر التحقق من أمان الاتصال بالخادم'
+            : 'Could not verify server security certificate.';
       case 'TOO_MANY_ATTEMPTS':
         final secs = retryAfter ?? 60;
         return isAr
@@ -116,6 +169,31 @@ class ApiException implements Exception {
         return message ??
             (isAr ? 'حدث خطأ غير متوقع' : 'An unexpected error occurred.');
     }
+  }
+
+  String _localizeValidationMessage(String raw, bool isAr) {
+    if (!isAr) return raw;
+    final lower = raw.toLowerCase();
+    if (lower.contains('email') && lower.contains('valid')) {
+      return 'البريد الإلكتروني غير صالح';
+    }
+    if (lower.contains('phone') &&
+        (lower.contains('format') || lower.contains('regex') || lower.contains('valid'))) {
+      return 'أدخل بريد إلكتروني صحيح أو رقم هاتف دولي (مثال: +963...)';
+    }
+    if (lower.contains('already been taken') || lower.contains('unique')) {
+      return 'هذا الحساب مسجّل مسبقاً';
+    }
+    if (lower.contains('at least 8')) {
+      return 'كلمة المرور يجب أن تكون 8 أحرف على الأقل';
+    }
+    if (lower.contains('confirmation')) {
+      return 'كلمتا المرور غير متطابقتين';
+    }
+    if (lower.contains('required')) {
+      return 'يرجى تعبئة جميع الحقول المطلوبة';
+    }
+    return raw;
   }
 
   @override

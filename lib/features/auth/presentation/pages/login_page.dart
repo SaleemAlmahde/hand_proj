@@ -157,10 +157,24 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                                   icon: Icons.mail_outline_rounded,
                                   keyboardType: TextInputType.emailAddress,
                                   validator: (v) {
-                                    if (v == null || v.trim().isEmpty) {
+                                    final val = v?.trim() ?? '';
+                                    if (val.isEmpty) {
                                       return isAr
-                                          ? 'أدخل الهاتف أو البريد'
-                                          : 'Enter phone or email';
+                                          ? 'أدخل البريد الإلكتروني أو رقم الهاتف'
+                                          : 'Enter email or phone number';
+                                    }
+                                    final isEmail = RegExp(
+                                      r'^[^@\s]+@[^@\s]+\.[^@\s]+$',
+                                    ).hasMatch(val);
+                                    final isPhone = RegExp(
+                                      r'^(\+|00)[1-9]\d{6,14}$',
+                                    ).hasMatch(
+                                      val.replaceAll(RegExp(r'[\s\-\(\)]'), ''),
+                                    );
+                                    if (!isEmail && !isPhone) {
+                                      return isAr
+                                          ? 'أدخل بريد إلكتروني صحيح أو رقم هاتف دولي (مثال: +963...)'
+                                          : 'Enter a valid email or international phone (+963...)';
                                     }
                                     return null;
                                   },
