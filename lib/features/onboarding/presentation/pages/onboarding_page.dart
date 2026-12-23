@@ -171,9 +171,7 @@ class _OnboardingPageState extends ConsumerState<OnboardingPage> {
                   const Positioned.fill(
                     child: IgnorePointer(
                       child: CustomPaint(
-                        painter: _WaveAccentPainter(
-                          color: _turquoise,
-                        ),
+                        painter: _WaveAccentPainter(color: _turquoise),
                       ),
                     ),
                   ),
@@ -220,10 +218,7 @@ class _OnboardingPageState extends ConsumerState<OnboardingPage> {
                               gradient: LinearGradient(
                                 begin: Alignment.topCenter,
                                 end: Alignment.bottomCenter,
-                                colors: [
-                                  Colors.transparent,
-                                  Color(0x66167279),
-                                ],
+                                colors: [Colors.transparent, Color(0x66167279)],
                               ),
                             ),
                           ),
@@ -349,7 +344,7 @@ class _OnboardingPageState extends ConsumerState<OnboardingPage> {
               ),
             ),
 
-            // 3. الزر السفلي الثابت مع إطار التقدّم
+            // 3. الزر السفلي الثابت
             SafeArea(
               top: false,
               child: Padding(
@@ -358,7 +353,6 @@ class _OnboardingPageState extends ConsumerState<OnboardingPage> {
                   label: isLastStep
                       ? l10n.onboardingGetStarted
                       : l10n.onboardingNext,
-                  showArrow: !isLastStep,
                   onTap: _handleNext,
                 ),
               ),
@@ -599,14 +593,9 @@ class _SegmentedProgressBar extends StatelessWidget {
 }
 
 class _OnboardingActionButton extends StatelessWidget {
-  const _OnboardingActionButton({
-    required this.label,
-    required this.showArrow,
-    required this.onTap,
-  });
+  const _OnboardingActionButton({required this.label, required this.onTap});
 
   final String label;
-  final bool showArrow;
   final VoidCallback onTap;
 
   @override
@@ -640,7 +629,6 @@ class _OnboardingActionButton extends StatelessWidget {
                     ),
                   ),
                 ),
-                
               ],
             ),
           ),
