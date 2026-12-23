@@ -340,6 +340,60 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Show all locations'**
   String get resetMapZoom;
+
+  /// No description provided for @onboardingSkip.
+  ///
+  /// In en, this message translates to:
+  /// **'Skip'**
+  String get onboardingSkip;
+
+  /// No description provided for @onboardingNext.
+  ///
+  /// In en, this message translates to:
+  /// **'Next'**
+  String get onboardingNext;
+
+  /// No description provided for @onboardingGetStarted.
+  ///
+  /// In en, this message translates to:
+  /// **'Get Started'**
+  String get onboardingGetStarted;
+
+  /// No description provided for @onboardingStep1Title.
+  ///
+  /// In en, this message translates to:
+  /// **'Hand in Hand for Impact'**
+  String get onboardingStep1Title;
+
+  /// No description provided for @onboardingStep1Description.
+  ///
+  /// In en, this message translates to:
+  /// **'Working together to support families and communities in need with care and transparency.'**
+  String get onboardingStep1Description;
+
+  /// No description provided for @onboardingStep2Title.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear Impact & Transparency'**
+  String get onboardingStep2Title;
+
+  /// No description provided for @onboardingStep2Description.
+  ///
+  /// In en, this message translates to:
+  /// **'Explore projects on the map, read annual reports, and donate easily with a verified receipt.'**
+  String get onboardingStep2Description;
+
+  /// No description provided for @onboardingStep3Title.
+  ///
+  /// In en, this message translates to:
+  /// **'Sponsorship & Safe Connection'**
+  String get onboardingStep3Title;
+
+  /// No description provided for @onboardingStep3Description.
+  ///
+  /// In en, this message translates to:
+  /// **'Submit a sponsorship request and connect safely through a supervised channel—no account required.'**
+  String get onboardingStep3Description;
 }
 
 class _AppLocalizationsDelegate

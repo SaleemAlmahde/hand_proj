@@ -1,5 +1,6 @@
 import 'package:go_router/go_router.dart';
 import 'package:hand_proj/features/map/presentation/pages/map_page.dart';
+import 'package:hand_proj/features/onboarding/presentation/pages/onboarding_page.dart';
 import 'package:hand_proj/features/projects/presentation/pages/project_details_page.dart';
 import 'package:hand_proj/features/reports/presentation/pages/reports_page.dart';
 import 'package:hand_proj/features/stories/presentation/pages/stories_page.dart';
@@ -31,8 +32,18 @@ final GoRouter appRouter = GoRouter(
   routes: [
     GoRoute(
       path: '/splash',
-      builder: (context, state) => SplashScreen(
-        onFinished: () => context.go('/home'),
+      builder: (context, state) =>
+          SplashScreen(onFinished: () => context.go('/onboarding')),
+    ),
+    GoRoute(
+      path: '/onboarding',
+      pageBuilder: (context, state) => CustomTransitionPage(
+        key: state.pageKey,
+        transitionDuration: const Duration(milliseconds: 350),
+        child: const OnboardingPage(),
+        transitionsBuilder: (context, animation, secondaryAnimation, child) {
+          return FadeTransition(opacity: animation, child: child);
+        },
       ),
     ),
     StatefulShellRoute.indexedStack(

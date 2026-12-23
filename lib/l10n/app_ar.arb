@@ -38,5 +38,14 @@
   "projectWithoutName": "مشروع بدون اسم",
   "mapLoadError": "حدث خطأ أثناء تحميل الخريطة",
   "zoomToLocation": "تقريب على الموقع",
-  "resetMapZoom": "عرض جميع المواقع"
+  "resetMapZoom": "عرض جميع المواقع",
+  "onboardingSkip": "تخطي",
+  "onboardingNext": "التالي",
+  "onboardingGetStarted": "ابدأ الآن",
+  "onboardingStep1Title": "يداً بيد نصنع الأثر",
+  "onboardingStep1Description": "نعمل معاً لمساندة الأسر والمجتمعات الأكثر احتياجاً بإنسانية وشفافية.",
+  "onboardingStep2Title": "أثرٌ واضح ومتابعة مستمرة",
+  "onboardingStep2Description": "تصفّح المشاريع على الخريطة والتقارير السنوية، وتبرّع بسهولة مع إيصال موثّق.",
+  "onboardingStep3Title": "كفالة وتواصل آمن",
+  "onboardingStep3Description": "قدّم طلب كفالة وتواصل عبر قناة مباشرة بإشراف المنظمة، ومن دون الحاجة لحساب."
 }

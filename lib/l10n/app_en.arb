@@ -41,5 +41,14 @@
   "projectWithoutName": "Project is without a name",
   "mapLoadError": "An error occurred while loading the map",
   "zoomToLocation": "Zoom to location",
-  "resetMapZoom": "Show all locations"
+  "resetMapZoom": "Show all locations",
+  "onboardingSkip": "Skip",
+  "onboardingNext": "Next",
+  "onboardingGetStarted": "Get Started",
+  "onboardingStep1Title": "Hand in Hand for Impact",
+  "onboardingStep1Description": "Working together to support families and communities in need with care and transparency.",
+  "onboardingStep2Title": "Clear Impact & Transparency",
+  "onboardingStep2Description": "Explore projects on the map, read annual reports, and donate easily with a verified receipt.",
+  "onboardingStep3Title": "Sponsorship & Safe Connection",
+  "onboardingStep3Description": "Submit a sponsorship request and connect safely through a supervised channel—no account required."
 }

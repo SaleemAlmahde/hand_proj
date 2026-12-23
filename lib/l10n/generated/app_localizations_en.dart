@@ -133,4 +133,34 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get resetMapZoom => 'Show all locations';
+
+  @override
+  String get onboardingSkip => 'Skip';
+
+  @override
+  String get onboardingNext => 'Next';
+
+  @override
+  String get onboardingGetStarted => 'Get Started';
+
+  @override
+  String get onboardingStep1Title => 'Hand in Hand for Impact';
+
+  @override
+  String get onboardingStep1Description =>
+      'Working together to support families and communities in need with care and transparency.';
+
+  @override
+  String get onboardingStep2Title => 'Clear Impact & Transparency';
+
+  @override
+  String get onboardingStep2Description =>
+      'Explore projects on the map, read annual reports, and donate easily with a verified receipt.';
+
+  @override
+  String get onboardingStep3Title => 'Sponsorship & Safe Connection';
+
+  @override
+  String get onboardingStep3Description =>
+      'Submit a sponsorship request and connect safely through a supervised channel—no account required.';
 }

@@ -131,4 +131,34 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get resetMapZoom => 'عرض جميع المواقع';
+
+  @override
+  String get onboardingSkip => 'تخطي';
+
+  @override
+  String get onboardingNext => 'التالي';
+
+  @override
+  String get onboardingGetStarted => 'ابدأ الآن';
+
+  @override
+  String get onboardingStep1Title => 'يداً بيد نصنع الأثر';
+
+  @override
+  String get onboardingStep1Description =>
+      'نعمل معاً لمساندة الأسر والمجتمعات الأكثر احتياجاً بإنسانية وشفافية.';
+
+  @override
+  String get onboardingStep2Title => 'أثرٌ واضح ومتابعة مستمرة';
+
+  @override
+  String get onboardingStep2Description =>
+      'تصفّح المشاريع على الخريطة والتقارير السنوية، وتبرّع بسهولة مع إيصال موثّق.';
+
+  @override
+  String get onboardingStep3Title => 'كفالة وتواصل آمن';
+
+  @override
+  String get onboardingStep3Description =>
+      'قدّم طلب كفالة وتواصل عبر قناة مباشرة بإشراف المنظمة، ومن دون الحاجة لحساب.';
 }
