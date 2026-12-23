@@ -32,8 +32,12 @@ final GoRouter appRouter = GoRouter(
   routes: [
     GoRoute(
       path: '/splash',
-      builder: (context, state) =>
-          SplashScreen(onFinished: () => context.go('/onboarding')),
+      builder: (context, state) => SplashScreen(
+        // onFinished: (hasSeenOnboarding) {
+        //   context.go(hasSeenOnboarding ? '/home' : '/onboarding');
+        // },
+        onFinished: (_) => context.go('/onboarding'),
+      ),
     ),
     GoRoute(
       path: '/onboarding',
@@ -47,8 +51,34 @@ final GoRouter appRouter = GoRouter(
       ),
     ),
     StatefulShellRoute.indexedStack(
-      builder: (context, state, navigationShell) {
-        return MainShell(navigationShell: navigationShell);
+      pageBuilder: (context, state, navigationShell) {
+        return CustomTransitionPage<void>(
+          key: state.pageKey,
+          transitionDuration: const Duration(milliseconds: 380),
+          reverseTransitionDuration: const Duration(milliseconds: 280),
+          child: MainShell(navigationShell: navigationShell),
+          transitionsBuilder: (context, animation, secondaryAnimation, child) {
+            if (MediaQuery.disableAnimationsOf(context)) return child;
+
+            final curved = animation.drive(
+              CurveTween(curve: Curves.easeOutCubic),
+            );
+            final slide = curved.drive(
+              Tween<Offset>(
+                begin: const Offset(0, 0.035),
+                end: Offset.zero,
+              ),
+            );
+
+            return FadeTransition(
+              opacity: curved,
+              child: SlideTransition(
+                position: slide,
+                child: child,
+              ),
+            );
+          },
+        );
       },
 
       branches: [

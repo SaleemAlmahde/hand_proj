@@ -59,7 +59,7 @@ class HeaderCircleButton extends StatelessWidget {
   }
 }
 
-/// كبسولة تبديل اللغة (AR / EN) المربوطة بـ localeProvider.
+/// كبسولة تبديل اللغة (EN / AR) المربوطة بـ localeProvider.
 class HeaderLanguagePill extends ConsumerWidget {
   const HeaderLanguagePill({
     super.key,
@@ -71,7 +71,7 @@ class HeaderLanguagePill extends ConsumerWidget {
   final String arabicLabel;
   final String englishLabel;
 
-  /// true عند استخدامها منفردة فوق الخلفية (مثل قصص النجاح).
+  /// true عند استخدامها منفردة فوق الخلفية (مثل قصص النجاح والأونبوردينج).
   final bool elevated;
 
   static const _pill = StadiumBorder();
@@ -82,49 +82,51 @@ class HeaderLanguagePill extends ConsumerWidget {
     final l10n = AppLocalizations.of(context);
     final isArabicSelected = ref.watch(localeProvider).languageCode == 'ar';
 
-    return Ink(
-      decoration: ShapeDecoration(
-        color: colors.surface.withValues(alpha: elevated ? 0.85 : 0.70),
-        shape: StadiumBorder(side: BorderSide(color: colors.surface)),
-        shadows: elevated
-            ? [
-                BoxShadow(
-                  color: colors.primary.withValues(alpha: 0.12),
-                  offset: const Offset(0, 4),
-                  blurRadius: 14,
-                  spreadRadius: -4,
-                ),
-              ]
-            : null,
-      ),
-      child: Padding(
-        padding: const EdgeInsets.all(4),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            _tab(
-              context,
-              label: arabicLabel,
-              semanticsLabel: l10n.changeLanguageToArabic,
-              selected: isArabicSelected,
-              onTap: () {
-                if (!isArabicSelected) {
-                  ref.read(localeProvider.notifier).toggleLocale();
-                }
-              },
+    return Semantics(
+      button: true,
+      selected: isArabicSelected,
+      label: isArabicSelected
+          ? l10n.changeLanguageToEnglish
+          : l10n.changeLanguageToArabic,
+      child: Directionality(
+        textDirection: TextDirection.ltr,
+        child: Ink(
+          decoration: ShapeDecoration(
+            color: colors.surface.withValues(alpha: elevated ? 0.85 : 0.70),
+            shape: StadiumBorder(side: BorderSide(color: colors.surface)),
+            shadows: elevated
+                ? [
+                    BoxShadow(
+                      color: colors.primary.withValues(alpha: 0.12),
+                      offset: const Offset(0, 4),
+                      blurRadius: 14,
+                      spreadRadius: -4,
+                    ),
+                  ]
+                : null,
+          ),
+          child: InkWell(
+            customBorder: _pill,
+            onTap: () => ref.read(localeProvider.notifier).toggleLocale(),
+            child: Padding(
+              padding: const EdgeInsets.all(4),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  _tab(
+                    context,
+                    label: englishLabel,
+                    selected: !isArabicSelected,
+                  ),
+                  _tab(
+                    context,
+                    label: arabicLabel,
+                    selected: isArabicSelected,
+                  ),
+                ],
+              ),
             ),
-            _tab(
-              context,
-              label: englishLabel,
-              semanticsLabel: l10n.changeLanguageToEnglish,
-              selected: !isArabicSelected,
-              onTap: () {
-                if (isArabicSelected) {
-                  ref.read(localeProvider.notifier).toggleLocale();
-                }
-              },
-            ),
-          ],
+          ),
         ),
       ),
     );
@@ -133,39 +135,29 @@ class HeaderLanguagePill extends ConsumerWidget {
   Widget _tab(
     BuildContext context, {
     required String label,
-    required String semanticsLabel,
     required bool selected,
-    required VoidCallback onTap,
   }) {
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
 
-    return Semantics(
-      button: true,
-      selected: selected,
-      label: semanticsLabel,
-      child: Ink(
+    return ExcludeSemantics(
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 200),
         decoration: ShapeDecoration(
           color: selected ? colors.primary : null,
           shape: _pill,
         ),
-        child: InkWell(
-          customBorder: _pill,
-          onTap: onTap,
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-              child: Center(
-                widthFactor: 1,
-                heightFactor: 1,
-                child: Text(
-                  label,
-                  style: theme.textTheme.labelMedium?.copyWith(
-                    color: selected
-                        ? colors.onPrimary
-                        : colors.onSurfaceVariant,
-                  ),
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+            child: Center(
+              widthFactor: 1,
+              heightFactor: 1,
+              child: Text(
+                label,
+                style: theme.textTheme.labelMedium?.copyWith(
+                  color: selected ? colors.onPrimary : colors.onSurfaceVariant,
                 ),
               ),
             ),

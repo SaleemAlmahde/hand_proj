@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'dart:ui';
 
 import 'package:material_ui/material_ui.dart';
+import 'package:hand_proj/features/onboarding/presentation/pages/onboarding_page.dart';
 
 class _SplashTokens {
   _SplashTokens._();
@@ -28,7 +29,7 @@ class _SplashTokens {
 
 class SplashScreen extends StatefulWidget {
   final Future<void> Function()? initializeApp;
-  final VoidCallback onFinished;
+  final ValueChanged<bool> onFinished;
 
   const SplashScreen({
     super.key,
@@ -122,9 +123,11 @@ class _SplashScreenState extends State<SplashScreen>
     final appInit = widget.initializeApp != null
         ? widget.initializeApp!()
         : Future<void>.value();
+    final seenFuture = OnboardingPage.hasSeen();
 
-    await Future.wait([minDelay, appInit]);
+    final results = await Future.wait<dynamic>([minDelay, appInit, seenFuture]);
     if (!mounted) return;
+    final hasSeenOnboarding = results[2] as bool;
 
     if (!reduceMotion) {
       await _pulseController.forward();
@@ -133,7 +136,7 @@ class _SplashScreenState extends State<SplashScreen>
       if (!mounted) return;
     }
 
-    widget.onFinished();
+    widget.onFinished(hasSeenOnboarding);
   }
 
   @override
@@ -151,11 +154,11 @@ class _SplashScreenState extends State<SplashScreen>
 
     return Directionality(
       textDirection: TextDirection.rtl,
-      child: FadeTransition(
-        opacity: _screenOpacity,
-        child: Scaffold(
-          backgroundColor: _SplashTokens.background,
-          body: Center(
+      child: Scaffold(
+        backgroundColor: _SplashTokens.background,
+        body: FadeTransition(
+          opacity: _screenOpacity,
+          child: Center(
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 16),
               child: Column(
