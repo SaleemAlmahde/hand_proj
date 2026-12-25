@@ -34,5 +34,10 @@ class ApiEndpoints {
   static const String authLogin = '/auth/login';
   static const String authRegister = '/auth/register';
   static const String authLogout = '/auth/logout';
+  static const String authForgotPassword = '/auth/forgot-password';
+  static const String authVerifyOtp = '/auth/verify-otp';
+  static const String authResetPassword = '/auth/reset-password';
   static const String meOverview = '/me/overview';
+  static const String meDonations = '/me/donations';
+  static const String meLinks = '/me/links';
 }

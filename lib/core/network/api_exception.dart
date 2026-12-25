@@ -128,6 +128,10 @@ class ApiException implements Exception {
         return isAr
             ? 'بيانات الدخول غير صحيحة'
             : 'The provided credentials are incorrect.';
+      case 'RESET_CODE_INVALID':
+        return isAr
+            ? 'رمز التحقق غير صحيح أو منتهي الصلاحية'
+            : 'The reset code is invalid or has expired.';
       case 'VALIDATION_FAILED':
         final raw = firstValidationError;
         if (raw == null || raw.isEmpty) {

@@ -3,7 +3,9 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/localization/locale_provider.dart';
+import '../../../../core/widgets/app_toast.dart';
 import '../../../../core/widgets/header_parts.dart';
+import '../providers/auth_provider.dart';
 
 class ForgotPasswordPage extends ConsumerStatefulWidget {
   const ForgotPasswordPage({super.key});
@@ -30,6 +32,7 @@ class _ForgotPasswordPageState extends ConsumerState<ForgotPasswordPage> {
   @override
   Widget build(BuildContext context) {
     final isAr = ref.watch(localeProvider).languageCode == 'ar';
+    final isLoading = ref.watch(authProvider).isLoading;
 
     return Scaffold(
       backgroundColor: ForgotPasswordPage._surface,
@@ -275,11 +278,38 @@ class _ForgotPasswordPageState extends ConsumerState<ForgotPasswordPage> {
                       SizedBox(
                         width: double.infinity,
                         child: ElevatedButton(
-                          onPressed: () {
-                            if (_formKey.currentState?.validate() ?? false) {
-                              context.push('/auth/verify-otp');
-                            }
-                          },
+                          onPressed: isLoading
+                              ? null
+                              : () async {
+                                  if (!(_formKey.currentState?.validate() ??
+                                      false)) {
+                                    return;
+                                  }
+                                  final login = _contactController.text.trim();
+                                  final ok = await ref
+                                      .read(authProvider.notifier)
+                                      .forgotPassword(login: login);
+                                  if (!context.mounted) return;
+                                  if (ok) {
+                                    showAppToast(
+                                      context,
+                                      isAr
+                                          ? 'تم إرسال رمز التحقق (راجع سجل الخادم مؤقتاً)'
+                                          : 'Verification code sent (check server log for now)',
+                                    );
+                                    context.push(
+                                      '/auth/verify-otp',
+                                      extra: login,
+                                    );
+                                  } else {
+                                    final msg =
+                                        ref.read(authProvider).errorMessage ??
+                                        (isAr
+                                            ? 'تعذّر إرسال الرمز'
+                                            : 'Failed to send code');
+                                    showAppToast(context, msg, isError: true);
+                                  }
+                                },
                           style: ElevatedButton.styleFrom(
                             backgroundColor: ForgotPasswordPage._darkTeal,
                             foregroundColor: Colors.white,
@@ -289,13 +319,22 @@ class _ForgotPasswordPageState extends ConsumerState<ForgotPasswordPage> {
                             padding: const EdgeInsets.symmetric(vertical: 15),
                             shape: const StadiumBorder(),
                           ),
-                          child: Text(
-                            isAr ? 'إرسال الرمز' : 'Send Code',
-                            style: const TextStyle(
-                              fontSize: 15,
-                              fontWeight: FontWeight.w600,
-                            ),
-                          ),
+                          child: isLoading
+                              ? const SizedBox(
+                                  width: 20,
+                                  height: 20,
+                                  child: CircularProgressIndicator(
+                                    strokeWidth: 2,
+                                    color: Colors.white,
+                                  ),
+                                )
+                              : Text(
+                                  isAr ? 'إرسال الرمز' : 'Send Code',
+                                  style: const TextStyle(
+                                    fontSize: 15,
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                ),
                         ),
                       ),
                     ],

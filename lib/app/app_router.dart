@@ -189,11 +189,17 @@ final GoRouter appRouter = GoRouter(
     ),
     GoRoute(
       path: '/auth/verify-otp',
-      builder: (context, state) => const OtpVerificationPage(),
+      builder: (context, state) {
+        final login = state.extra as String? ?? '';
+        return OtpVerificationPage(login: login);
+      },
     ),
     GoRoute(
       path: '/auth/new-password',
-      builder: (context, state) => const NewPasswordPage(),
+      builder: (context, state) {
+        final resetToken = state.extra as String? ?? '';
+        return NewPasswordPage(resetToken: resetToken);
+      },
     ),
     GoRoute(
       path: '/auth/account',
