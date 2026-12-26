@@ -35,4 +35,6 @@ class ApiEndpoints {
   static const String authRegister = '/auth/register';
   static const String authLogout = '/auth/logout';
   static const String meOverview = '/me/overview';
+  static const String sponsorshipRequests = '/sponsorship-requests';
+static const String sponsorshipRequestStatus = '/sponsorship-requests/status';
 }

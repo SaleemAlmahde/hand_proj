@@ -60,7 +60,7 @@ class _OnboardingPageState extends ConsumerState<OnboardingPage> {
     if (!_imagesPrecached) {
       _imagesPrecached = true;
       for (final asset in _imageAssets) {
-        precacheImage(AssetImage(asset), context, onError: (_, __) {});
+        precacheImage(AssetImage(asset), context, onError: (_, _) {});
       }
     }
   }
@@ -190,7 +190,7 @@ class _OnboardingPageState extends ConsumerState<OnboardingPage> {
                               steps[_activeIndex].imageAsset,
                               fit: BoxFit.cover,
                               alignment: const Alignment(0, -0.25),
-                              errorBuilder: (_, __, ___) => _ImageFallback(
+                              errorBuilder: (_, _, _) => _ImageFallback(
                                 icon: steps[_activeIndex].icon,
                                 accent: steps[_activeIndex].badgeColor,
                               ),

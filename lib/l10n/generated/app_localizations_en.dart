@@ -163,4 +163,153 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get onboardingStep3Description =>
       'Submit a sponsorship request and connect safely through a supervised channel—no account required.';
+
+  @override
+  String get channelTitle => 'My Channel';
+
+  @override
+  String get channelSubtitle => 'Sponsorship & Communication';
+
+  @override
+  String get channelRequestTitle => 'Request Sponsorship';
+
+  @override
+  String get channelRequestSubtitle => 'Submit a new request';
+
+  @override
+  String get channelTrackTitle => 'Track Request';
+
+  @override
+  String get channelTrackSubtitle =>
+      'Enter your request number to check its status';
+
+  @override
+  String get channelOpenTitle => 'Open Channel';
+
+  @override
+  String get channelOpenSubtitle => 'Enter your secret code';
+
+  @override
+  String get channelCodeHint => 'Secret code';
+
+  @override
+  String get channelOpenButton => 'Open';
+
+  @override
+  String get channelComingSoon => 'Chat feature is coming soon';
+
+  @override
+  String get sponsorshipRequestPageTitle => 'Sponsorship Request';
+
+  @override
+  String get sponsorshipNameLabel => 'Full Name';
+
+  @override
+  String get sponsorshipNameHint => 'Enter your full name';
+
+  @override
+  String get sponsorshipNameRequired => 'Name is required';
+
+  @override
+  String get sponsorshipPhoneLabel => 'Phone Number';
+
+  @override
+  String get sponsorshipPhoneHint => '+447700900123';
+
+  @override
+  String get sponsorshipEmailLabel => 'Email Address';
+
+  @override
+  String get sponsorshipEmailHint => 'name@example.com';
+
+  @override
+  String get sponsorshipEmailInvalid => 'Enter a valid email address';
+
+  @override
+  String get sponsorshipContactHelper =>
+      'Provide a phone number or email (at least one)';
+
+  @override
+  String get sponsorshipContactRequired =>
+      'Please enter at least a phone number or email';
+
+  @override
+  String get sponsorshipOrphansLabel => 'Number of Orphans';
+
+  @override
+  String get sponsorshipMessageLabel => 'Message (optional)';
+
+  @override
+  String get sponsorshipMessageHint => 'Write any additional notes...';
+
+  @override
+  String get sponsorshipSubmitButton => 'Submit Request';
+
+  @override
+  String get sponsorshipConfirmTitle => 'Request Submitted Successfully';
+
+  @override
+  String get sponsorshipConfirmSubtitle =>
+      'Save your request number to track its status later';
+
+  @override
+  String get sponsorshipRequestNoLabel => 'Request Number';
+
+  @override
+  String get sponsorshipStatusLabel => 'Status';
+
+  @override
+  String get sponsorshipCreatedAtLabel => 'Submitted On';
+
+  @override
+  String get sponsorshipDecidedAtLabel => 'Decision Date';
+
+  @override
+  String get sponsorshipCopyTooltip => 'Copy request number';
+
+  @override
+  String get sponsorshipCopiedMessage => 'Request number copied';
+
+  @override
+  String get sponsorshipTrackNowButton => 'Track Request';
+
+  @override
+  String get sponsorshipBackToChannelButton => 'Back to My Channel';
+
+  @override
+  String get sponsorshipTrackPageTitle => 'Track Request';
+
+  @override
+  String get sponsorshipTrackInputHint => 'SR-2026-XXXXXX';
+
+  @override
+  String get sponsorshipTrackCodeRequired => 'Please enter the request number';
+
+  @override
+  String get sponsorshipTrackButton => 'Check Status';
+
+  @override
+  String get sponsorshipStatusUnderReview => 'Under Review';
+
+  @override
+  String get sponsorshipStatusApproved => 'Approved';
+
+  @override
+  String get sponsorshipStatusRejected => 'Rejected';
+
+  @override
+  String get sponsorshipTrackEmptyHint =>
+      'Enter the tracking number you received upon submission to check its current status';
+
+  @override
+  String get sponsorshipBackTooltip => 'Back';
+
+  @override
+  String get channelNoAccountNote => 'No account or donation required.';
+
+  @override
+  String get imageRetry => 'Retry';
+
+  @override
+  String get imageClose => 'Close';
 }
