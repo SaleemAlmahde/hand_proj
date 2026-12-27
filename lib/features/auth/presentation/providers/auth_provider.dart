@@ -207,6 +207,85 @@ class AuthNotifier extends Notifier<AuthState> {
     }
   }
 
+  Future<bool> forgotPassword({required String login}) async {
+    state = state.copyWith(isLoading: true, clearError: true);
+    final lang = ref.read(localeProvider).languageCode;
+    try {
+      await _dio.post<Map<String, dynamic>>(
+        ApiEndpoints.authForgotPassword,
+        data: {'login': login.trim(), 'lang': lang},
+      );
+      state = state.copyWith(isLoading: false);
+      return true;
+    } on DioException catch (e) {
+      state = state.copyWith(
+        isLoading: false,
+        errorMessage: ApiException.fromDioException(e).messageFor(lang),
+      );
+      return false;
+    }
+  }
+
+  Future<String?> verifyOtp({
+    required String login,
+    required String otp,
+  }) async {
+    state = state.copyWith(isLoading: true, clearError: true);
+    final lang = ref.read(localeProvider).languageCode;
+    try {
+      final response = await _dio.post<Map<String, dynamic>>(
+        ApiEndpoints.authVerifyOtp,
+        data: {'login': login.trim(), 'otp': otp.trim(), 'lang': lang},
+      );
+      final data = response.data ?? {};
+      final resetToken = data['reset_token'] as String?;
+      if (resetToken == null || resetToken.isEmpty) {
+        state = state.copyWith(
+          isLoading: false,
+          errorMessage: lang == 'ar'
+              ? 'رمز التحقق غير صحيح أو منتهي الصلاحية'
+              : 'The reset code is invalid or has expired.',
+        );
+        return null;
+      }
+      state = state.copyWith(isLoading: false);
+      return resetToken;
+    } on DioException catch (e) {
+      state = state.copyWith(
+        isLoading: false,
+        errorMessage: ApiException.fromDioException(e).messageFor(lang),
+      );
+      return null;
+    }
+  }
+
+  Future<bool> resetPassword({
+    required String resetToken,
+    required String password,
+    required String passwordConfirmation,
+  }) async {
+    state = state.copyWith(isLoading: true, clearError: true);
+    final lang = ref.read(localeProvider).languageCode;
+    try {
+      await _dio.post<Map<String, dynamic>>(
+        ApiEndpoints.authResetPassword,
+        data: {
+          'password': password,
+          'password_confirmation': passwordConfirmation,
+        },
+        options: Options(headers: {'Authorization': 'Bearer $resetToken'}),
+      );
+      state = state.copyWith(isLoading: false);
+      return true;
+    } on DioException catch (e) {
+      state = state.copyWith(
+        isLoading: false,
+        errorMessage: ApiException.fromDioException(e).messageFor(lang),
+      );
+      return false;
+    }
+  }
+
   Future<void> logout() async {
     try {
       if (state.isAuthenticated) {

@@ -3,10 +3,14 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/localization/locale_provider.dart';
+import '../../../../core/widgets/app_toast.dart';
 import '../../../../core/widgets/header_parts.dart';
+import '../providers/auth_provider.dart';
 
 class NewPasswordPage extends ConsumerStatefulWidget {
-  const NewPasswordPage({super.key});
+  final String resetToken;
+
+  const NewPasswordPage({super.key, this.resetToken = ''});
 
   static const Color _darkTeal = Color(0xFF167279);
   static const Color _turquoise = Color(0xFF00CBC4);
@@ -57,6 +61,7 @@ class _NewPasswordPageState extends ConsumerState<NewPasswordPage> {
   @override
   Widget build(BuildContext context) {
     final isAr = ref.watch(localeProvider).languageCode == 'ar';
+    final isLoading = ref.watch(authProvider).isLoading;
     final hasMinLength = _newPwController.text.length >= 8;
     final hasNumberOrSymbol = RegExp(
       r'[0-9!@#$%^&*(),.?":{}|<>]',
@@ -311,11 +316,39 @@ class _NewPasswordPageState extends ConsumerState<NewPasswordPage> {
                   child: SizedBox(
                     width: double.infinity,
                     child: ElevatedButton(
-                      onPressed: () {
-                        if (_formKey.currentState?.validate() ?? false) {
-                          // TODO: Wire to reset-password endpoint when backend adds it
-                        }
-                      },
+                      onPressed: isLoading
+                          ? null
+                          : () async {
+                              if (!(_formKey.currentState?.validate() ??
+                                  false)) {
+                                return;
+                              }
+                              final ok = await ref
+                                  .read(authProvider.notifier)
+                                  .resetPassword(
+                                    resetToken: widget.resetToken,
+                                    password: _newPwController.text,
+                                    passwordConfirmation:
+                                        _confirmPwController.text,
+                                  );
+                              if (!context.mounted) return;
+                              if (ok) {
+                                showAppToast(
+                                  context,
+                                  isAr
+                                      ? 'تم تغيير كلمة المرور بنجاح'
+                                      : 'Password updated successfully',
+                                );
+                                context.go('/auth/login');
+                              } else {
+                                final msg =
+                                    ref.read(authProvider).errorMessage ??
+                                    (isAr
+                                        ? 'تعذّر تغيير كلمة المرور'
+                                        : 'Failed to update password');
+                                showAppToast(context, msg, isError: true);
+                              }
+                            },
                       style: ElevatedButton.styleFrom(
                         backgroundColor: NewPasswordPage._darkTeal,
                         foregroundColor: Colors.white,

@@ -8,9 +8,12 @@ import 'package:material_ui/material_ui.dart';
 import '../../../../core/localization/locale_provider.dart';
 import '../../../../core/widgets/app_toast.dart';
 import '../../../../core/widgets/header_parts.dart';
+import '../providers/auth_provider.dart';
 
 class OtpVerificationPage extends ConsumerStatefulWidget {
-  const OtpVerificationPage({super.key});
+  final String login;
+
+  const OtpVerificationPage({super.key, this.login = ''});
 
   static const Color _darkTeal = Color(0xFF167279);
   static const Color _turquoise = Color(0xFF00CBC4);
@@ -70,6 +73,7 @@ class _OtpVerificationPageState extends ConsumerState<OtpVerificationPage> {
   @override
   Widget build(BuildContext context) {
     final isAr = ref.watch(localeProvider).languageCode == 'ar';
+    final isLoading = ref.watch(authProvider).isLoading;
 
     return Scaffold(
       backgroundColor: OtpVerificationPage._surface,
@@ -313,7 +317,27 @@ class _OtpVerificationPageState extends ConsumerState<OtpVerificationPage> {
                               ),
                               const SizedBox(width: 12),
                               GestureDetector(
-                                onTap: _secondsLeft == 0 ? _startTimer : null,
+                                onTap: (_secondsLeft == 0 && !isLoading)
+                                    ? () async {
+                                        _startTimer();
+                                        if (widget.login.isNotEmpty) {
+                                          final ok = await ref
+                                              .read(authProvider.notifier)
+                                              .forgotPassword(
+                                                login: widget.login,
+                                              );
+                                          if (!context.mounted) return;
+                                          if (ok) {
+                                            showAppToast(
+                                              context,
+                                              isAr
+                                                  ? 'تم إعادة إرسال الرمز'
+                                                  : 'Code resent',
+                                            );
+                                          }
+                                        }
+                                      }
+                                    : null,
                                 child: Text(
                                   isAr ? 'إعادة الإرسال' : 'Resend',
                                   style: TextStyle(
@@ -340,20 +364,40 @@ class _OtpVerificationPageState extends ConsumerState<OtpVerificationPage> {
                   child: SizedBox(
                     width: double.infinity,
                     child: ElevatedButton(
-                      onPressed: () {
-                        final code = _controllers.map((c) => c.text).join();
-                        if (code.length < 6) {
-                          showAppToast(
-                            context,
-                            isAr
-                                ? 'أدخل الرمز المكون من 6 أرقام'
-                                : 'Enter the 6-digit code',
-                            isError: true,
-                          );
-                          return;
-                        }
-                        context.push('/auth/new-password');
-                      },
+                      onPressed: isLoading
+                          ? null
+                          : () async {
+                              final code = _controllers
+                                  .map((c) => c.text)
+                                  .join();
+                              if (code.length < 6) {
+                                showAppToast(
+                                  context,
+                                  isAr
+                                      ? 'أدخل الرمز المكون من 6 أرقام'
+                                      : 'Enter the 6-digit code',
+                                  isError: true,
+                                );
+                                return;
+                              }
+                              final resetToken = await ref
+                                  .read(authProvider.notifier)
+                                  .verifyOtp(login: widget.login, otp: code);
+                              if (!context.mounted) return;
+                              if (resetToken != null) {
+                                context.push(
+                                  '/auth/new-password',
+                                  extra: resetToken,
+                                );
+                              } else {
+                                final msg =
+                                    ref.read(authProvider).errorMessage ??
+                                    (isAr
+                                        ? 'رمز التحقق غير صحيح أو منتهي الصلاحية'
+                                        : 'The reset code is invalid or has expired.');
+                                showAppToast(context, msg, isError: true);
+                              }
+                            },
                       style: ElevatedButton.styleFrom(
                         backgroundColor: OtpVerificationPage._darkTeal,
                         foregroundColor: Colors.white,
