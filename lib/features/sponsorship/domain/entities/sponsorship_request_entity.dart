@@ -17,7 +17,8 @@ class SponsorshipRequest {
 enum SponsorshipRequestStatus {
   underReview('under_review'),
   approved('approved'),
-  rejected('rejected');
+  rejected('rejected'),
+  unknown('unknown');
 
   const SponsorshipRequestStatus(this.value);
   final String value;
@@ -25,7 +26,7 @@ enum SponsorshipRequestStatus {
   static SponsorshipRequestStatus fromValue(String value) {
     return SponsorshipRequestStatus.values.firstWhere(
       (status) => status.value == value,
-      orElse: () => SponsorshipRequestStatus.underReview,
+      orElse: () => SponsorshipRequestStatus.unknown,
     );
   }
 }

@@ -64,18 +64,12 @@ final GoRouter appRouter = GoRouter(
               CurveTween(curve: Curves.easeOutCubic),
             );
             final slide = curved.drive(
-              Tween<Offset>(
-                begin: const Offset(0, 0.035),
-                end: Offset.zero,
-              ),
+              Tween<Offset>(begin: const Offset(0, 0.035), end: Offset.zero),
             );
 
             return FadeTransition(
               opacity: curved,
-              child: SlideTransition(
-                position: slide,
-                child: child,
-              ),
+              child: SlideTransition(position: slide, child: child),
             );
           },
         );
@@ -130,13 +124,24 @@ final GoRouter appRouter = GoRouter(
                     GoRoute(
                       path: ':id',
                       pageBuilder: (context, state) {
-                        final id = int.tryParse(state.pathParameters['id']!);
+                        final id = int.tryParse(
+                          state.pathParameters['id'] ?? '',
+                        );
+                        if (id == null) {
+                          return _buildFadePage(
+                            state,
+                            const Scaffold(
+                              body: Center(child: Text('معرّف القصة غير صالح')),
+                            ),
+                          );
+                        }
+
                         final extra = state.extra;
                         final map = extra is Map ? extra : null;
                         return _buildFadePage(
                           state,
                           StoryDetailsPage(
-                            storyId: id!,
+                            storyId: id,
                             heroTag: map?['heroTag'] is String
                                 ? map!['heroTag'] as String
                                 : null,
@@ -247,7 +252,7 @@ final GoRouter appRouter = GoRouter(
     ),
     GoRoute(
       path: '/auth/verify-otp',
-pageBuilder: (context, state) {
+      pageBuilder: (context, state) {
         final login = state.extra as String? ?? '';
         return _buildFadePage(state, OtpVerificationPage(login: login));
       },

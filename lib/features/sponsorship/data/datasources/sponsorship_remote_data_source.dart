@@ -42,8 +42,7 @@ class SponsorshipRemoteDataSource {
         ApiEndpoints.sponsorshipRequests,
         data: body,
       );
-      final data = response.data!['data'] as Map<String, dynamic>;
-      return SponsorshipRequestModel.fromJson(data);
+      return _parseResponse(response);
     } on DioException catch (e) {
       throw ApiException.fromDioException(e);
     }
@@ -55,10 +54,35 @@ class SponsorshipRemoteDataSource {
         ApiEndpoints.sponsorshipRequestStatus,
         data: {'code': code.trim()},
       );
-      final data = response.data!['data'] as Map<String, dynamic>;
-      return SponsorshipRequestModel.fromJson(data);
+      return _parseResponse(response);
     } on DioException catch (e) {
       throw ApiException.fromDioException(e);
+    }
+  }
+
+  SponsorshipRequestModel _parseResponse(
+    Response<Map<String, dynamic>> response,
+  ) {
+    final data = response.data?['data'];
+    if (data is! Map<String, dynamic>) {
+      throw ApiException(
+        code: 'INVALID_RESPONSE',
+        messageAr: 'استجابة غير صالحة من الخادم',
+        messageEn: 'Invalid response from server.',
+        statusCode: response.statusCode,
+      );
+    }
+
+    try {
+      return SponsorshipRequestModel.fromJson(data);
+    } on FormatException catch (e) {
+      throw ApiException(
+        code: 'INVALID_RESPONSE',
+        message: e.message,
+        messageAr: 'استجابة غير صالحة من الخادم',
+        messageEn: 'Invalid response from server.',
+        statusCode: response.statusCode,
+      );
     }
   }
 }

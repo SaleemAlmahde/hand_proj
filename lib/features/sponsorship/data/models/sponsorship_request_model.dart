@@ -16,14 +16,41 @@ class SponsorshipRequestModel {
   final DateTime? decidedAt;
 
   factory SponsorshipRequestModel.fromJson(Map<String, dynamic> json) {
+    final requestNo = json['request_no'];
+    final status = json['status'];
+    final orphansCount = json['orphans_count'];
+    final createdAtRaw = json['created_at'];
+    final decidedAtRaw = json['decided_at'];
+
+    if (requestNo is! String ||
+        status is! String ||
+        orphansCount is! num ||
+        createdAtRaw is! String) {
+      throw const FormatException('Missing or invalid sponsorship fields.');
+    }
+
+    final createdAt = DateTime.tryParse(createdAtRaw);
+    if (createdAt == null) {
+      throw const FormatException('Invalid created_at date format.');
+    }
+
+    DateTime? decidedAt;
+    if (decidedAtRaw != null) {
+      if (decidedAtRaw is! String) {
+        throw const FormatException('Invalid decided_at field type.');
+      }
+      decidedAt = DateTime.tryParse(decidedAtRaw);
+      if (decidedAt == null) {
+        throw const FormatException('Invalid decided_at date format.');
+      }
+    }
+
     return SponsorshipRequestModel(
-      requestNo: json['request_no'] as String,
-      status: json['status'] as String,
-      orphansCount: (json['orphans_count'] as num).toInt(),
-      createdAt: DateTime.parse(json['created_at'] as String),
-      decidedAt: json['decided_at'] != null
-          ? DateTime.parse(json['decided_at'] as String)
-          : null,
+      requestNo: requestNo,
+      status: status,
+      orphansCount: orphansCount.toInt(),
+      createdAt: createdAt,
+      decidedAt: decidedAt,
     );
   }
 
