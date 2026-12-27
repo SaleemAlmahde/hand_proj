@@ -92,29 +92,74 @@ final GoRouter appRouter = GoRouter(
               routes: [
                 GoRoute(
                   path: 'reports',
-                  builder: (context, state) => const ReportsPage(),
+                  pageBuilder: (context, state) =>
+                      _buildFadePage(state, const ReportsPage()),
+                ),
+                GoRoute(
+                  path: 'projects/:id',
+                  pageBuilder: (context, state) {
+                    final projectId = int.tryParse(
+                      state.pathParameters['id'] ?? '',
+                    );
+
+                    if (projectId == null) {
+                      return _buildFadePage(
+                        state,
+                        const Scaffold(
+                          body: Center(child: Text('معرّف المشروع غير صالح')),
+                        ),
+                      );
+                    }
+
+                    final extra = state.extra;
+                    return _buildFadePage(
+                      state,
+                      ProjectDetailsPage(
+                        projectId: projectId,
+                        heroTag: 'home-project-$projectId',
+                        initialImageUrl: extra is String ? extra : null,
+                      ),
+                    );
+                  },
                 ),
                 GoRoute(
                   path: 'stories',
-                  builder: (context, state) => const StoriesPage(),
+                  pageBuilder: (context, state) =>
+                      _buildFadePage(state, const StoriesPage()),
                   routes: [
                     GoRoute(
                       path: ':id',
-                      builder: (context, state) {
-                        final id = int.parse(state.pathParameters['id']!);
-                        return StoryDetailsPage(storyId: id);
+                      pageBuilder: (context, state) {
+                        final id = int.tryParse(state.pathParameters['id']!);
+                        final extra = state.extra;
+                        final map = extra is Map ? extra : null;
+                        return _buildFadePage(
+                          state,
+                          StoryDetailsPage(
+                            storyId: id!,
+                            heroTag: map?['heroTag'] is String
+                                ? map!['heroTag'] as String
+                                : null,
+                            initialImageUrl: map?['imageUrl'] is String
+                                ? map!['imageUrl'] as String
+                                : null,
+                          ),
+                        );
                       },
                     ),
                   ],
                 ),
                 GoRoute(
                   path: 'map',
-                  builder: (context, state) => MapPage(
-                    targetLocationId: int.tryParse(
-                      state.uri.queryParameters['locationId'] ?? '',
-                    ),
-                    targetProjectId: int.tryParse(
-                      state.uri.queryParameters['projectId'] ?? '',
+                  pageBuilder: (context, state) => _buildFadePage(
+                    state,
+                    MapPage(
+                      targetLocationId: int.tryParse(
+                        state.uri.queryParameters['locationId'] ?? '',
+                      ),
+                      targetProjectId: int.tryParse(
+                        state.uri.queryParameters['projectId'] ?? '',
+                      ),
                     ),
                   ),
                 ),
@@ -133,18 +178,29 @@ final GoRouter appRouter = GoRouter(
               routes: [
                 GoRoute(
                   path: 'details/:id',
-                  builder: (context, state) {
+                  pageBuilder: (context, state) {
                     final projectId = int.tryParse(
                       state.pathParameters['id'] ?? '',
                     );
 
                     if (projectId == null) {
-                      return const Scaffold(
-                        body: Center(child: Text('معرّف المشروع غير صالح')),
+                      return _buildFadePage(
+                        state,
+                        const Scaffold(
+                          body: Center(child: Text('معرّف المشروع غير صالح')),
+                        ),
                       );
                     }
 
-                    return ProjectDetailsPage(projectId: projectId);
+                    final extra = state.extra;
+                    return _buildFadePage(
+                      state,
+                      ProjectDetailsPage(
+                        projectId: projectId,
+                        heroTag: 'project-$projectId',
+                        initialImageUrl: extra is String ? extra : null,
+                      ),
+                    );
                   },
                 ),
               ],
@@ -177,27 +233,48 @@ final GoRouter appRouter = GoRouter(
     ),
     GoRoute(
       path: '/auth/login',
-      builder: (context, state) => const LoginPage(),
+      pageBuilder: (context, state) => _buildFadePage(state, const LoginPage()),
     ),
     GoRoute(
       path: '/auth/register',
-      builder: (context, state) => const RegisterPage(),
+      pageBuilder: (context, state) =>
+          _buildFadePage(state, const RegisterPage()),
     ),
     GoRoute(
       path: '/auth/forgot-password',
-      builder: (context, state) => const ForgotPasswordPage(),
+      pageBuilder: (context, state) =>
+          _buildFadePage(state, const ForgotPasswordPage()),
     ),
     GoRoute(
       path: '/auth/verify-otp',
-      builder: (context, state) => const OtpVerificationPage(),
+      pageBuilder: (context, state) =>
+          _buildFadePage(state, const OtpVerificationPage()),
     ),
     GoRoute(
       path: '/auth/new-password',
-      builder: (context, state) => const NewPasswordPage(),
+      pageBuilder: (context, state) =>
+          _buildFadePage(state, const NewPasswordPage()),
     ),
     GoRoute(
       path: '/auth/account',
-      builder: (context, state) => const MyAccountPage(),
+      pageBuilder: (context, state) =>
+          _buildFadePage(state, const MyAccountPage()),
     ),
   ],
 );
+
+CustomTransitionPage<void> _buildFadePage(GoRouterState state, Widget child) {
+  return CustomTransitionPage<void>(
+    key: state.pageKey,
+    transitionDuration: const Duration(milliseconds: 280),
+    reverseTransitionDuration: const Duration(milliseconds: 240),
+    child: child,
+    transitionsBuilder: (context, animation, secondaryAnimation, child) {
+      if (MediaQuery.disableAnimationsOf(context)) return child;
+      return FadeTransition(
+        opacity: animation.drive(CurveTween(curve: Curves.easeOutCubic)),
+        child: child,
+      );
+    },
+  );
+}

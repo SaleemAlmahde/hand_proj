@@ -3,7 +3,7 @@ import 'package:hand_proj/core/utils/app_image_cache_manager.dart';
 import 'package:hand_proj/l10n/generated/app_localizations.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// عارض معاينة الصورة بالحجم الكبير في منتصف الشاشة.
+/// عارض معاينة الصورة بالحجم الكبير في منتصف الشاشة مع دعم التكبير بإصبعين والسحب.
 /// يُستخدم مع `showGeneralDialog` (انتقال Fade + Scale) ولا يعتمد على `Hero`.
 class AppImageViewer {
   AppImageViewer._();
@@ -64,8 +64,9 @@ class _AppImageViewerDialog extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     final screenWidth = MediaQuery.sizeOf(context).width;
     final dpr = MediaQuery.devicePixelRatioOf(context);
+    // رفع سقف الدقة للضعف (بحد أقصى 2400px) للحفاظ على الوضوح عند التكبير
     final cacheWidth = screenWidth.isFinite && screenWidth > 0
-        ? (screenWidth * dpr).round()
+        ? (screenWidth * dpr * 2).round().clamp(1080, 2400)
         : null;
 
     Widget image = CachedNetworkImage(
@@ -109,32 +110,46 @@ class _AppImageViewerDialog extends StatelessWidget {
       child: Stack(
         fit: StackFit.expand,
         children: [
-          // إغلاق المعاينة عند الضغط في أي مكان خارج الصورة
+          // مساحة التكبير بإصبعين والسحب تشمل كامل الشاشة دون قصّ
           Positioned.fill(
-            child: GestureDetector(
-              behavior: HitTestBehavior.opaque,
-              onTap: () => Navigator.of(context).pop(),
-              child: const SizedBox.expand(),
-            ),
-          ),
+            child: InteractiveViewer(
+              minScale: 1.0,
+              maxScale: 4.0,
+              clipBehavior: Clip.none,
+              child: Stack(
+                fit: StackFit.expand,
+                children: [
+                  // إغلاق المعاينة عند الضغط في أي مكان خارج الصورة
+                  GestureDetector(
+                    behavior: HitTestBehavior.opaque,
+                    onTap: () => Navigator.of(context).pop(),
+                    child: const SizedBox.expand(),
+                  ),
 
-          // الصورة في المنتصف بأبعادها الأصلية دون قص ومع هوامش مناسبة
-          Center(
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 64),
-              child: GestureDetector(
-                // امتصاص النقرة فوق الصورة نفسها حتى لا تُغلق عند لمسها
-                excludeFromSemantics: true,
-                onTap: () {},
-                child: ClipRRect(
-                  borderRadius: BorderRadius.circular(12),
-                  child: image,
-                ),
+                  // الصورة في المنتصف بأبعادها الأصلية دون قص ومع هوامش مناسبة
+                  Center(
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 20,
+                        vertical: 64,
+                      ),
+                      child: GestureDetector(
+                        // امتصاص النقرة فوق الصورة نفسها حتى لا تُغلق عند لمسها
+                        excludeFromSemantics: true,
+                        onTap: () {},
+                        child: ClipRRect(
+                          borderRadius: BorderRadius.circular(12),
+                          child: image,
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
               ),
             ),
           ),
 
-          // زر الإغلاق بمساحة لمس لا تقل عن 48x48dp
+          // زر الإغلاق ثابت فوق الصورة بمساحة لمس لا تقل عن 48x48dp
           Align(
             alignment: AlignmentDirectional.topEnd,
             child: Padding(

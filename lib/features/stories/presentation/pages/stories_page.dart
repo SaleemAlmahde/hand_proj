@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:hand_proj/core/widgets/app_network_image.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/localization/locale_provider.dart';
@@ -36,6 +37,16 @@ class _StoriesPageState extends ConsumerState<StoriesPage> {
     super.dispose();
   }
 
+  void _openStory(StoryCardEntity story) {
+    context.push(
+      '/home/stories/${story.id}',
+      extra: {
+        'heroTag': 'stories-story-${story.id}',
+        'imageUrl': story.imageUrl,
+      },
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final isAr = ref.watch(localeProvider).languageCode == 'ar';
@@ -68,7 +79,9 @@ class _StoriesPageState extends ConsumerState<StoriesPage> {
                 skipLoadingOnReload: true,
                 skipLoadingOnRefresh: true,
                 loading: () => const Center(
-                  child: CircularProgressIndicator(color: StoriesPage._turquoise),
+                  child: CircularProgressIndicator(
+                    color: StoriesPage._turquoise,
+                  ),
                 ),
                 error: (error, _) => Center(
                   child: Padding(
@@ -122,22 +135,29 @@ class _StoriesPageState extends ConsumerState<StoriesPage> {
                             setState(() => _currentIndex = index);
                           },
                           itemBuilder: (context, index) {
+                            final story = stories[index];
                             return AnimatedBuilder(
                               animation: _pageController,
                               builder: (context, child) {
                                 double pageOffset = 0;
                                 if (_pageController.position.haveDimensions) {
-                                  pageOffset = (_pageController.page ??
+                                  pageOffset =
+                                      (_pageController.page ??
                                           _currentIndex.toDouble()) -
                                       index;
                                 } else {
-                                  pageOffset = (_currentIndex - index).toDouble();
+                                  pageOffset = (_currentIndex - index)
+                                      .toDouble();
                                 }
                                 final absOffset = pageOffset.abs();
-                                final scale =
-                                    (1 - (absOffset * 0.16)).clamp(0.78, 1.0);
-                                final opacity =
-                                    (1 - (absOffset * 0.35)).clamp(0.45, 1.0);
+                                final scale = (1 - (absOffset * 0.16)).clamp(
+                                  0.78,
+                                  1.0,
+                                );
+                                final opacity = (1 - (absOffset * 0.35)).clamp(
+                                  0.45,
+                                  1.0,
+                                );
                                 final tilt = pageOffset.clamp(-1.0, 1.0) * 0.08;
 
                                 return Center(
@@ -155,18 +175,18 @@ class _StoriesPageState extends ConsumerState<StoriesPage> {
                                 );
                               },
                               child: _CoverflowStoryCard(
-                                story: stories[index],
+                                story: story,
                                 isActive: index == safeIndex,
+                                heroTag: 'stories-story-${story.id}',
                                 onTap: () {
                                   if (index == safeIndex) {
-                                    context.push(
-                                      '/home/stories/${stories[index].id}',
-                                    );
+                                    _openStory(story);
                                   } else {
                                     _pageController.animateToPage(
                                       index,
-                                      duration:
-                                          const Duration(milliseconds: 320),
+                                      duration: const Duration(
+                                        milliseconds: 320,
+                                      ),
                                       curve: Curves.easeOutCubic,
                                     );
                                   }
@@ -197,15 +217,14 @@ class _StoriesPageState extends ConsumerState<StoriesPage> {
                       const SizedBox(height: 18),
                       // Primary CTA Button
                       ElevatedButton(
-                        onPressed: () {
-                          context.push('/home/stories/${activeStory.id}');
-                        },
+                        onPressed: () => _openStory(activeStory),
                         style: ElevatedButton.styleFrom(
                           backgroundColor: StoriesPage._darkTeal,
                           foregroundColor: Colors.white,
                           elevation: 6,
-                          shadowColor:
-                              StoriesPage._darkTeal.withValues(alpha: 0.28),
+                          shadowColor: StoriesPage._darkTeal.withValues(
+                            alpha: 0.28,
+                          ),
                           padding: const EdgeInsets.symmetric(
                             horizontal: 32,
                             vertical: 14,
@@ -238,8 +257,9 @@ class _StoriesPageState extends ConsumerState<StoriesPage> {
                               },
                               child: AnimatedContainer(
                                 duration: const Duration(milliseconds: 220),
-                                margin:
-                                    const EdgeInsets.symmetric(horizontal: 4),
+                                margin: const EdgeInsets.symmetric(
+                                  horizontal: 4,
+                                ),
                                 width: isSelected ? 24 : 8,
                                 height: 8,
                                 decoration: BoxDecoration(
@@ -298,18 +318,18 @@ class _StoriesHeader extends StatelessWidget {
 class _CoverflowStoryCard extends StatelessWidget {
   final StoryCardEntity story;
   final bool isActive;
+  final String? heroTag;
   final VoidCallback onTap;
 
   const _CoverflowStoryCard({
     required this.story,
     required this.isActive,
+    this.heroTag,
     required this.onTap,
   });
 
   @override
   Widget build(BuildContext context) {
-    final imageUrl = story.imageUrl;
-
     return GestureDetector(
       onTap: onTap,
       child: Container(
@@ -329,29 +349,14 @@ class _CoverflowStoryCard extends StatelessWidget {
             ),
           ],
         ),
-        child: ClipRRect(
+        child: AppNetworkImage(
+          imageUrl: story.imageUrl,
+          width: double.infinity,
+          height: double.infinity,
           borderRadius: BorderRadius.circular(28),
-          child: imageUrl != null && imageUrl.isNotEmpty
-              ? Image.network(
-                  imageUrl,
-                  fit: BoxFit.cover,
-                  width: double.infinity,
-                  height: double.infinity,
-                  errorBuilder: (_, _, _) => const Center(
-                    child: Icon(
-                      Icons.auto_stories_rounded,
-                      color: Color(0xFF167279),
-                      size: 48,
-                    ),
-                  ),
-                )
-              : const Center(
-                  child: Icon(
-                    Icons.auto_stories_rounded,
-                    color: Color(0xFF167279),
-                    size: 48,
-                  ),
-                ),
+          kind: ImageKind.story,
+          heroTag: heroTag,
+          semanticLabel: story.title,
         ),
       ),
     );

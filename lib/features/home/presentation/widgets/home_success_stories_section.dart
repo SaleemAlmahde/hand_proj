@@ -1,5 +1,5 @@
-
 import 'package:go_router/go_router.dart';
+import 'package:hand_proj/core/widgets/app_network_image.dart';
 import 'package:hand_proj/features/home/domain/entities/success_story_entity.dart';
 import 'package:hand_proj/l10n/generated/app_localizations.dart';
 import 'package:material_ui/material_ui.dart';
@@ -91,17 +91,22 @@ class HomeSuccessStoriesSection extends StatelessWidget {
             separatorBuilder: (_, _) => const SizedBox(width: 12),
             itemBuilder: (context, index) {
               final story = stories[index];
+              final heroTag = 'home-story-${story.id}';
 
               return SizedBox(
                 width: cardWidth,
                 child: _SuccessStoryCard(
                   title: story.title,
                   imageUrl: story.imageUrl,
+                  heroTag: heroTag,
                   onTap: () {
                     if (onStoryTap != null) {
                       onStoryTap!(story);
                     } else {
-                      context.push('/home/stories');
+                      context.push(
+                        '/home/stories/${story.id}',
+                        extra: {'heroTag': heroTag, 'imageUrl': story.imageUrl},
+                      );
                     }
                   },
                 ),
@@ -117,11 +122,13 @@ class HomeSuccessStoriesSection extends StatelessWidget {
 class _SuccessStoryCard extends StatelessWidget {
   final String title;
   final String? imageUrl;
+  final String? heroTag;
   final VoidCallback onTap;
 
   const _SuccessStoryCard({
     required this.title,
     required this.imageUrl,
+    this.heroTag,
     required this.onTap,
   });
 
@@ -146,9 +153,7 @@ class _SuccessStoryCard extends StatelessWidget {
         color: colors.surface,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(20),
-          side: BorderSide(
-            color: colors.outlineVariant.withValues(alpha: 0.7),
-          ),
+          side: BorderSide(color: colors.outlineVariant.withValues(alpha: 0.7)),
         ),
         clipBehavior: Clip.antiAlias,
         child: InkWell(
@@ -156,15 +161,19 @@ class _SuccessStoryCard extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              SizedBox(
+              AppNetworkImage(
+                imageUrl: imageUrl,
                 height: 112,
-                child: _StoryImage(imageUrl: imageUrl),
+                borderRadius: const BorderRadius.vertical(
+                  top: Radius.circular(20),
+                ),
+                kind: ImageKind.story,
+                heroTag: heroTag,
+                semanticLabel: title,
               ),
               Expanded(
                 child: Padding(
-                  padding: const EdgeInsetsDirectional.fromSTEB(
-                    12, 8, 12, 10,
-                  ),
+                  padding: const EdgeInsetsDirectional.fromSTEB(12, 8, 12, 10),
                   child: Align(
                     alignment: AlignmentDirectional.centerStart,
                     child: Text(
@@ -182,63 +191,6 @@ class _SuccessStoryCard extends StatelessWidget {
               ),
             ],
           ),
-        ),
-      ),
-    );
-  }
-}
-
-class _StoryImage extends StatelessWidget {
-  final String? imageUrl;
-
-  const _StoryImage({required this.imageUrl});
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
-
-    if (imageUrl == null || imageUrl!.isEmpty) {
-      return _buildPlaceholder(colors);
-    }
-
-    return Image.network(
-      imageUrl!,
-      fit: BoxFit.cover,
-      loadingBuilder: (context, child, progress) {
-        if (progress == null) return child;
-
-        return ColoredBox(
-          color: colors.surfaceContainerLow,
-          child: const Center(
-            child: SizedBox(
-              width: 20,
-              height: 20,
-              child: CircularProgressIndicator(strokeWidth: 2),
-            ),
-          ),
-        );
-      },
-      errorBuilder: (_, _, _) => _buildPlaceholder(colors),
-    );
-  }
-
-  Widget _buildPlaceholder(ColorScheme colors) {
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [
-            colors.secondaryContainer,
-            colors.surfaceContainerLow,
-          ],
-        ),
-      ),
-      child: Center(
-        child: Icon(
-          Icons.photo_outlined,
-          size: 28,
-          color: colors.primary.withValues(alpha: 0.45),
         ),
       ),
     );

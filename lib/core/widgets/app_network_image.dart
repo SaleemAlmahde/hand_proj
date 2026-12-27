@@ -84,17 +84,11 @@ class _AppNetworkImageState extends State<AppNetworkImage> {
     Widget child = _buildContent(context);
 
     if (widget.borderRadius != null) {
-      child = ClipRRect(
-        borderRadius: widget.borderRadius!,
-        child: child,
-      );
+      child = ClipRRect(borderRadius: widget.borderRadius!, child: child);
     }
 
     if (widget.aspectRatio != null) {
-      child = AspectRatio(
-        aspectRatio: widget.aspectRatio!,
-        child: child,
-      );
+      child = AspectRatio(aspectRatio: widget.aspectRatio!, child: child);
     }
 
     if (widget.width != null || widget.height != null) {
@@ -108,14 +102,18 @@ class _AppNetworkImageState extends State<AppNetworkImage> {
     if (widget.heroTag != null) {
       child = Hero(
         tag: widget.heroTag!,
-        child: child,
-      );
-    }
-
-    if (widget.semanticLabel != null) {
-      child = Semantics(
-        image: true,
-        label: widget.semanticLabel,
+        flightShuttleBuilder: (
+          flightContext,
+          animation,
+          flightDirection,
+          fromHeroContext,
+          toHeroContext,
+        ) {
+          final targetHero = flightDirection == HeroFlightDirection.push
+              ? fromHeroContext.widget as Hero
+              : toHeroContext.widget as Hero;
+          return targetHero.child;
+        },
         child: child,
       );
     }
@@ -129,87 +127,121 @@ class _AppNetworkImageState extends State<AppNetworkImage> {
       return _EmptyPlaceholder(kind: widget.kind);
     }
 
+    final dpr = MediaQuery.devicePixelRatioOf(context);
+    final disableAnimations = MediaQuery.disableAnimationsOf(context);
+    final colors = Theme.of(context).colorScheme;
+    final placeholderColor = Color.lerp(
+      colors.surfaceContainerHighest,
+      colors.primary,
+      0.05,
+    )!;
+
+    // للصور ذات Hero (أو memCacheWidth يدوي): نتجاوز LayoutBuilder
+    // ونوحّد الدقة على عرض الشاشة حتى لا يتغيّر مفتاح الكاش أثناء الطيران.
+    if (widget.memCacheWidth != null || widget.heroTag != null) {
+      final screenWidth = MediaQuery.sizeOf(context).width;
+      final cacheWidth =
+          widget.memCacheWidth ??
+          (screenWidth.isFinite && screenWidth > 0
+              ? (screenWidth * dpr).round()
+              : null);
+
+      return _buildCachedImage(
+        url: url,
+        cacheWidth: cacheWidth,
+        cacheHeight: null,
+        disableAnimations: disableAnimations,
+        placeholderColor: placeholderColor,
+        highlightColor: colors.surface,
+      );
+    }
+
     return LayoutBuilder(
       builder: (context, constraints) {
-        final dpr = MediaQuery.devicePixelRatioOf(context);
-        final disableAnimations = MediaQuery.disableAnimationsOf(context);
-        final colors = Theme.of(context).colorScheme;
-        final placeholderColor = Color.lerp(
-          colors.surfaceContainerHighest,
-          colors.primary,
-          0.05,
-        )!;
-
-        int? resolvedCacheWidth = widget.memCacheWidth;
+        int? resolvedCacheWidth;
         int? resolvedCacheHeight;
 
-        if (resolvedCacheWidth == null) {
-          final logicalWidth = widget.width ?? constraints.maxWidth;
-          final logicalHeight = widget.height ?? constraints.maxHeight;
+        final logicalWidth = constraints.maxWidth;
+        final logicalHeight = constraints.maxHeight;
 
-          if (logicalWidth.isFinite && logicalWidth > 0) {
-            resolvedCacheWidth = (logicalWidth * dpr).round();
-          } else if (logicalHeight.isFinite && logicalHeight > 0) {
-            resolvedCacheHeight = (logicalHeight * dpr).round();
-          }
+        if (logicalWidth.isFinite && logicalWidth > 0) {
+          resolvedCacheWidth = _bucketPixels(logicalWidth * dpr);
+        } else if (logicalHeight.isFinite && logicalHeight > 0) {
+          resolvedCacheHeight = _bucketPixels(logicalHeight * dpr);
         }
 
-        return CachedNetworkImage(
-          key: ValueKey('$url#$_retryCount'),
-          imageUrl: url,
-          cacheManager: AppImageCacheManager.instance,
-          width: widget.width,
-          height: widget.height,
-          fit: widget.fit,
-          alignment: widget.alignment,
-          memCacheWidth: resolvedCacheWidth,
-          memCacheHeight: resolvedCacheHeight,
-          fadeInDuration: disableAnimations
-              ? Duration.zero
-              : const Duration(milliseconds: 260),
-          fadeOutDuration: disableAnimations
-              ? Duration.zero
-              : const Duration(milliseconds: 160),
-          // يُضاف GestureDetector فقط عند تفعيل المعاينة وبعد نجاح التحميل
-          imageBuilder: widget.enablePreview
-              ? (context, imageProvider) => GestureDetector(
-                  onTap: () => AppImageViewer.show(
-                    context,
-                    imageUrl: url,
-                    semanticLabel: widget.semanticLabel,
-                  ),
-                  child: Image(
-                    image: imageProvider,
-                    width: widget.width,
-                    height: widget.height,
-                    fit: widget.fit,
-                    alignment: widget.alignment,
-                  ),
-                )
-              : null,
-          placeholder: (context, imageUrl) => disableAnimations
-              ? ColoredBox(color: placeholderColor)
-              : _ShimmerBox(
-                  baseColor: placeholderColor,
-                  highlightColor: colors.surface,
-                ),
-          errorWidget: (context, imageUrl, error) => _ErrorFallback(
-            backgroundColor: placeholderColor,
-            retryable: widget.retryable,
-            isRetrying: _isRetrying,
-            onRetry: () => _handleRetry(url),
-          ),
+        return _buildCachedImage(
+          url: url,
+          cacheWidth: resolvedCacheWidth,
+          cacheHeight: resolvedCacheHeight,
+          disableAnimations: disableAnimations,
+          placeholderColor: placeholderColor,
+          highlightColor: colors.surface,
         );
       },
+    );
+  }
+
+  Widget _buildCachedImage({
+    required String url,
+    required int? cacheWidth,
+    required int? cacheHeight,
+    required bool disableAnimations,
+    required Color placeholderColor,
+    required Color highlightColor,
+  }) {
+    return CachedNetworkImage(
+      key: ValueKey('$url#$_retryCount'),
+      imageUrl: url,
+      cacheManager: AppImageCacheManager.instance,
+      width: widget.width,
+      height: widget.height,
+      fit: widget.fit,
+      alignment: widget.alignment,
+      memCacheWidth: cacheWidth,
+      memCacheHeight: cacheHeight,
+      fadeInDuration: disableAnimations
+          ? Duration.zero
+          : const Duration(milliseconds: 260),
+      fadeOutDuration: disableAnimations
+          ? Duration.zero
+          : const Duration(milliseconds: 160),
+      // يُضاف GestureDetector فقط عند تفعيل المعاينة وبعد نجاح التحميل
+      imageBuilder: widget.enablePreview
+          ? (context, imageProvider) => GestureDetector(
+              onTap: () => AppImageViewer.show(
+                context,
+                imageUrl: url,
+                semanticLabel: widget.semanticLabel,
+              ),
+              child: Image(
+                image: imageProvider,
+                width: widget.width,
+                height: widget.height,
+                fit: widget.fit,
+                alignment: widget.alignment,
+                gaplessPlayback: true,
+              ),
+            )
+          : null,
+      placeholder: (context, imageUrl) => disableAnimations
+          ? ColoredBox(color: placeholderColor)
+          : _ShimmerBox(
+              baseColor: placeholderColor,
+              highlightColor: highlightColor,
+            ),
+      errorWidget: (context, imageUrl, error) => _ErrorFallback(
+        backgroundColor: placeholderColor,
+        retryable: widget.retryable,
+        isRetrying: _isRetrying,
+        onRetry: () => _handleRetry(url),
+      ),
     );
   }
 }
 
 class _ShimmerBox extends StatefulWidget {
-  const _ShimmerBox({
-    required this.baseColor,
-    required this.highlightColor,
-  });
+  const _ShimmerBox({required this.baseColor, required this.highlightColor});
 
   final Color baseColor;
   final Color highlightColor;
@@ -393,4 +425,8 @@ double _finiteShortestSide(BoxConstraints constraints, {double fallback = 64}) {
   if (w.isFinite) return w;
   if (h.isFinite) return h;
   return fallback;
+}
+
+int _bucketPixels(double pixels) {
+  return ((pixels / 256).ceil() * 256).clamp(128, 2048);
 }

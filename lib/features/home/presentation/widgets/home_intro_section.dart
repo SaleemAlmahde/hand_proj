@@ -1,13 +1,11 @@
+import 'package:hand_proj/core/widgets/app_network_image.dart';
 import 'package:hand_proj/l10n/generated/app_localizations.dart';
 import 'package:material_ui/material_ui.dart';
 
 class HomeIntroSection extends StatelessWidget {
   final String imagePath;
 
-  const HomeIntroSection({
-    super.key,
-    required this.imagePath,
-  });
+  const HomeIntroSection({super.key, required this.imagePath});
 
   @override
   Widget build(BuildContext context) {
@@ -52,7 +50,10 @@ class HomeIntroSection extends StatelessWidget {
               borderRadius: BorderRadius.circular(24),
               child: AspectRatio(
                 aspectRatio: 1.75,
-                child: _IntroImage(imagePath: imagePath),
+                child: _IntroImage(
+                  imagePath: imagePath,
+                  semanticLabel: l10n.organizationName,
+                ),
               ),
             ),
           ),
@@ -64,58 +65,29 @@ class HomeIntroSection extends StatelessWidget {
 
 class _IntroImage extends StatelessWidget {
   final String imagePath;
+  final String semanticLabel;
 
-  const _IntroImage({required this.imagePath});
+  const _IntroImage({required this.imagePath, required this.semanticLabel});
 
   @override
   Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
+    final path = imagePath.trim();
 
-    Widget placeholder() => DecoratedBox(
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [
-            colors.secondaryContainer,
-            colors.surfaceContainerLow,
-          ],
-        ),
-      ),
-      child: Center(
-        child: Icon(
-          Icons.image_outlined,
-          size: 44,
-          color: colors.primary.withValues(alpha: 0.45),
-        ),
-      ),
-    );
-
-    if (imagePath.startsWith('http')) {
-      return Image.network(
-        imagePath,
-        fit: BoxFit.cover,
-        loadingBuilder: (context, child, progress) {
-          if (progress == null) return child;
-          return ColoredBox(
-            color: colors.surfaceContainerLow,
-            child: const Center(
-              child: SizedBox(
-                width: 24,
-                height: 24,
-                child: CircularProgressIndicator(strokeWidth: 2),
-              ),
-            ),
-          );
-        },
-        errorBuilder: (_, _, _) => placeholder(),
+    if (path.isEmpty || path.startsWith('http')) {
+      return AppNetworkImage(
+        imageUrl: path,
+        kind: ImageKind.generic,
+        retryable: true,
+        semanticLabel: semanticLabel,
+        enablePreview: true,
       );
     }
 
     return Image.asset(
-      imagePath,
+      path,
       fit: BoxFit.cover,
-      errorBuilder: (_, _, _) => placeholder(),
+      errorBuilder: (_, _, _) =>
+          const AppNetworkImage(imageUrl: null, kind: ImageKind.generic,),
     );
   }
 }

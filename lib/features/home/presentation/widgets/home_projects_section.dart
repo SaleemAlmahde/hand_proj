@@ -97,7 +97,10 @@ class HomeProjectsSection extends StatelessWidget {
                   project: project,
                   isHomeCard: true,
                   onTap: () {
-                    context.push('/projects/details/${project.id}');
+                    context.push(
+                      '/home/projects/${project.id}',
+                      extra: project.coverImageUrl,
+                    );
                   },
                 ),
               );

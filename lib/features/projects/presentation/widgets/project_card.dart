@@ -1,3 +1,4 @@
+import 'package:hand_proj/core/widgets/app_network_image.dart';
 import 'package:hand_proj/features/home/domain/entities/project_card_entity.dart';
 import 'package:hand_proj/features/home/domain/entities/project_status.dart';
 import 'package:hand_proj/l10n/generated/app_localizations.dart';
@@ -61,9 +62,7 @@ class ProjectCard extends StatelessWidget {
         color: colors.surface,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(radius),
-          side: BorderSide(
-            color: colors.outlineVariant.withValues(alpha: 0.7),
-          ),
+          side: BorderSide(color: colors.outlineVariant.withValues(alpha: 0.7)),
         ),
         clipBehavior: Clip.antiAlias,
         child: isHomeCard
@@ -74,11 +73,7 @@ class ProjectCard extends StatelessWidget {
   }
 
   /// تصميم سلايدر الرئيسية
-  Widget _buildHomeCard(
-    BuildContext context,
-    String? imageUrl,
-    Widget badge,
-  ) {
+  Widget _buildHomeCard(BuildContext context, String? imageUrl, Widget badge) {
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
 
@@ -90,16 +85,18 @@ class ProjectCard extends StatelessWidget {
         children: [
           Stack(
             children: [
-              SizedBox(
+              AppNetworkImage(
+                imageUrl: imageUrl,
                 height: 132,
                 width: double.infinity,
-                child: _ProjectImage(imageUrl: imageUrl),
+                borderRadius: const BorderRadius.vertical(
+                  top: Radius.circular(20),
+                ),
+                kind: ImageKind.project,
+                heroTag: 'home-project-${project.id}',
+                semanticLabel: project.title,
               ),
-              PositionedDirectional(
-                top: 12,
-                start: 12,
-                child: badge,
-              ),
+              PositionedDirectional(top: 12, start: 12, child: badge),
             ],
           ),
           Padding(
@@ -158,7 +155,13 @@ class ProjectCard extends StatelessWidget {
       child: Stack(
         fit: StackFit.expand,
         children: [
-          _ProjectImage(imageUrl: imageUrl),
+          AppNetworkImage(
+            imageUrl: imageUrl,
+            borderRadius: BorderRadius.circular(22),
+            kind: ImageKind.project,
+            heroTag: 'project-${project.id}',
+            semanticLabel: project.title,
+          ),
           DecoratedBox(
             decoration: BoxDecoration(
               gradient: LinearGradient(
@@ -173,11 +176,7 @@ class ProjectCard extends StatelessWidget {
               ),
             ),
           ),
-          PositionedDirectional(
-            top: 14,
-            start: 14,
-            child: badge,
-          ),
+          PositionedDirectional(top: 14, start: 14, child: badge),
           PositionedDirectional(
             start: 16,
             end: 16,
@@ -228,64 +227,6 @@ class ProjectCard extends StatelessWidget {
   }
 }
 
-class _ProjectImage extends StatelessWidget {
-  final String? imageUrl;
-
-  const _ProjectImage({required this.imageUrl});
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
-
-    if (imageUrl == null || imageUrl!.isEmpty) {
-      return _buildPlaceholder(colors);
-    }
-
-    return Image.network(
-      imageUrl!,
-      fit: BoxFit.cover,
-      loadingBuilder: (context, child, progress) {
-        if (progress == null) return child;
-        return ColoredBox(
-          color: colors.surfaceContainerLow,
-          child: const Center(
-            child: SizedBox(
-              width: 22,
-              height: 22,
-              child: CircularProgressIndicator(strokeWidth: 2),
-            ),
-          ),
-        );
-      },
-      errorBuilder: (context, error, stackTrace) {
-        return _buildPlaceholder(colors);
-      },
-    );
-  }
-
-  Widget _buildPlaceholder(ColorScheme colors) {
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [
-            colors.secondaryContainer,
-            colors.surfaceContainerLow,
-          ],
-        ),
-      ),
-      child: Center(
-        child: Icon(
-          Icons.image_not_supported_outlined,
-          size: 32,
-          color: colors.primary.withValues(alpha: 0.45),
-        ),
-      ),
-    );
-  }
-}
-
 class _StatusBadge extends StatelessWidget {
   final String label;
   final Color backgroundColor;
@@ -308,9 +249,9 @@ class _StatusBadge extends StatelessWidget {
       child: Text(
         label,
         maxLines: 1,
-        style: Theme.of(context).textTheme.labelMedium?.copyWith(
-          color: foregroundColor,
-        ),
+        style: Theme.of(
+          context,
+        ).textTheme.labelMedium?.copyWith(color: foregroundColor),
       ),
     );
   }
