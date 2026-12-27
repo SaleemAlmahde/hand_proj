@@ -40,4 +40,6 @@ class ApiEndpoints {
   static const String meOverview = '/me/overview';
   static const String meDonations = '/me/donations';
   static const String meLinks = '/me/links';
+  static const String sponsorshipRequests = '/sponsorship-requests';
+static const String sponsorshipRequestStatus = '/sponsorship-requests/status';
 }

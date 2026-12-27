@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:hand_proj/core/widgets/app_network_image.dart';
 import 'package:hand_proj/core/widgets/header_parts.dart';
 import 'package:hand_proj/core/widgets/page_app_bar.dart';
 import 'package:hand_proj/features/home/domain/entities/project_status.dart';
@@ -10,9 +11,19 @@ import 'package:material_ui/material_ui.dart';
 import '../../../../core/refresh/app_refresh_indicator.dart';
 
 class ProjectDetailsPage extends ConsumerWidget {
-  const ProjectDetailsPage({super.key, required this.projectId});
+  const ProjectDetailsPage({
+    super.key,
+    required this.projectId,
+    this.heroTag,
+    this.initialImageUrl,
+  });
 
   final int projectId;
+  final String? heroTag;
+  final String? initialImageUrl;
+
+  static const double _heroHeight = 310;
+  static const double _sheetOverlap = 28;
 
   String _statusLabel(ProjectStatus status, AppLocalizations l10n) {
     return switch (status) {
@@ -36,6 +47,56 @@ class ProjectDetailsPage extends ConsumerWidget {
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
     final l10n = AppLocalizations.of(context);
+    final trimmedInitial = initialImageUrl?.trim();
+    final hasInitialHero =
+        heroTag != null && trimmedInitial != null && trimmedInitial.isNotEmpty;
+
+    final currentProject = projectAsync.when(
+      skipLoadingOnReload: true,
+      skipLoadingOnRefresh: true,
+      data: (value) => value,
+      loading: () => null,
+      error: (_, _) => null,
+    );
+
+    final allImages = currentProject != null
+        ? {
+            if (currentProject.coverImageUrl?.trim().isNotEmpty ?? false)
+              currentProject.coverImageUrl!.trim(),
+            for (final image in currentProject.images)
+              if (image.url?.trim().isNotEmpty ?? false) image.url!.trim(),
+          }.toList()
+        : <String>[
+            if (trimmedInitial != null && trimmedInitial.isNotEmpty)
+              trimmedInitial,
+          ];
+
+    Widget buildError() => Center(
+      child: Padding(
+        padding: const EdgeInsets.all(24),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(Icons.error_outline_rounded, size: 42, color: colors.error),
+            const SizedBox(height: 12),
+            Text(
+              l10n.projectLoadError,
+              textAlign: TextAlign.center,
+              style: theme.textTheme.bodyMedium?.copyWith(
+                color: colors.onSurfaceVariant,
+              ),
+            ),
+            const SizedBox(height: 16),
+            FilledButton(
+              onPressed: () {
+                ref.invalidate(projectDetailsProvider(projectId));
+              },
+              child: Text(l10n.tryAgain),
+            ),
+          ],
+        ),
+      ),
+    );
 
     return Scaffold(
       backgroundColor: colors.surface,
@@ -43,194 +104,172 @@ class ProjectDetailsPage extends ConsumerWidget {
         children: [
           Column(
             children: [
-              Expanded(
-                child: projectAsync.when(
-                  skipLoadingOnReload: true,
-                  skipLoadingOnRefresh: true,
-                  loading: () => Center(
-                    child: CircularProgressIndicator(color: colors.primary),
-                  ),
-                  error: (error, stackTrace) => Center(
-                    child: Padding(
-                      padding: const EdgeInsets.all(24),
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Icon(
-                            Icons.error_outline_rounded,
-                            size: 42,
-                            color: colors.error,
-                          ),
-                          const SizedBox(height: 12),
-                          Text(
-                            l10n.projectLoadError,
-                            textAlign: TextAlign.center,
-                            style: theme.textTheme.bodyMedium?.copyWith(
-                              color: colors.onSurfaceVariant,
-                            ),
-                          ),
-                          const SizedBox(height: 16),
-                          FilledButton(
-                            onPressed: () {
-                              ref.invalidate(projectDetailsProvider(projectId));
-                            },
-                            child: Text(l10n.tryAgain),
-                          ),
-                        ],
-                      ),
+              if (currentProject == null && !hasInitialHero)
+                Expanded(
+                  child: projectAsync.when(
+                    skipLoadingOnReload: true,
+                    skipLoadingOnRefresh: true,
+                    loading: () => Center(
+                      child: CircularProgressIndicator(color: colors.primary),
                     ),
+                    error: (_, _) => buildError(),
+                    data: (_) => const SizedBox.shrink(),
                   ),
-                  data: (project) {
-                    final locations = project.locations
-                        .where(
-                          (location) =>
-                              location.name != null &&
-                              location.name!.trim().isNotEmpty,
-                        )
-                        .toList();
+                )
+              else
+                Expanded(
+                  child: AppRefreshIndicator(
+                    child: SingleChildScrollView(
+                      physics: currentProject != null
+                          ? const AlwaysScrollableScrollPhysics()
+                          : const NeverScrollableScrollPhysics(),
+                      child: Stack(
+                        children: [
+                          // معرض الصور العلوي ثابت في مكانه لا يُهدم عند وصول البيانات
+                          SizedBox(
+                            height: _heroHeight,
+                            width: double.infinity,
+                            child: _ProjectImagesCarousel(
+                              imageUrls: allImages,
+                              bottomOverlayInset: _sheetOverlap,
+                              heroTag: heroTag,
+                              // قيمة غير null دائماً حتى لا يتبدّل غلاف Semantics داخل AppNetworkImage
+                              semanticLabel: currentProject?.title?.trim() ?? '',
+                            ),
+                          ),
 
-                    // دمج صورة الغلاف مع بقية الصور بدون تكرار
-                    final imageSet = <String>{};
-                    if (project.coverImageUrl != null &&
-                        project.coverImageUrl!.trim().isNotEmpty) {
-                      imageSet.add(project.coverImageUrl!.trim());
-                    }
-                    for (final image in project.images) {
-                      final url = image.url?.trim();
-                      if (url != null && url.isNotEmpty) {
-                        imageSet.add(url);
-                      }
-                    }
-                    final allImages = imageSet.toList();
-
-                    final (badgeBg, badgeFg) = _statusColors(
-                      project.status,
-                      colors,
-                    );
-
-                    const double heroHeight = 310;
-                    const double sheetOverlap = 28;
-
-                    return AppRefreshIndicator(
-                      child: SingleChildScrollView(
-                        physics: const AlwaysScrollableScrollPhysics(),
-                        child: Stack(
-                          children: [
-                            // معرض الصور العلوي
-                            SizedBox(
-                              height: heroHeight,
-                              width: double.infinity,
-                              child: _ProjectImagesCarousel(
-                                imageUrls: allImages,
-                                bottomOverlayInset: sheetOverlap,
+                          // ورقة التفاصيل البيضاء المتداخلة مع أسفل الصورة
+                          Container(
+                            width: double.infinity,
+                            margin: const EdgeInsets.only(
+                              top: _heroHeight - _sheetOverlap,
+                            ),
+                            decoration: BoxDecoration(
+                              color: colors.surface,
+                              borderRadius: const BorderRadius.vertical(
+                                top: Radius.circular(28),
                               ),
                             ),
-
-                            // ورقة التفاصيل البيضاء المتداخلة مع أسفل الصورة
-                            Container(
-                              width: double.infinity,
-                              margin: const EdgeInsets.only(
-                                top: heroHeight - sheetOverlap,
-                              ),
-                              decoration: BoxDecoration(
-                                color: colors.surface,
-                                borderRadius: const BorderRadius.vertical(
-                                  top: Radius.circular(28),
+                            padding: const EdgeInsets.fromLTRB(20, 24, 20, 28),
+                            child: projectAsync.when(
+                              skipLoadingOnReload: true,
+                              skipLoadingOnRefresh: true,
+                              loading: () => Padding(
+                                padding: const EdgeInsets.symmetric(
+                                  vertical: 56,
+                                ),
+                                child: Center(
+                                  child: CircularProgressIndicator(
+                                    color: colors.primary,
+                                  ),
                                 ),
                               ),
-                              padding: const EdgeInsets.fromLTRB(
-                                20,
-                                24,
-                                20,
-                                28,
-                              ),
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  // العنوان + شارة الحالة
-                                  Row(
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.start,
-                                    children: [
-                                      Expanded(
-                                        child: (project.title != null &&
-                                                project.title!
-                                                    .trim()
-                                                    .isNotEmpty)
-                                            ? Semantics(
-                                                header: true,
-                                                child: Text(
-                                                  project.title!.trim(),
-                                                  style: theme
-                                                      .textTheme.headlineSmall
-                                                      ?.copyWith(
-                                                    color: colors.primary,
-                                                    fontWeight: FontWeight.w700,
-                                                    height: 1.35,
+                              error: (_, _) => buildError(),
+                              data: (project) {
+                                final locations = project.locations
+                                    .where(
+                                      (location) =>
+                                          location.name != null &&
+                                          location.name!.trim().isNotEmpty,
+                                    )
+                                    .toList();
+
+                                final (badgeBg, badgeFg) = _statusColors(
+                                  project.status,
+                                  colors,
+                                );
+
+                                return Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    // العنوان + شارة الحالة
+                                    Row(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
+                                      children: [
+                                        Expanded(
+                                          child:
+                                              (project.title != null &&
+                                                  project.title!
+                                                      .trim()
+                                                      .isNotEmpty)
+                                              ? Semantics(
+                                                  header: true,
+                                                  child: Text(
+                                                    project.title!.trim(),
+                                                    style: theme
+                                                        .textTheme
+                                                        .headlineSmall
+                                                        ?.copyWith(
+                                                          color: colors.primary,
+                                                          fontWeight:
+                                                              FontWeight.w700,
+                                                          height: 1.35,
+                                                        ),
                                                   ),
+                                                )
+                                              : const SizedBox.shrink(),
+                                        ),
+                                        const SizedBox(width: 12),
+                                        Container(
+                                          padding: const EdgeInsets.symmetric(
+                                            horizontal: 14,
+                                            vertical: 5,
+                                          ),
+                                          decoration: ShapeDecoration(
+                                            color: badgeBg,
+                                            shape: const StadiumBorder(),
+                                          ),
+                                          child: Text(
+                                            _statusLabel(project.status, l10n),
+                                            maxLines: 1,
+                                            style: theme.textTheme.labelMedium
+                                                ?.copyWith(
+                                                  color: badgeFg,
+                                                  fontWeight: FontWeight.w700,
                                                 ),
-                                              )
-                                            : const SizedBox.shrink(),
-                                      ),
-                                      const SizedBox(width: 12),
-                                      Container(
-                                        padding: const EdgeInsets.symmetric(
-                                          horizontal: 14,
-                                          vertical: 5,
-                                        ),
-                                        decoration: ShapeDecoration(
-                                          color: badgeBg,
-                                          shape: const StadiumBorder(),
-                                        ),
-                                        child: Text(
-                                          _statusLabel(project.status, l10n),
-                                          maxLines: 1,
-                                          style: theme.textTheme.labelMedium
-                                              ?.copyWith(
-                                            color: badgeFg,
-                                            fontWeight: FontWeight.w700,
                                           ),
                                         ),
+                                      ],
+                                    ),
+
+                                    // الوصف
+                                    if (project.description != null &&
+                                        project.description!
+                                            .trim()
+                                            .isNotEmpty) ...[
+                                      const SizedBox(height: 12),
+                                      Text(
+                                        project.description!.trim(),
+                                        style: theme.textTheme.bodyMedium
+                                            ?.copyWith(
+                                              color: colors.onSurfaceVariant,
+                                              height: 1.7,
+                                            ),
                                       ),
                                     ],
-                                  ),
 
-                                  // الوصف
-                                  if (project.description != null &&
-                                      project.description!
-                                          .trim()
-                                          .isNotEmpty) ...[
-                                    const SizedBox(height: 12),
-                                    Text(
-                                      project.description!.trim(),
-                                      style: theme.textTheme.bodyMedium
-                                          ?.copyWith(
-                                        color: colors.onSurfaceVariant,
-                                        height: 1.7,
+                                    // مواقع المشروع
+                                    if (locations.isNotEmpty) ...[
+                                      const SizedBox(height: 20),
+                                      Divider(
+                                        height: 1,
+                                        color: colors.outlineVariant.withValues(
+                                          alpha: 0.6,
+                                        ),
                                       ),
-                                    ),
-                                  ],
-
-                                  // مواقع المشروع
-                                  if (locations.isNotEmpty) ...[
-                                    const SizedBox(height: 20),
-                                    Divider(
-                                      height: 1,
-                                      color: colors.outlineVariant.withValues(
-                                        alpha: 0.6,
+                                      const SizedBox(height: 20),
+                                      Text(
+                                        l10n.projectLocations,
+                                        style: theme.textTheme.titleLarge
+                                            ?.copyWith(color: colors.primary),
                                       ),
-                                    ),
-                                    const SizedBox(height: 20),
-                                    Text(
-                                      l10n.projectLocations,
-                                      style: theme.textTheme.titleLarge
-                                          ?.copyWith(
-                                        color: colors.primary,
-                                      ),
-                                    ),
-                                    const SizedBox(height: 12),
-                                    for (var i = 0; i < locations.length; i++)
-                                      ...[
+                                      const SizedBox(height: 12),
+                                      for (
+                                        var i = 0;
+                                        i < locations.length;
+                                        i++
+                                      ) ...[
                                         if (i > 0) const SizedBox(height: 10),
                                         _LocationCard(
                                           name: locations[i].name!.trim(),
@@ -241,17 +280,17 @@ class ProjectDetailsPage extends ConsumerWidget {
                                           },
                                         ),
                                       ],
+                                    ],
                                   ],
-                                ],
-                              ),
+                                );
+                              },
                             ),
-                          ],
-                        ),
+                          ),
+                        ],
                       ),
-                    );
-                  },
+                    ),
+                  ),
                 ),
-              ),
 
               // زر التبرع السفلي
               SafeArea(
@@ -292,7 +331,7 @@ class ProjectDetailsPage extends ConsumerWidget {
                 onPressed: () {
                   // TODO: إضافة مشاركة رابط المشروع لاحقاً.
                 },
-                tooltip: "",
+                tooltip: '',
               ),
             ),
           ),
@@ -309,10 +348,14 @@ class _ProjectImagesCarousel extends StatefulWidget {
   const _ProjectImagesCarousel({
     required this.imageUrls,
     required this.bottomOverlayInset,
+    this.heroTag,
+    this.semanticLabel,
   });
 
   final List<String> imageUrls;
   final double bottomOverlayInset;
+  final String? heroTag;
+  final String? semanticLabel;
 
   @override
   State<_ProjectImagesCarousel> createState() => _ProjectImagesCarouselState();
@@ -357,10 +400,12 @@ class _ProjectImagesCarouselState extends State<_ProjectImagesCarousel> {
 
   @override
   Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
-
     if (widget.imageUrls.isEmpty) {
-      return _ImagePlaceholder(colors: colors);
+      return AppNetworkImage(
+        imageUrl: null,
+        kind: ImageKind.project,
+        heroTag: widget.heroTag,
+      );
     }
 
     return Stack(
@@ -373,28 +418,13 @@ class _ProjectImagesCarouselState extends State<_ProjectImagesCarousel> {
             setState(() => _currentIndex = index);
           },
           itemBuilder: (context, index) {
-            return Image.network(
-              widget.imageUrls[index],
-              fit: BoxFit.cover,
-              width: double.infinity,
-              height: double.infinity,
-              loadingBuilder: (context, child, progress) {
-                if (progress == null) return child;
-                return ColoredBox(
-                  color: colors.surfaceContainerLow,
-                  child: Center(
-                    child: SizedBox(
-                      width: 26,
-                      height: 26,
-                      child: CircularProgressIndicator(
-                        strokeWidth: 2.2,
-                        color: colors.primary,
-                      ),
-                    ),
-                  ),
-                );
-              },
-              errorBuilder: (_, _, _) => _ImagePlaceholder(colors: colors),
+            return AppNetworkImage(
+              imageUrl: widget.imageUrls[index],
+              kind: ImageKind.project,
+              enablePreview: true,
+              retryable: true,
+              heroTag: index == 0 ? widget.heroTag : null,
+              semanticLabel: widget.semanticLabel,
             );
           },
         ),
@@ -447,35 +477,6 @@ class _ProjectImagesCarouselState extends State<_ProjectImagesCarousel> {
             ),
           ),
       ],
-    );
-  }
-}
-
-class _ImagePlaceholder extends StatelessWidget {
-  const _ImagePlaceholder({required this.colors});
-
-  final ColorScheme colors;
-
-  @override
-  Widget build(BuildContext context) {
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [
-            colors.secondaryContainer,
-            colors.surfaceContainerLow,
-          ],
-        ),
-      ),
-      child: Center(
-        child: Icon(
-          Icons.image_outlined,
-          size: 46,
-          color: colors.primary.withValues(alpha: 0.45),
-        ),
-      ),
     );
   }
 }

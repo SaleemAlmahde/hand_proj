@@ -78,7 +78,10 @@ class ProjectsPage extends ConsumerWidget {
                       return ProjectCard(
                         project: project,
                         onTap: () {
-                          context.push('/projects/details/${project.id}');
+                          context.push(
+                            '/projects/details/${project.id}',
+                            extra: project.coverImageUrl,
+                          );
                         },
                       );
                     },

@@ -31,12 +31,15 @@ class ApiException implements Exception {
       if (rawErrors is Map) {
         rawErrors.forEach((key, value) {
           if (value is List) {
-            parsedErrors[key.toString()] = value.map((e) {
-              if (e is Map) {
-                return (e['message'] ?? e['code'] ?? '').toString();
-              }
-              return e.toString();
-            }).where((s) => s.isNotEmpty).toList();
+            parsedErrors[key.toString()] = value
+                .map((e) {
+                  if (e is Map) {
+                    return (e['message'] ?? e['code'] ?? '').toString();
+                  }
+                  return e.toString();
+                })
+                .where((s) => s.isNotEmpty)
+                .toList();
           } else if (value is Map) {
             final msg = (value['message'] ?? value['code'] ?? '').toString();
             if (msg.isNotEmpty) {
@@ -165,6 +168,10 @@ class ApiException implements Exception {
             : 'Please sign in to continue.';
       case 'NOT_FOUND':
         return isAr ? 'العنصر المطلوب غير موجود' : 'Resource not found.';
+      case 'REQUEST_NOT_FOUND':
+        return isAr
+            ? 'لم يتم العثور على طلب كفالة بهذا الرقم'
+            : 'Sponsorship request not found.';
       case 'NETWORK_ERROR':
         return isAr
             ? 'تعذّر الاتصال بالخادم، تحقق من الإنترنت'
@@ -182,7 +189,9 @@ class ApiException implements Exception {
       return 'البريد الإلكتروني غير صالح';
     }
     if (lower.contains('phone') &&
-        (lower.contains('format') || lower.contains('regex') || lower.contains('valid'))) {
+        (lower.contains('format') ||
+            lower.contains('regex') ||
+            lower.contains('valid'))) {
       return 'أدخل بريد إلكتروني صحيح أو رقم هاتف دولي (مثال: +963...)';
     }
     if (lower.contains('already been taken') || lower.contains('unique')) {

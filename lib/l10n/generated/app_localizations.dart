@@ -394,6 +394,294 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Submit a sponsorship request and connect safely through a supervised channel—no account required.'**
   String get onboardingStep3Description;
+
+  /// No description provided for @channelTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'My Channel'**
+  String get channelTitle;
+
+  /// No description provided for @channelSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Sponsorship & Communication'**
+  String get channelSubtitle;
+
+  /// No description provided for @channelRequestTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Request Sponsorship'**
+  String get channelRequestTitle;
+
+  /// No description provided for @channelRequestSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Submit a new request'**
+  String get channelRequestSubtitle;
+
+  /// No description provided for @channelTrackTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Track Request'**
+  String get channelTrackTitle;
+
+  /// No description provided for @channelTrackSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your request number to check its status'**
+  String get channelTrackSubtitle;
+
+  /// No description provided for @channelOpenTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Open Channel'**
+  String get channelOpenTitle;
+
+  /// No description provided for @channelOpenSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your secret code'**
+  String get channelOpenSubtitle;
+
+  /// No description provided for @channelCodeHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Secret code'**
+  String get channelCodeHint;
+
+  /// No description provided for @channelOpenButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Open'**
+  String get channelOpenButton;
+
+  /// No description provided for @channelComingSoon.
+  ///
+  /// In en, this message translates to:
+  /// **'Chat feature is coming soon'**
+  String get channelComingSoon;
+
+  /// No description provided for @sponsorshipRequestPageTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Sponsorship Request'**
+  String get sponsorshipRequestPageTitle;
+
+  /// No description provided for @sponsorshipNameLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Full Name'**
+  String get sponsorshipNameLabel;
+
+  /// No description provided for @sponsorshipNameHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your full name'**
+  String get sponsorshipNameHint;
+
+  /// No description provided for @sponsorshipNameRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Name is required'**
+  String get sponsorshipNameRequired;
+
+  /// No description provided for @sponsorshipPhoneLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Phone Number'**
+  String get sponsorshipPhoneLabel;
+
+  /// No description provided for @sponsorshipPhoneHint.
+  ///
+  /// In en, this message translates to:
+  /// **'+447700900123'**
+  String get sponsorshipPhoneHint;
+
+  /// No description provided for @sponsorshipEmailLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Email Address'**
+  String get sponsorshipEmailLabel;
+
+  /// No description provided for @sponsorshipEmailHint.
+  ///
+  /// In en, this message translates to:
+  /// **'name@example.com'**
+  String get sponsorshipEmailHint;
+
+  /// No description provided for @sponsorshipEmailInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a valid email address'**
+  String get sponsorshipEmailInvalid;
+
+  /// No description provided for @sponsorshipContactHelper.
+  ///
+  /// In en, this message translates to:
+  /// **'Provide a phone number or email (at least one)'**
+  String get sponsorshipContactHelper;
+
+  /// No description provided for @sponsorshipContactRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Please enter at least a phone number or email'**
+  String get sponsorshipContactRequired;
+
+  /// No description provided for @sponsorshipOrphansLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Number of Orphans'**
+  String get sponsorshipOrphansLabel;
+
+  /// No description provided for @sponsorshipMessageLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Message (optional)'**
+  String get sponsorshipMessageLabel;
+
+  /// No description provided for @sponsorshipMessageHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Write any additional notes...'**
+  String get sponsorshipMessageHint;
+
+  /// No description provided for @sponsorshipSubmitButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Submit Request'**
+  String get sponsorshipSubmitButton;
+
+  /// No description provided for @sponsorshipConfirmTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Request Submitted Successfully'**
+  String get sponsorshipConfirmTitle;
+
+  /// No description provided for @sponsorshipConfirmSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Save your request number to track its status later'**
+  String get sponsorshipConfirmSubtitle;
+
+  /// No description provided for @sponsorshipRequestNoLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Request Number'**
+  String get sponsorshipRequestNoLabel;
+
+  /// No description provided for @sponsorshipStatusLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Status'**
+  String get sponsorshipStatusLabel;
+
+  /// No description provided for @sponsorshipCreatedAtLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Submitted On'**
+  String get sponsorshipCreatedAtLabel;
+
+  /// No description provided for @sponsorshipDecidedAtLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Decision Date'**
+  String get sponsorshipDecidedAtLabel;
+
+  /// No description provided for @sponsorshipCopyTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy request number'**
+  String get sponsorshipCopyTooltip;
+
+  /// No description provided for @sponsorshipCopiedMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Request number copied'**
+  String get sponsorshipCopiedMessage;
+
+  /// No description provided for @sponsorshipTrackNowButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Track Request'**
+  String get sponsorshipTrackNowButton;
+
+  /// No description provided for @sponsorshipBackToChannelButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Back to My Channel'**
+  String get sponsorshipBackToChannelButton;
+
+  /// No description provided for @sponsorshipTrackPageTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Track Request'**
+  String get sponsorshipTrackPageTitle;
+
+  /// No description provided for @sponsorshipTrackInputHint.
+  ///
+  /// In en, this message translates to:
+  /// **'SR-2026-XXXXXX'**
+  String get sponsorshipTrackInputHint;
+
+  /// No description provided for @sponsorshipTrackCodeRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Please enter the request number'**
+  String get sponsorshipTrackCodeRequired;
+
+  /// No description provided for @sponsorshipTrackButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Check Status'**
+  String get sponsorshipTrackButton;
+
+  /// No description provided for @sponsorshipStatusUnderReview.
+  ///
+  /// In en, this message translates to:
+  /// **'Under Review'**
+  String get sponsorshipStatusUnderReview;
+
+  /// No description provided for @sponsorshipStatusApproved.
+  ///
+  /// In en, this message translates to:
+  /// **'Approved'**
+  String get sponsorshipStatusApproved;
+
+  /// No description provided for @sponsorshipStatusRejected.
+  ///
+  /// In en, this message translates to:
+  /// **'Rejected'**
+  String get sponsorshipStatusRejected;
+
+  /// No description provided for @sponsorshipTrackEmptyHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the tracking number you received upon submission to check its current status'**
+  String get sponsorshipTrackEmptyHint;
+
+  /// No description provided for @sponsorshipBackTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Back'**
+  String get sponsorshipBackTooltip;
+
+  /// No description provided for @channelNoAccountNote.
+  ///
+  /// In en, this message translates to:
+  /// **'No account or donation required.'**
+  String get channelNoAccountNote;
+
+  /// No description provided for @imageRetry.
+  ///
+  /// In en, this message translates to:
+  /// **'Retry'**
+  String get imageRetry;
+
+  /// No description provided for @imageClose.
+  ///
+  /// In en, this message translates to:
+  /// **'Close'**
+  String get imageClose;
 }
 
 class _AppLocalizationsDelegate

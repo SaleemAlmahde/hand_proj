@@ -48,7 +48,9 @@ class HomePage extends ConsumerWidget {
                       const SizedBox(height: 16),
                       HomeProjectsSection(projects: homeData.latestProjects),
                       const SizedBox(height: 8),
-                      HomeSuccessStoriesSection(stories: homeData.successStories,),
+                      HomeSuccessStoriesSection(
+                        stories: homeData.successStories,
+                      ),
                       const SizedBox(height: 8),
                       HomeSocialPostsSection(
                         posts: homeData.socialPosts,
@@ -63,7 +65,6 @@ class HomePage extends ConsumerWidget {
                           }
                         },
                       ),
-                      const SizedBox(height: 8),
                     ],
                   ),
                 ),

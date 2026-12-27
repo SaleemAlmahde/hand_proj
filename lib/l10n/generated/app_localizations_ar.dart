@@ -161,4 +161,152 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get onboardingStep3Description =>
       'قدّم طلب كفالة وتواصل عبر قناة مباشرة بإشراف المنظمة، ومن دون الحاجة لحساب.';
+
+  @override
+  String get channelTitle => 'قناتي';
+
+  @override
+  String get channelSubtitle => 'الكفالة والتواصل';
+
+  @override
+  String get channelRequestTitle => 'طلب كفالة';
+
+  @override
+  String get channelRequestSubtitle => 'أرسل طلباً جديداً';
+
+  @override
+  String get channelTrackTitle => 'متابعة الطلب';
+
+  @override
+  String get channelTrackSubtitle => 'أدخل رقم الطلب لمعرفة حالته';
+
+  @override
+  String get channelOpenTitle => 'فتح القناة';
+
+  @override
+  String get channelOpenSubtitle => 'أدخل المعرّف السري';
+
+  @override
+  String get channelCodeHint => 'المعرف السري';
+
+  @override
+  String get channelOpenButton => 'فتح';
+
+  @override
+  String get channelComingSoon => 'ميزة المحادثة ستتوفر قريباً';
+
+  @override
+  String get sponsorshipRequestPageTitle => 'طلب كفالة';
+
+  @override
+  String get sponsorshipNameLabel => 'الاسم الكامل';
+
+  @override
+  String get sponsorshipNameHint => 'أدخل اسمك الكامل';
+
+  @override
+  String get sponsorshipNameRequired => 'الاسم مطلوب';
+
+  @override
+  String get sponsorshipPhoneLabel => 'رقم الهاتف';
+
+  @override
+  String get sponsorshipPhoneHint => '+447700900123';
+
+  @override
+  String get sponsorshipEmailLabel => 'البريد الإلكتروني';
+
+  @override
+  String get sponsorshipEmailHint => 'name@example.com';
+
+  @override
+  String get sponsorshipEmailInvalid => 'أدخل بريداً إلكترونياً صحيحاً';
+
+  @override
+  String get sponsorshipContactHelper =>
+      'أدخل رقم الهاتف أو البريد الإلكتروني (يكفي أحدهما)';
+
+  @override
+  String get sponsorshipContactRequired =>
+      'يرجى إدخال رقم الهاتف أو البريد الإلكتروني على الأقل';
+
+  @override
+  String get sponsorshipOrphansLabel => 'عدد الأيتام';
+
+  @override
+  String get sponsorshipMessageLabel => 'رسالة (اختياري)';
+
+  @override
+  String get sponsorshipMessageHint => 'اكتب أي ملاحظات إضافية...';
+
+  @override
+  String get sponsorshipSubmitButton => 'إرسال الطلب';
+
+  @override
+  String get sponsorshipConfirmTitle => 'تم استلام طلبك بنجاح';
+
+  @override
+  String get sponsorshipConfirmSubtitle =>
+      'احتفظ برقم الطلب لمتابعة حالته لاحقاً';
+
+  @override
+  String get sponsorshipRequestNoLabel => 'رقم الطلب';
+
+  @override
+  String get sponsorshipStatusLabel => 'الحالة';
+
+  @override
+  String get sponsorshipCreatedAtLabel => 'تاريخ التقديم';
+
+  @override
+  String get sponsorshipDecidedAtLabel => 'تاريخ القرار';
+
+  @override
+  String get sponsorshipCopyTooltip => 'نسخ رقم الطلب';
+
+  @override
+  String get sponsorshipCopiedMessage => 'تم نسخ رقم الطلب';
+
+  @override
+  String get sponsorshipTrackNowButton => 'متابعة الطلب';
+
+  @override
+  String get sponsorshipBackToChannelButton => 'العودة إلى قناتي';
+
+  @override
+  String get sponsorshipTrackPageTitle => 'متابعة الطلب';
+
+  @override
+  String get sponsorshipTrackInputHint => 'SR-2026-XXXXXX';
+
+  @override
+  String get sponsorshipTrackCodeRequired => 'يرجى إدخال رقم الطلب';
+
+  @override
+  String get sponsorshipTrackButton => 'تحقق من الحالة';
+
+  @override
+  String get sponsorshipStatusUnderReview => 'قيد المراجعة';
+
+  @override
+  String get sponsorshipStatusApproved => 'تمت الموافقة';
+
+  @override
+  String get sponsorshipStatusRejected => 'رُفض';
+
+  @override
+  String get sponsorshipTrackEmptyHint =>
+      'أدخل رقم الطلب الذي حصلت عليه عند التقديم لمعرفة حالته الحالية';
+
+  @override
+  String get sponsorshipBackTooltip => 'رجوع';
+
+  @override
+  String get channelNoAccountNote => 'لا يشترط حساب ولا تبرع.';
+
+  @override
+  String get imageRetry => 'إعادة المحاولة';
+
+  @override
+  String get imageClose => 'إغلاق';
 }
