@@ -19,18 +19,92 @@ class HomePage extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final homeAsync = ref.watch(homeDataProvider);
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+    final isAr = Localizations.localeOf(context).languageCode == 'ar';
+
     return SafeArea(
       bottom: false,
       child: Scaffold(
         appBar: const PageAppBar(),
-        body: homeAsync.when(
-          skipLoadingOnReload: true,
-          skipLoadingOnRefresh: true,
-          loading: () => const Center(child: CircularProgressIndicator()),
-          error: (error, stackTrace) => Center(child: Text('Error: $error')),
-          data: (homeData) {
-            return AppRefreshIndicator(
-              child: SingleChildScrollView(
+        body: AppRefreshIndicator(
+          child: homeAsync.when(
+            skipLoadingOnReload: true,
+    skipLoadingOnRefresh: true,
+            loading: () => const Center(child: CircularProgressIndicator()),
+            error: (error, stackTrace) => LayoutBuilder(
+              builder: (context, constraints) {
+                return SingleChildScrollView(
+                  physics: const AlwaysScrollableScrollPhysics(),
+                  child: ConstrainedBox(
+                    constraints: BoxConstraints(
+                      minHeight: constraints.maxHeight,
+                    ),
+                    child: Center(
+                      child: Padding(
+                        padding: const EdgeInsetsDirectional.fromSTEB(
+                          24,
+                          24,
+                          24,
+                          100,
+                        ),
+                        child: ConstrainedBox(
+                          constraints: const BoxConstraints(maxWidth: 320),
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Icon(
+                                Icons.cloud_off_rounded,
+                                size: 48,
+                                color: colors.onSurfaceVariant,
+                              ),
+                              const SizedBox(height: 12),
+                              Text(
+                                isAr
+                                    ? 'تعذّر تحميل الصفحة الرئيسية'
+                                    : 'Failed to load the home page',
+                                textAlign: TextAlign.center,
+                                style: theme.textTheme.titleMedium?.copyWith(
+                                  color: colors.primary,
+                                  fontWeight: FontWeight.w700,
+                                ),
+                              ),
+                              const SizedBox(height: 6),
+                              Text(
+                                isAr
+                                    ? 'تحقق من اتصال الإنترنت ثم اسحب للأسفل أو أعد المحاولة.'
+                                    : 'Check your internet connection, then pull down or try again.',
+                                textAlign: TextAlign.center,
+                                style: theme.textTheme.bodyMedium?.copyWith(
+                                  color: colors.onSurfaceVariant,
+                                  height: 1.5,
+                                ),
+                              ),
+                              const SizedBox(height: 18),
+                              FilledButton(
+                                onPressed: () =>
+                                    ref.invalidate(homeDataProvider),
+                                style: FilledButton.styleFrom(
+                                  backgroundColor: colors.primary,
+                                  foregroundColor: colors.onPrimary,
+                                  shape: const StadiumBorder(),
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 24,
+                                  ),
+                                ),
+                                child: Text(isAr ? 'إعادة المحاولة' : 'Retry'),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                );
+              },
+            ),
+            data: (homeData) {
+              return SingleChildScrollView(
                 physics: const AlwaysScrollableScrollPhysics(),
                 child: Padding(
                   padding: EdgeInsets.only(
@@ -44,8 +118,11 @@ class HomePage extends ConsumerWidget {
                       ),
                       const SizedBox(height: 14),
                       HomeMapCard(locations: homeData.latestProjectLocations),
-                      const SizedBox(height: 14),
-                      HomeStatisticsCard(indicators: homeData.indicators),
+                      const SizedBox(height: 18),
+                      HomeStatisticsCard(
+                        indicators: homeData.indicators,
+                        onReportsTap: () => context.push('/home/reports'),
+                      ),
                       const SizedBox(height: 16),
                       HomeProjectsSection(projects: homeData.latestProjects),
                       const SizedBox(height: 8),
@@ -69,15 +146,9 @@ class HomePage extends ConsumerWidget {
                     ],
                   ),
                 ),
-              ),
-            );
-          },
-        ),
-        floatingActionButton: FloatingActionButton(
-          onPressed: () {
-            context.push('/home/reports');
-          },
-          child: const Icon(Icons.report),
+              );
+            },
+          ),
         ),
       ),
     );

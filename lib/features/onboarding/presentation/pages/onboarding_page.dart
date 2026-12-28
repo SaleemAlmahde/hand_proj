@@ -113,9 +113,9 @@ class _OnboardingPageState extends ConsumerState<OnboardingPage> {
   }
 
   double _waveHeightFor(double screenHeight) {
-    const ratios = [0.48, 0.42, 0.36];
+    const ratios = [0.46, 0.40, 0.34];
     final ratio = ratios[(_revealedCount - 1).clamp(0, ratios.length - 1)];
-    return (screenHeight * ratio).clamp(180.0, 400.0);
+    return (screenHeight * ratio).clamp(170.0, 380.0);
   }
 
   @override
@@ -208,13 +208,13 @@ class _OnboardingPageState extends ConsumerState<OnboardingPage> {
                             ),
                           ),
                         ),
-                        Positioned(
+                        const Positioned(
                           left: 0,
                           right: 0,
                           bottom: 0,
                           height: 48,
                           child: DecoratedBox(
-                            decoration: const BoxDecoration(
+                            decoration: BoxDecoration(
                               gradient: LinearGradient(
                                 begin: Alignment.topCenter,
                                 end: Alignment.bottomCenter,
@@ -226,8 +226,8 @@ class _OnboardingPageState extends ConsumerState<OnboardingPage> {
                       ],
                     ),
                   ),
-                  // الشريط العلوي: تخطي في البداية + مبدّل اللغة في النهاية
-                  Positioned(
+                  // الشريط العلوي: مبدّل اللغة في النهاية فقط
+                  const Positioned(
                     top: 0,
                     left: 0,
                     right: 0,
@@ -236,20 +236,16 @@ class _OnboardingPageState extends ConsumerState<OnboardingPage> {
                       child: SafeArea(
                         bottom: false,
                         child: Padding(
-                          padding: const EdgeInsetsDirectional.fromSTEB(
+                          padding: EdgeInsetsDirectional.fromSTEB(
                             16,
                             12,
                             16,
                             8,
                           ),
                           child: Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            mainAxisAlignment: MainAxisAlignment.end,
                             children: [
-                              _OnboardingSkipPill(
-                                label: l10n.onboardingSkip,
-                                onTap: _completeOnboarding,
-                              ),
-                              const HeaderLanguagePill(elevated: true),
+                              HeaderLanguagePill(elevated: true),
                             ],
                           ),
                         ),
@@ -283,14 +279,14 @@ class _OnboardingPageState extends ConsumerState<OnboardingPage> {
                     controller: _scrollController,
                     padding: const EdgeInsetsDirectional.fromSTEB(
                       16,
-                      16,
-                      16,
                       12,
+                      16,
+                      8,
                     ),
                     child: ConstrainedBox(
                       constraints: BoxConstraints(
-                        // طرح الحشوة العلوية والسفلية (16 + 12 = 28) لمنع ظهور تمرير وهمي
-                        minHeight: (constraints.maxHeight - 28).clamp(
+                        // طرح الحشوة العلوية والسفلية (12 + 8 = 20) لمنع ظهور تمرير وهمي
+                        minHeight: (constraints.maxHeight - 20).clamp(
                           0.0,
                           double.infinity,
                         ),
@@ -344,16 +340,38 @@ class _OnboardingPageState extends ConsumerState<OnboardingPage> {
               ),
             ),
 
-            // 3. الزر السفلي الثابت
+            // 3. الأزرار السفلية الثابتة
             SafeArea(
               top: false,
               child: Padding(
-                padding: const EdgeInsetsDirectional.fromSTEB(16, 8, 16, 22),
-                child: _OnboardingActionButton(
-                  label: isLastStep
-                      ? l10n.onboardingGetStarted
-                      : l10n.onboardingNext,
-                  onTap: _handleNext,
+                padding: const EdgeInsetsDirectional.fromSTEB(16, 6, 16, 12),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    _OnboardingActionButton(
+                      label: isLastStep
+                          ? l10n.onboardingGetStarted
+                          : l10n.onboardingNext,
+                      onTap: _handleNext,
+                    ),
+                    const SizedBox(height: 6),
+                    IgnorePointer(
+                      ignoring: isLastStep,
+                      child: ExcludeSemantics(
+                        excluding: isLastStep,
+                        child: AnimatedOpacity(
+                          duration: const Duration(milliseconds: 220),
+                          curve: _animCurve,
+                          opacity: isLastStep ? 0.0 : 1.0,
+                          child: _OnboardingSecondaryButton(
+                            // غيّره إلى l10n.onboardingSkip لاحقاً إذا قررتم إعادة تسميته «تخطي»
+                            label: l10n.onboardingGetStarted,
+                            onTap: _completeOnboarding,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
               ),
             ),
@@ -638,45 +656,39 @@ class _OnboardingActionButton extends StatelessWidget {
   }
 }
 
-class _OnboardingSkipPill extends StatelessWidget {
-  const _OnboardingSkipPill({required this.label, required this.onTap});
+class _OnboardingSecondaryButton extends StatelessWidget {
+  const _OnboardingSecondaryButton({required this.label, required this.onTap});
 
   final String label;
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final colors = theme.colorScheme;
+    final textTheme = Theme.of(context).textTheme;
 
     return Semantics(
       button: true,
-      child: Ink(
-        height: 40,
-        decoration: ShapeDecoration(
-          color: colors.surface.withValues(alpha: 0.85),
-          shape: StadiumBorder(side: BorderSide(color: colors.surface)),
-          shadows: [
-            BoxShadow(
-              color: colors.primary.withValues(alpha: 0.12),
-              offset: const Offset(0, 4),
-              blurRadius: 14,
-              spreadRadius: -4,
-            ),
-          ],
-        ),
+      child: Material(
+        type: MaterialType.transparency,
         child: InkWell(
-          customBorder: const StadiumBorder(),
           onTap: onTap,
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16),
-            child: Center(
-              widthFactor: 1,
-              child: Text(
-                label,
-                style: theme.textTheme.labelMedium?.copyWith(
-                  color: colors.primary,
-                  fontWeight: FontWeight.w600,
+          borderRadius: BorderRadius.circular(20),
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: 38),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
+              child: Center(
+                widthFactor: 1,
+                heightFactor: 1,
+                child: Text(
+                  label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: (textTheme.labelLarge ?? const TextStyle()).copyWith(
+                    color: const Color(0xFF526668),
+                    fontSize: 13.5,
+                    fontWeight: FontWeight.w600,
+                  ),
                 ),
               ),
             ),
