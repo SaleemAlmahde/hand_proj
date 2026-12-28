@@ -1,5 +1,4 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:go_router/go_router.dart';
 import 'package:hand_proj/core/theme/app_colors.dart';
 import 'package:hand_proj/core/widgets/page_app_bar.dart';
 import 'package:hand_proj/l10n/generated/app_localizations.dart';
@@ -14,6 +13,17 @@ class MyChannelPage extends StatefulWidget {
 class _MyChannelPageState extends State<MyChannelPage> {
   final _codeController = TextEditingController();
   final _codeFocusNode = FocusNode();
+
+  void _showComingSoon() {
+    final isAr = Localizations.localeOf(context).languageCode == 'ar';
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(
+          content: Text(isAr ? 'هذه الميزة ستتوفر قريباً' : 'Coming soon'),
+        ),
+      );
+  }
 
   @override
   void dispose() {
@@ -93,7 +103,7 @@ class _MyChannelPageState extends State<MyChannelPage> {
                 icon: Icons.volunteer_activism_outlined,
                 title: l10n.channelRequestTitle,
                 subtitle: l10n.channelRequestSubtitle,
-                onTap: () => context.push('/my-channel/request'),
+                onTap: _showComingSoon,
               ),
               const SizedBox(height: 16),
               _ChannelActionCard(
@@ -101,7 +111,7 @@ class _MyChannelPageState extends State<MyChannelPage> {
                 icon: Icons.manage_search_rounded,
                 title: l10n.channelTrackTitle,
                 subtitle: l10n.channelTrackSubtitle,
-                onTap: () => context.push('/my-channel/track'),
+                onTap: _showComingSoon,
               ),
               const SizedBox(height: 16),
               DecoratedBox(

@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:hand_proj/core/widgets/page_app_bar.dart';
 import 'package:hand_proj/features/home/presentation/providers/home_providers.dart';
 import 'package:hand_proj/features/home/presentation/widgets/home_intro_section.dart';
@@ -71,6 +72,12 @@ class HomePage extends ConsumerWidget {
               ),
             );
           },
+        ),
+        floatingActionButton: FloatingActionButton(
+          onPressed: () {
+            context.push('/home/reports');
+          },
+          child: const Icon(Icons.report),
         ),
       ),
     );
