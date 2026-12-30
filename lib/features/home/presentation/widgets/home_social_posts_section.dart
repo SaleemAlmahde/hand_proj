@@ -1,4 +1,5 @@
 import 'package:hand_proj/features/home/domain/entities/social_post_entity.dart';
+import 'package:hand_proj/features/home/presentation/widgets/home_section_header.dart';
 import 'package:hand_proj/l10n/generated/app_localizations.dart';
 import 'package:intl/intl.dart' show DateFormat;
 import 'package:material_ui/material_ui.dart';
@@ -26,10 +27,7 @@ class HomeSocialPostsSection extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisSize: MainAxisSize.min,
         children: [
-          Text(
-            l10n.socialPosts,
-            style: theme.textTheme.titleLarge?.copyWith(color: colors.primary),
-          ),
+          HomeSectionHeader(title: l10n.socialPosts, padding: EdgeInsets.zero),
           const SizedBox(height: 12),
           if (posts.isEmpty)
             Padding(
@@ -73,6 +71,7 @@ class _SocialPostCard extends StatelessWidget {
         return Icons.camera_alt_outlined;
       case 'youtube':
       case 'yt':
+        return Icons.play_circle_outline_rounded;
       case 'tiktok':
         return Icons.tiktok_outlined;
       case 'telegram':

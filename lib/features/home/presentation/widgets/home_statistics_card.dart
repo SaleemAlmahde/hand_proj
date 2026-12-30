@@ -1,4 +1,5 @@
 import 'package:hand_proj/features/home/domain/entities/indicator_entity.dart';
+import 'package:hand_proj/features/home/presentation/widgets/home_section_header.dart';
 import 'package:material_ui/material_ui.dart';
 
 class HomeStatisticsCard extends StatelessWidget {
@@ -18,8 +19,6 @@ class HomeStatisticsCard extends StatelessWidget {
       return const SizedBox.shrink();
     }
 
-    final theme = Theme.of(context);
-    final colors = theme.colorScheme;
     final isAr = Localizations.localeOf(context).languageCode == 'ar';
     final isCompact = items.length == 4;
     final gap = isCompact ? 6.0 : 10.0;
@@ -30,31 +29,22 @@ class HomeStatisticsCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisSize: MainAxisSize.min,
         children: [
-          Row(
-            children: [
-              if (items.isNotEmpty) ...[
-                Expanded(
-                  child: Semantics(
-                    header: true,
-                    child: Text(
-                      isAr ? 'مؤشرات الأثر' : 'Our Impact',
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: theme.textTheme.titleLarge?.copyWith(
-                        color: colors.primary,
-                      ),
-                    ),
-                  ),
-                ),
-                if (onReportsTap != null) const SizedBox(width: 12),
-              ],
-              if (onReportsTap != null)
-                _ReportsPillButton(
-                  label: isAr ? 'التقارير السنوية' : 'Annual Reports',
-                  onTap: onReportsTap!,
-                ),
-            ],
-          ),
+          if (items.isNotEmpty)
+            HomeSectionHeader(
+              title: isAr ? 'مؤشرات الأثر' : 'Our Impact', // عدّله لاحقاً للاسم الذي تعتمده
+              padding: EdgeInsets.zero,
+              trailing: onReportsTap != null
+                  ? _ReportsPillButton(
+                      label: isAr ? 'التقارير السنوية' : 'Annual Reports',
+                      onTap: onReportsTap!,
+                    )
+                  : null,
+            )
+          else if (onReportsTap != null)
+            _ReportsPillButton(
+              label: isAr ? 'التقارير السنوية' : 'Annual Reports',
+              onTap: onReportsTap!,
+            ),
           if (items.isNotEmpty) ...[
             const SizedBox(height: 12),
             IntrinsicHeight(

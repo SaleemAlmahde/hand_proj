@@ -1,6 +1,7 @@
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:hand_proj/core/theme/app_system_ui.dart';
 import 'package:hand_proj/core/widgets/header_parts.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -153,7 +154,7 @@ class _OnboardingPageState extends ConsumerState<OnboardingPage> {
     ];
 
     return AnnotatedRegion<SystemUiOverlayStyle>(
-      value: SystemUiOverlayStyle.light,
+      value: appSystemUiStyle(lightStatusBar: true),
       child: Scaffold(
         backgroundColor: _background,
         body: Column(
@@ -244,9 +245,7 @@ class _OnboardingPageState extends ConsumerState<OnboardingPage> {
                           ),
                           child: Row(
                             mainAxisAlignment: MainAxisAlignment.end,
-                            children: [
-                              HeaderLanguagePill(elevated: true),
-                            ],
+                            children: [HeaderLanguagePill(elevated: true)],
                           ),
                         ),
                       ),

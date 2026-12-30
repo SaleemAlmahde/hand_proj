@@ -1,4 +1,6 @@
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:hand_proj/core/theme/app_system_ui.dart';
 import 'package:hand_proj/l10n/generated/app_localizations.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -25,6 +27,13 @@ class MyApp extends ConsumerWidget {
 
       theme: AppTheme.light,
       routerConfig: appRouter,
+
+      builder: (context, child) {
+        return AnnotatedRegion<SystemUiOverlayStyle>(
+          value: appSystemUiStyle(),
+          child: child ?? const SizedBox.shrink(),
+        );
+      },
     );
   }
 }

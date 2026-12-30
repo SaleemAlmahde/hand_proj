@@ -1,5 +1,7 @@
-import 'package:material_ui/material_ui.dart';
+import 'dart:ui' show ImageFilter;
+
 import 'package:hand_proj/l10n/generated/app_localizations.dart';
+import 'package:material_ui/material_ui.dart';
 
 class AppBottomNavigation extends StatelessWidget {
   final int currentIndex;
@@ -30,8 +32,7 @@ class AppBottomNavigation extends StatelessWidget {
             constraints: BoxConstraints(maxWidth: isCollapsed ? 220 : 350),
             child: DecoratedBox(
               decoration: ShapeDecoration(
-                color: colors.surface.withValues(alpha: 0.70),
-                shape: StadiumBorder(side: BorderSide(color: colors.surface)),
+                shape: const StadiumBorder(),
                 shadows: [
                   BoxShadow(
                     color: colors.primary.withValues(alpha: 0.18),
@@ -41,54 +42,66 @@ class AppBottomNavigation extends StatelessWidget {
                   ),
                 ],
               ),
-              child: Material(
-                type: MaterialType.transparency,
-                child: Padding(
-                  padding: const EdgeInsetsDirectional.all(5),
-                  child: LayoutBuilder(
-                    builder: (context, constraints) {
-                      return FittedBox(
-                        fit: BoxFit.scaleDown,
-                        child: ConstrainedBox(
-                          constraints: BoxConstraints(
-                            minWidth: constraints.maxWidth,
-                          ),
-                          child: Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                            children: [
-                              _NavTab(
-                                label: l10n.home,
-                                icon: Icons.home_outlined,
-                                selected: currentIndex == 0,
-                                isCollapsed: isCollapsed,
-                                onTap: () => onTap(0),
+              child: ClipRRect(
+                borderRadius: const BorderRadius.all(Radius.circular(999)),
+                child: BackdropFilter(
+                  filter: ImageFilter.blur(sigmaX: 20, sigmaY: 20),
+                  child: Material(
+                    color: colors.surface.withValues(alpha: 0.65),
+                    shape: StadiumBorder(
+                      side: BorderSide(
+                        color: colors.outlineVariant.withValues(alpha: 0.35),
+                      ),
+                    ),
+                    child: Padding(
+                      padding: const EdgeInsetsDirectional.all(5),
+                      child: LayoutBuilder(
+                        builder: (context, constraints) {
+                          return FittedBox(
+                            fit: BoxFit.scaleDown,
+                            child: ConstrainedBox(
+                              constraints: BoxConstraints(
+                                minWidth: constraints.maxWidth,
                               ),
-                              _NavTab(
-                                label: l10n.projects,
-                                icon: Icons.volunteer_activism_outlined,
-                                selected: currentIndex == 1,
-                                isCollapsed: isCollapsed,
-                                onTap: () => onTap(1),
+                              child: Row(
+                                mainAxisAlignment:
+                                    MainAxisAlignment.spaceBetween,
+                                children: [
+                                  _NavTab(
+                                    label: l10n.home,
+                                    icon: Icons.home_outlined,
+                                    selected: currentIndex == 0,
+                                    isCollapsed: isCollapsed,
+                                    onTap: () => onTap(0),
+                                  ),
+                                  _NavTab(
+                                    label: l10n.projects,
+                                    icon: Icons.volunteer_activism_outlined,
+                                    selected: currentIndex == 1,
+                                    isCollapsed: isCollapsed,
+                                    onTap: () => onTap(1),
+                                  ),
+                                  _NavTab(
+                                    label: l10n.donate,
+                                    icon: Icons.favorite_border,
+                                    selected: currentIndex == 2,
+                                    isCollapsed: isCollapsed,
+                                    onTap: () => onTap(2),
+                                  ),
+                                  _NavTab(
+                                    label: l10n.myChannel,
+                                    icon: Icons.play_circle_outline,
+                                    selected: currentIndex == 3,
+                                    isCollapsed: isCollapsed,
+                                    onTap: () => onTap(3),
+                                  ),
+                                ],
                               ),
-                              _NavTab(
-                                label: l10n.donate,
-                                icon: Icons.favorite_border,
-                                selected: currentIndex == 2,
-                                isCollapsed: isCollapsed,
-                                onTap: () => onTap(2),
-                              ),
-                              _NavTab(
-                                label: l10n.myChannel,
-                                icon: Icons.play_circle_outline,
-                                selected: currentIndex == 3,
-                                isCollapsed: isCollapsed,
-                                onTap: () => onTap(3),
-                              ),
-                            ],
-                          ),
-                        ),
-                      );
-                    },
+                            ),
+                          );
+                        },
+                      ),
+                    ),
                   ),
                 ),
               ),

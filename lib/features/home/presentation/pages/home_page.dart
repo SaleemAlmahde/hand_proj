@@ -30,7 +30,7 @@ class HomePage extends ConsumerWidget {
         body: AppRefreshIndicator(
           child: homeAsync.when(
             skipLoadingOnReload: true,
-    skipLoadingOnRefresh: true,
+            skipLoadingOnRefresh: true,
             loading: () => const Center(child: CircularProgressIndicator()),
             error: (error, stackTrace) => LayoutBuilder(
               builder: (context, constraints) {
@@ -108,7 +108,7 @@ class HomePage extends ConsumerWidget {
                 physics: const AlwaysScrollableScrollPhysics(),
                 child: Padding(
                   padding: EdgeInsets.only(
-                    bottom: MediaQuery.paddingOf(context).bottom + 16,
+                    bottom: MediaQuery.paddingOf(context).bottom + 96,
                   ),
                   child: Column(
                     children: [
@@ -116,20 +116,24 @@ class HomePage extends ConsumerWidget {
                       HomeIntroSection(
                         imagePath: homeData.organization?.heroImageUrl ?? '',
                       ),
-                      const SizedBox(height: 14),
+                      const SizedBox(height: 22),
                       HomeMapCard(locations: homeData.latestProjectLocations),
-                      const SizedBox(height: 18),
+                      const SizedBox(height: 28),
                       HomeStatisticsCard(
                         indicators: homeData.indicators,
                         onReportsTap: () => context.push('/home/reports'),
                       ),
-                      const SizedBox(height: 16),
-                      HomeProjectsSection(projects: homeData.latestProjects),
-                      const SizedBox(height: 8),
-                      HomeSuccessStoriesSection(
-                        stories: homeData.successStories,
-                      ),
-                      const SizedBox(height: 8),
+                      if (homeData.latestProjects.isNotEmpty) ...[
+                        const SizedBox(height: 28),
+                        HomeProjectsSection(projects: homeData.latestProjects),
+                      ],
+                      if (homeData.successStories.isNotEmpty) ...[
+                        const SizedBox(height: 28),
+                        HomeSuccessStoriesSection(
+                          stories: homeData.successStories,
+                        ),
+                      ],
+                      const SizedBox(height: 28),
                       HomeSocialPostsSection(
                         posts: homeData.socialPosts,
                         onPostTap: (post) async {

@@ -1,6 +1,7 @@
 import 'package:go_router/go_router.dart';
 import 'package:hand_proj/core/widgets/app_network_image.dart';
 import 'package:hand_proj/features/home/domain/entities/success_story_entity.dart';
+import 'package:hand_proj/features/home/presentation/widgets/home_section_header.dart';
 import 'package:hand_proj/l10n/generated/app_localizations.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -22,11 +23,7 @@ class HomeSuccessStoriesSection extends StatelessWidget {
       return const SizedBox.shrink();
     }
 
-    final theme = Theme.of(context);
-    final colors = theme.colorScheme;
     final l10n = AppLocalizations.of(context);
-    final isRtl = Directionality.of(context) == TextDirection.rtl;
-
     final cardWidth = (MediaQuery.sizeOf(context).width * 0.43).clamp(
       155.0,
       185.0,
@@ -35,50 +32,9 @@ class HomeSuccessStoriesSection extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Expanded(
-                child: Text(
-                  l10n.successStories,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: theme.textTheme.titleLarge?.copyWith(
-                    color: colors.primary,
-                  ),
-                ),
-              ),
-              InkWell(
-                borderRadius: BorderRadius.circular(8),
-                onTap: onViewAll ?? () => context.push('/home/stories'),
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 4,
-                    vertical: 4,
-                  ),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Text(
-                        isRtl ? 'عرض الكل' : 'View all',
-                        style: theme.textTheme.labelMedium?.copyWith(
-                          color: colors.onSurfaceVariant,
-                        ),
-                      ),
-                      const SizedBox(width: 2),
-                      Icon(
-                        Icons.chevron_right_rounded,
-                        size: 18,
-                        color: colors.onSurfaceVariant,
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-            ],
-          ),
+        HomeSectionHeader(
+          title: l10n.successStories,
+          onViewAll: onViewAll ?? () => context.push('/home/stories'),
         ),
         const SizedBox(height: 12),
         SizedBox(

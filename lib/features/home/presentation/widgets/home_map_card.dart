@@ -1,6 +1,6 @@
 import 'package:go_router/go_router.dart';
+import 'package:hand_proj/core/widgets/map_pin_painter.dart';
 import 'package:hand_proj/features/home/domain/entities/map_marker_entity.dart';
-import 'package:hand_proj/core/widgets/map_pin_painter.dart'; // عدّل المسار حسب مكان الملف عندك
 import 'package:hand_proj/l10n/generated/app_localizations.dart';
 import 'package:maplibre_gl/maplibre_gl.dart';
 import 'package:material_ui/material_ui.dart';
@@ -37,9 +37,7 @@ class HomeMapCard extends StatelessWidget {
             child: Stack(
               fit: StackFit.expand,
               children: [
-                IgnorePointer(
-                  child: _MapSlot(locations: locations),
-                ),
+                IgnorePointer(child: _MapSlot(locations: locations)),
                 _LocationsLabel(text: l10n.workLocations),
                 Positioned.fill(
                   child: Material(
@@ -65,108 +63,252 @@ class _MapSlot extends StatefulWidget {
   State<_MapSlot> createState() => _MapSlotState();
 }
 
-class _MapSlotState extends State<_MapSlot> {
-  MapLibreMapController? _controller;
-  bool _styleLoaded = false;
-
+class _MapSlotState extends State<_MapSlot> with WidgetsBindingObserver {
+  static const LatLng _defaultCenter = LatLng(34.7324, 36.7137);
   static const double _cardPinSize = 0.70;
+
+  MapLibreMapController? _controller;
+  ModalRoute<dynamic>? _route;
+
+  bool _canShowMap = false;
+  bool _styleLoaded = false;
+  bool _isMapReady = false;
+  bool _wasVisible = true;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+
+    final route = ModalRoute.of(context);
+    if (route != _route) {
+      _route?.animation?.removeStatusListener(_onRouteAnimationStatus);
+      _route = route;
+      final animation = route?.animation;
+      if (animation == null || animation.status == AnimationStatus.completed) {
+        _canShowMap = true;
+      } else {
+        _canShowMap = false;
+        animation.addStatusListener(_onRouteAnimationStatus);
+      }
+    }
+
+    final isCurrent = route?.isCurrent ?? true;
+    final isVisible = isCurrent && TickerMode.of(context);
+    if (isVisible && !_wasVisible && _styleLoaded) {
+      _scheduleRedraw();
+    }
+    _wasVisible = isVisible;
+  }
+
+  void _onRouteAnimationStatus(AnimationStatus status) {
+    if (status == AnimationStatus.completed && mounted && !_canShowMap) {
+      setState(() => _canShowMap = true);
+    }
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed && _styleLoaded && _wasVisible) {
+      _scheduleRedraw();
+    }
+  }
+
+  void _scheduleRedraw() {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || !_styleLoaded) return;
+      _applyCamera(animate: false);
+    });
+  }
 
   @override
   void didUpdateWidget(covariant _MapSlot oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (_styleLoaded && oldWidget.locations != widget.locations) {
-      _addMarkers();
+    if (_styleLoaded &&
+        !_hasSameLocations(oldWidget.locations, widget.locations)) {
+      _syncMarkers(animate: true);
     }
+  }
+
+  bool _hasSameLocations(List<MapMarkerEntity> a, List<MapMarkerEntity> b) {
+    if (identical(a, b)) return true;
+    if (a.length != b.length) return false;
+    for (var i = 0; i < a.length; i++) {
+      if (a[i].latitude != b[i].latitude || a[i].longitude != b[i].longitude) {
+        return false;
+      }
+    }
+    return true;
   }
 
   Future<void> _onStyleLoaded() async {
     final controller = _controller;
-    if (controller == null) return;
+    if (controller == null || !mounted) return;
 
-    await controller.addImage(
-      MapPinIcons.defaultId,
-      await MapPinIcons.defaultPin(),
-    );
-    await controller.setSymbolIconAllowOverlap(true);
-    await controller.setSymbolIconIgnorePlacement(true);
+    try {
+      await controller.addImage(
+        MapPinIcons.defaultId,
+        await MapPinIcons.defaultPin(),
+      );
+      if (!mounted) return;
+      await controller.setSymbolIconAllowOverlap(true);
+      await controller.setSymbolIconIgnorePlacement(true);
+      if (!mounted) return;
 
-    if (!mounted) return;
-    _styleLoaded = true;
-    await _addMarkers();
+      _styleLoaded = true;
+      await _syncMarkers(animate: false);
+      await Future<void>.delayed(const Duration(milliseconds: 120));
+      if (!mounted) return;
+
+      setState(() => _isMapReady = true);
+    } catch (_) {
+      if (mounted) {
+        setState(() => _isMapReady = true);
+      }
+    }
   }
 
-  Future<void> _addMarkers() async {
+  Future<void> _syncMarkers({required bool animate}) async {
     final controller = _controller;
+    if (controller == null || !mounted) return;
+
     final locations = widget.locations;
 
-    if (controller == null) return;
+    try {
+      await controller.clearSymbols();
+      if (!mounted) return;
 
-    await controller.clearSymbols();
-    if (locations.isEmpty || !mounted) return;
+      if (locations.isNotEmpty) {
+        final symbols = locations.map((location) {
+          return SymbolOptions(
+            geometry: LatLng(location.latitude, location.longitude),
+            iconImage: MapPinIcons.defaultId,
+            iconSize: _cardPinSize,
+            iconAnchor: 'bottom',
+          );
+        }).toList();
 
-    final symbols = locations.map((location) {
-      return SymbolOptions(
-        geometry: LatLng(location.latitude, location.longitude),
-        iconImage: MapPinIcons.defaultId,
-        iconSize: _cardPinSize,
-        iconAnchor: 'bottom',
-      );
-    }).toList();
+        await controller.addSymbols(symbols);
+        if (!mounted) return;
+      }
 
-    await controller.addSymbols(symbols);
-    if (!mounted) return;
+      await _applyCamera(animate: animate);
+    } catch (_) {
+      // تجاهل أي استثناء إذا أُغلق الكنترولر أثناء التحديث
+    }
+  }
 
-    final latitudes = locations.map((e) => e.latitude).toList();
-    final longitudes = locations.map((e) => e.longitude).toList();
+  Future<void> _applyCamera({required bool animate}) async {
+    final controller = _controller;
+    if (controller == null || !mounted) return;
 
-    final south = latitudes.reduce((a, b) => a < b ? a : b);
-    final north = latitudes.reduce((a, b) => a > b ? a : b);
-    final west = longitudes.reduce((a, b) => a < b ? a : b);
-    final east = longitudes.reduce((a, b) => a > b ? a : b);
+    final locations = widget.locations;
+    final CameraUpdate update;
 
-    // إذا كانت جميع النقاط في الموقع نفسه
-    if (south == north && west == east) {
-      await controller.animateCamera(
-        CameraUpdate.newLatLngZoom(LatLng(south, west), 12),
-      );
-      return;
+    if (locations.isEmpty) {
+      update = CameraUpdate.newLatLngZoom(_defaultCenter, 11);
+    } else {
+      final latitudes = locations.map((e) => e.latitude);
+      final longitudes = locations.map((e) => e.longitude);
+
+      final south = latitudes.reduce((a, b) => a < b ? a : b);
+      final north = latitudes.reduce((a, b) => a > b ? a : b);
+      final west = longitudes.reduce((a, b) => a < b ? a : b);
+      final east = longitudes.reduce((a, b) => a > b ? a : b);
+
+      if (south == north && west == east) {
+        update = CameraUpdate.newLatLngZoom(LatLng(south, west), 12);
+      } else {
+        update = CameraUpdate.newLatLngBounds(
+          LatLngBounds(
+            southwest: LatLng(south, west),
+            northeast: LatLng(north, east),
+          ),
+          left: 28,
+          top: 44,
+          right: 28,
+          bottom: 44,
+        );
+      }
     }
 
-    final bounds = LatLngBounds(
-      southwest: LatLng(south, west),
-      northeast: LatLng(north, east),
-    );
+    try {
+      if (animate) {
+        await controller.animateCamera(
+          update,
+          duration: const Duration(milliseconds: 700),
+        );
+      } else {
+        await controller.moveCamera(update);
+      }
+    } catch (_) {
+      // تجاهل الخطأ إذا أُغلق الكنترولر أثناء الانتقال
+    }
+  }
 
-    await controller.animateCamera(
-      CameraUpdate.newLatLngBounds(
-        bounds,
-        left: 28,
-        top: 44,
-        right: 28,
-        bottom: 44,
-      ),
-      duration: const Duration(milliseconds: 700),
-    );
+  @override
+  void dispose() {
+    _route?.animation?.removeStatusListener(_onRouteAnimationStatus);
+    WidgetsBinding.instance.removeObserver(this);
+    _controller = null;
+    _styleLoaded = false;
+    super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
-    return MapLibreMap(
-      styleString: 'assets/map/hihfad_map_style.json',
-      initialCameraPosition: const CameraPosition(
-        target: LatLng(34.7324, 36.7137),
-        zoom: 11,
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        if (_canShowMap)
+          MapLibreMap(
+            styleString: 'assets/map/hihfad_map_style.json',
+            initialCameraPosition: const CameraPosition(
+              target: _defaultCenter,
+              zoom: 11,
+            ),
+            compassEnabled: false,
+            scrollGesturesEnabled: false,
+            zoomGesturesEnabled: false,
+            rotateGesturesEnabled: false,
+            tiltGesturesEnabled: false,
+            doubleClickZoomEnabled: false,
+            onMapCreated: (controller) {
+              _controller = controller;
+            },
+            onStyleLoadedCallback: _onStyleLoaded,
+          ),
+        AnimatedOpacity(
+          opacity: _isMapReady ? 0.0 : 1.0,
+          duration: const Duration(milliseconds: 220),
+          child: const _MapPlaceholder(),
+        ),
+      ],
+    );
+  }
+}
+
+class _MapPlaceholder extends StatelessWidget {
+  const _MapPlaceholder();
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+
+    return ColoredBox(
+      color: const Color(0xFFEAF4F4),
+      child: Center(
+        child: Icon(
+          Icons.map_outlined,
+          size: 32,
+          color: colors.primary.withValues(alpha: 0.28),
+        ),
       ),
-      compassEnabled: false,
-      scrollGesturesEnabled: false,
-      zoomGesturesEnabled: false,
-      rotateGesturesEnabled: false,
-      tiltGesturesEnabled: false,
-      doubleClickZoomEnabled: false,
-      onMapCreated: (controller) {
-        _controller = controller;
-      },
-      onStyleLoadedCallback: _onStyleLoaded,
     );
   }
 }
@@ -202,11 +344,7 @@ class _LocationsLabel extends StatelessWidget {
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Icon(
-                Icons.map_outlined,
-                size: 16,
-                color: colors.primary,
-              ),
+              Icon(Icons.map_outlined, size: 16, color: colors.primary),
               const SizedBox(width: 6),
               Text(
                 text,
