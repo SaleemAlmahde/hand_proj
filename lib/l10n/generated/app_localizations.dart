@@ -682,6 +682,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Close'**
   String get imageClose;
+
+  /// No description provided for @sponsorshipStatusUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'Unknown'**
+  String get sponsorshipStatusUnknown;
 }
 
 class _AppLocalizationsDelegate

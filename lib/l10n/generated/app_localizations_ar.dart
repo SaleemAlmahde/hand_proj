@@ -309,4 +309,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get imageClose => 'إغلاق';
+
+  @override
+  String get sponsorshipStatusUnknown => 'غير معروفة';
 }

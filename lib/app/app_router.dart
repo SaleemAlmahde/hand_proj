@@ -15,10 +15,16 @@ import '../features/auth/presentation/pages/register_page.dart';
 import '../features/donations/presentation/pages/donations_page.dart';
 import '../features/home/presentation/pages/home_page.dart';
 import '../features/my_channel/presentation/pages/my_channel_page.dart';
+import '../features/sponsorship/domain/entities/sponsorship_request_entity.dart';
+import '../features/sponsorship/presentation/pages/sponsorship_confirmation_page.dart';
+import '../features/sponsorship/presentation/pages/sponsorship_request_page.dart';
+import '../features/sponsorship/presentation/pages/track_sponsorship_page.dart';
 import '../features/projects/presentation/pages/projects_page.dart';
 import '../features/splash/presentation/pages/splash_screen.dart';
 import '../features/stories/presentation/pages/story_details_page.dart';
 import 'main_shell.dart';
+
+final _rootNavigatorKey = GlobalKey<NavigatorState>();
 
 // Navigator مستقل لكل تبويب
 final _homeNavigatorKey = GlobalKey<NavigatorState>();
@@ -27,6 +33,7 @@ final _donationsNavigatorKey = GlobalKey<NavigatorState>();
 final _channelNavigatorKey = GlobalKey<NavigatorState>();
 
 final GoRouter appRouter = GoRouter(
+  navigatorKey: _rootNavigatorKey,
   initialLocation: '/splash',
 
   routes: [
@@ -231,6 +238,40 @@ final GoRouter appRouter = GoRouter(
             GoRoute(
               path: '/my-channel',
               builder: (context, state) => const MyChannelPage(),
+              routes: [
+                GoRoute(
+                  path: 'request',
+                  parentNavigatorKey: _rootNavigatorKey,
+                  pageBuilder: (context, state) =>
+                      _buildFadePage(state, const SponsorshipRequestPage()),
+                ),
+                GoRoute(
+                  path: 'request/confirmation',
+                  parentNavigatorKey: _rootNavigatorKey,
+                  redirect: (context, state) =>
+                      state.extra is SponsorshipRequest ? null : '/my-channel',
+                  pageBuilder: (context, state) {
+                    final extra = state.extra;
+                    if (extra is! SponsorshipRequest) {
+                      return _buildFadePage(state, const MyChannelPage());
+                    }
+                    return _buildFadePage(
+                      state,
+                      SponsorshipConfirmationPage(request: extra),
+                    );
+                  },
+                ),
+                GoRoute(
+                  path: 'track',
+                  parentNavigatorKey: _rootNavigatorKey,
+                  pageBuilder: (context, state) => _buildFadePage(
+                    state,
+                    TrackSponsorshipPage(
+                      initialCode: state.uri.queryParameters['code'],
+                    ),
+                  ),
+                ),
+              ],
             ),
           ],
         ),

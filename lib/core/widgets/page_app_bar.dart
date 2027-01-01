@@ -16,12 +16,16 @@ class PageAppBar extends ConsumerWidget implements PreferredSizeWidget {
     this.brandName,
     this.brandSubtitle = 'HiHFAD',
     this.logo,
+    this.showBack = false,
+    this.onBack,
     this.onAccountPressed,
   });
 
   final String? brandName;
   final String brandSubtitle;
   final Widget? logo;
+  final bool showBack;
+  final VoidCallback? onBack;
   final VoidCallback? onAccountPressed;
 
   static const double _barHeight = 63;
@@ -36,6 +40,8 @@ class PageAppBar extends ConsumerWidget implements PreferredSizeWidget {
     final text = theme.textTheme;
     final l10n = AppLocalizations.of(context);
     final authState = ref.watch(authProvider);
+    final logoSize = showBack ? 36.0 : 44.0;
+    final trailingGap = showBack ? 4.0 : 8.0;
 
     return Material(
       type: MaterialType.transparency,
@@ -56,6 +62,14 @@ class PageAppBar extends ConsumerWidget implements PreferredSizeWidget {
               padding: const EdgeInsetsDirectional.fromSTEB(16, 12, 16, 9),
               child: Row(
                 children: [
+                  if (showBack) ...[
+                    HeaderCircleButton(
+                      icon: Icons.arrow_back_rounded,
+                      tooltip: l10n.back,
+                      onPressed: onBack ?? () => defaultHeaderBack(context),
+                    ),
+                    const SizedBox(width: 8),
+                  ],
                   Expanded(
                     child: Row(
                       children: [
@@ -507,37 +521,3 @@ class OverlayAppBar extends StatelessWidget {
     );
   }
 }
-
-
-
-
-
-// // 1. الرئيسية أو المشاريع
-// Scaffold(appBar: const PageAppBar(), body: ...)
-
-// // 2. قصص النجاح
-// Scaffold(appBar: SubPageAppBar(title: l10n.successStories), body: ...)
-
-// // 3. الخريطة (الكبسولة العائمة فوق الخريطة)
-// Scaffold(
-//   extendBodyBehindAppBar: true,
-//   appBar: SubPageAppBar(title: l10n.map, floating: true),
-//   body: ...,
-// )
-
-// // 4. تفاصيل القصة (فوق الصورة داخل Stack)
-// const Positioned(top: 0, left: 0, right: 0, child: OverlayAppBar())
-
-// // 5. تفاصيل المشروع (رجوع + مشاركة فوق الصورة داخل Stack)
-// Positioned(
-//   top: 0,
-//   left: 0,
-//   right: 0,
-//   child: OverlayAppBar(
-//     trailing: HeaderCircleButton(
-//       icon: Icons.share_outlined,
-//       tooltip: l10n.share,
-//       onPressed: _onShare,
-//     ),
-//   ),
-// )

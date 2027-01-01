@@ -312,4 +312,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get imageClose => 'Close';
+
+  @override
+  String get sponsorshipStatusUnknown => 'Unknown';
 }

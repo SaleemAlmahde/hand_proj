@@ -95,5 +95,6 @@
   "sponsorshipBackTooltip": "رجوع",
   "channelNoAccountNote": "لا يشترط حساب ولا تبرع.",
   "imageRetry": "إعادة المحاولة",
-  "imageClose": "إغلاق"
+  "imageClose": "إغلاق",
+  "sponsorshipStatusUnknown": "غير معروفة"
 }

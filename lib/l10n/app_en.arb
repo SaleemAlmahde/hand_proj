@@ -98,5 +98,6 @@
   "sponsorshipBackTooltip": "Back",
   "channelNoAccountNote": "No account or donation required.",
   "imageRetry": "Retry",
-  "imageClose": "Close"
+  "imageClose": "Close",
+  "sponsorshipStatusUnknown": "Unknown"
 }

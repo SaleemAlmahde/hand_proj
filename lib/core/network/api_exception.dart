@@ -23,8 +23,14 @@ class ApiException implements Exception {
     final statusCode = error.response?.statusCode;
     final data = error.response?.data;
 
+    final headerRetryAfter = int.tryParse(
+      error.response?.headers.value('retry-after') ?? '',
+    );
+
     if (data is Map<String, dynamic>) {
-      final code = (data['code'] as String?) ?? 'UNKNOWN_ERROR';
+      final code =
+          (data['code'] as String?) ??
+          (statusCode == 429 ? 'TOO_MANY_REQUESTS' : 'UNKNOWN_ERROR');
       final rawErrors = data['errors'];
       final parsedErrors = <String, List<String>>{};
 
@@ -57,7 +63,7 @@ class ApiException implements Exception {
         messageAr: data['message_ar'] as String?,
         messageEn: data['message_en'] as String?,
         statusCode: statusCode,
-        retryAfter: (data['retry_after'] as num?)?.toInt(),
+        retryAfter: (data['retry_after'] as num?)?.toInt() ?? headerRetryAfter,
         fieldErrors: parsedErrors,
       );
     }
@@ -89,6 +95,14 @@ class ApiException implements Exception {
         messageAr: 'تعذّر التحقق من أمان الاتصال بالخادم',
         messageEn: 'Could not verify server security certificate',
         statusCode: statusCode,
+      );
+    }
+
+    if (statusCode == 429) {
+      return ApiException(
+        code: 'TOO_MANY_REQUESTS',
+        statusCode: statusCode,
+        retryAfter: headerRetryAfter,
       );
     }
 
@@ -157,6 +171,7 @@ class ApiException implements Exception {
         return isAr
             ? 'تعذّر التحقق من أمان الاتصال بالخادم'
             : 'Could not verify server security certificate.';
+      case 'TOO_MANY_REQUESTS':
       case 'TOO_MANY_ATTEMPTS':
         final secs = retryAfter ?? 60;
         return isAr
